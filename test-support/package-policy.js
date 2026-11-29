@@ -11,6 +11,7 @@ export const approvedPackageFiles = Object.freeze([
   "THIRD_PARTY_NOTICES.md",
   "client.js",
   "cordis.patch.yml",
+  "docs/DETAIL.ar.md",
   "docs/DETAIL.md",
   "docs/README.md",
   "docs/architecture/development.md",
