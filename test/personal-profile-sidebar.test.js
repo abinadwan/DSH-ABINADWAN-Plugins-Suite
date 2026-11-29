@@ -29,7 +29,7 @@ async function mount(t,{transport=mockSettings(),access=()=>true}={}){
   const panel=app.slots.records.get(panelId)
   assert.ok(panel)
   assert.equal(panel.options.name,'settings.section')
-  assert.equal(panel.options.label,'My Profile')
+  assert.equal(panel.options.label(),'الملف الشخصي')
   assert.ok(app.entries('settings.section.icon').some(row=>row.options.id===panelId))
   assert.equal(app.entries('sidebar.panellist').some(row=>row.options.id===panelId),false)
   const previous={document:globalThis.document,window:globalThis.window,act:globalThis.IS_REACT_ACT_ENVIRONMENT}

@@ -33,92 +33,75 @@ const legacyWith = mutate => {
 }
 const resolved = config => { const v = Config(config).record; return JSON.parse(JSON.stringify(isVolatile(v) ? v.get() : v)) }
 
-test('My Profile follows DSH locale by default, supports independent override and persists it', async t => {
-  const fresh = emptyRecord()
-  assert.equal(fresh.locale, 'auto', 'new Host records follow DSH by default')
-  assert.equal(resolved({}).locale, 'auto', 'Host schema uses the same default')
-  const transport = mockSettings(fresh)
-  const view = await mountProfile(t, { transport, hostLocale: 'en' })
-  const panel = view.d.querySelector('[data-personal-profile-panel]')
-  assert.equal(view.byId('language').value, 'auto')
-  assert.equal(panel.getAttribute('lang'), 'en')
-  assert.equal(panel.getAttribute('dir'), 'ltr')
-  assert.match(panel.textContent, /Interface language/)
-  await act(async () => { view.app.hostLocale.set({active:'ar',revision:1}); await view.settle() })
-  assert.equal(view.byId('language').value, 'auto', 'DSH follow mode stays selected')
-  assert.equal(panel.getAttribute('lang'), 'ar')
-  assert.equal(panel.getAttribute('dir'), 'rtl')
-  await view.select('language', 'en')
-  assert.equal(panel.getAttribute('lang'), 'en')
-  assert.equal(transport.calls.length, 0, 'language selection is not silently saved')
-  await act(async () => { view.app.hostLocale.set({active:'ar',revision:2}); await view.settle() })
-  assert.equal(panel.getAttribute('lang'), 'en', 'independent override ignores DSH language')
-  await view.click('save')
-  assert.equal(transport.record.locale, 'en', 'explicit Save persists the independent override')
-  await view.click('reload')
-  assert.equal(view.byId('language').value, 'en')
-  await view.select('language', 'auto')
-  assert.equal(panel.getAttribute('lang'), 'ar', 'returning to Follow DSH restores the active DSH language')
-  await view.click('save')
-  assert.equal(transport.record.locale, 'auto', 'Follow DSH choice also persists after Save')
-  assert.deepEqual(Array.from(view.byId('language').options, x=>x.value),
-    ['auto','en','ar','zh','es','fr','de','ja'])
+const switchHostLocale = async (view, active) => act(async () => {
+  view.app.hostLocale.set({active, revision: (view.app.hostLocale.getSnapshot()?.revision ?? 0)+1})
+  await view.settle()
 })
 
-test('Follow DSH reacts to nine known UI locales; legacy overrides stay local', async t => {
-  const view = await mountProfile(t, { transport: mockSettings(emptyRecord()), hostLocale: 'es' })
-  const panel = view.d.querySelector('[data-personal-profile-panel]')
-  const titles = { en: 'My Profile', ar: 'الملف الشخصي', zh: '我的资料',
-    es: 'Mi perfil', fr: 'Mon profil', de: 'Mein Profil', ja: 'マイプロフィール', ru: 'Мой профиль', pt: 'Meu perfil' }
-  for (const [index, [id, title]] of Object.entries(titles).entries()) {
-    await act(async () => {
-      view.app.hostLocale.set({ active: id, revision: index + 2 })
-      await view.settle()
-    })
-    assert.equal(view.byId('language').value, 'auto')
-    assert.equal(panel.getAttribute('lang'), id)
-    assert.equal(panel.getAttribute('dir'), id === 'ar' ? 'rtl' : 'ltr')
-    assert.equal(view.d.querySelector('[data-personal-profile-panel] h1').textContent, title)
-    if (id === 'ru') assert.match(panel.textContent, /После сохранения все заполненные сведения/)
-    if (id === 'pt') assert.match(panel.textContent, /Salvar disponibiliza todas as informações preenchidas/)
-    if (id !== 'en') assert.doesNotMatch(panel.textContent, /Saving makes all populated information/)
-  }
-  assert.equal(view.byId('response-language'), null, 'response language is on its own tab')
-  await view.select('language', 'ja')
-  assert.equal(panel.getAttribute('lang'), 'ja')
-  await act(async () => { view.app.hostLocale.set({ active: 'ar', revision: 20 }); await view.settle() })
-  assert.equal(panel.getAttribute('lang'), 'ja', 'manual My Profile locale does not follow later DSH switches')
-  assert.equal(view.transport.calls.length, 0, 'changing UI language does not modify DSH or save implicitly')
+test('My Profile uses DSH locale even with legacy saved override; switching never writes or changes draft', async t => {
+  assert.equal(emptyRecord().locale, 'auto')
+  assert.equal(resolved({}).locale, 'auto')
+  const stored = recordWith(r=>{r.locale='de';r.preferences.responseLanguage='ja'})
+  const transport=mockSettings(stored)
+  const view=await mountProfile(t,{transport,hostLocale:'en'})
+  const panel=view.d.querySelector('[data-personal-profile-panel]')
+  assert.equal(panel.lang,'en')
+  assert.equal(view.byId('language').tagName,'P')
+  assert.match(view.byId('language').textContent,/Follow DSH/)
+  assert.equal(view.byId('save').disabled,true)
+  await switchHostLocale(view,'ar')
+  assert.equal(panel.lang,'ar')
+  assert.equal(panel.dir,'rtl')
+  assert.equal(view.byId('save').disabled,true)
+  assert.equal(transport.calls.length,0)
+  assert.deepEqual(transport.record,stored)
+  await view.type('preferredName','Synthetic unsaved name')
+  const input=view.byId('preferredName')
+  await switchHostLocale(view,'ru')
+  assert.equal(panel.lang,'ru')
+  assert.equal(view.byId('preferredName'),input)
+  assert.equal(input.value,'Synthetic unsaved name')
   await view.click('tab-instructions')
-  assert.equal(view.byId('response-language').value, 'auto', 'UI language does not change model response language')
+  assert.equal(view.byId('response-language').value,'ja')
+  assert.equal(transport.calls.length,0)
+  await view.click('save')
+  assert.equal(transport.record.locale,'de','legacy value preserved for compatible exports')
+  assert.equal(transport.record.preferences.responseLanguage,'ja')
+  assert.equal(transport.record.information.preferredName,'Synthetic unsaved name')
 })
 
-test('new UI language modes round-trip through backup without losing Follow DSH', async t => {
-  const transport = mockSettings(emptyRecord())
-  const view = await mountProfile(t, { transport, hostLocale: 'fr' })
-  await view.click('tab-backup')
-  await view.click('export-view')
-  let backup = JSON.parse(view.byId('export-json').value)
-  assert.equal(backup.version, 5)
-  assert.equal(backup.locale, 'auto')
-  await view.click('tab-information')
-  await view.select('language', 'de')
-  await view.click('save')
-  await view.click('tab-backup')
-  await view.click('export-view')
-  await view.click('export-view')
-  backup = JSON.parse(view.byId('export-json').value)
-  assert.equal(backup.version, 5)
-  assert.equal(backup.locale, 'de')
-  await view.click('tab-information')
-  await view.select('language', 'en')
-  await view.click('save')
-  await view.click('tab-backup')
-  await view.click('export-view')
-  await view.click('export-view')
-  backup = JSON.parse(view.byId('export-json').value)
-  assert.equal(backup.version, 5)
-  assert.equal(backup.locale, 'en')
+test('My Profile follows nine known DSH UI locales, including current privacy disclosure', async t => {
+  const view=await mountProfile(t,{transport:mockSettings({...emptyRecord(),locale:'ja'}),hostLocale:'es'})
+  const panel=view.d.querySelector('[data-personal-profile-panel]')
+  const titles={en:'My Profile',ar:'الملف الشخصي',zh:'我的资料',es:'Mi perfil',fr:'Mon profil',de:'Mein Profil',ja:'マイプロフィール',ru:'Мой профиль',pt:'Meu perfil'}
+  const entry=view.app.entries('settings.section').find(row=>row.options.id.endsWith('/personal-profile-page'))
+  for(const [id,title] of Object.entries(titles)){
+    await switchHostLocale(view,id)
+    assert.equal(view.d.querySelector('[data-personal-profile-panel]'),panel)
+    assert.equal(panel.lang,id)
+    assert.equal(panel.dir,id==='ar'?'rtl':'ltr')
+    assert.equal(panel.querySelector('h1').textContent,title)
+    assert.equal(entry.options.label(),title)
+    if(id==='ru')assert.match(panel.textContent,/После сохранения все заполненные сведения/)
+    if(id==='pt')assert.match(panel.textContent,/Salvar disponibiliza todas as informações preenchidas/)
+    if(id!=='en')assert.doesNotMatch(panel.textContent,/Saving makes all populated information/)
+    assert.equal(view.byId('save').disabled,true)
+  }
+  assert.equal(view.transport.calls.length,0)
+  await view.click('tab-instructions')
+  assert.equal(view.byId('response-language').value,'auto')
+})
+
+test('legacy UI locale values remain round-trippable without controlling display language',async t=>{
+  for(const locale of ['auto','de','en'])await t.test(locale,async t=>{
+    const stored={...emptyRecord(),locale}
+    const transport=mockSettings(stored)
+    const view=await mountProfile(t,{transport,hostLocale:'fr'})
+    assert.equal(view.d.querySelector('[data-personal-profile-panel]').lang,'fr')
+    await view.click('tab-backup');await view.click('export-view')
+    assert.deepEqual(JSON.parse(view.byId('export-json').value),stored)
+    assert.equal(transport.calls.length,0)
+  })
 })
 
 // ---------- Native settings read contract ----------
@@ -365,7 +348,7 @@ test('one set of preferences applies after Save without additional consent',asyn
 test('migration without Workspace data keeps information, locale, preferences and instructions; Save converts', async t => {
   const legacy = legacyWith()
   const transport = mockSettings(legacy)
-  const view = await mountProfile(t, { transport })
+  const view = await mountProfile(t, { transport, hostLocale:'en' })
   assert.ok(view.byId('migration'))
   assert.match(view.status(), /await migration/)
   assert.match(view.byId('migration').textContent, /nothing will be removed/)
@@ -430,7 +413,7 @@ test('migration with Workspace overrides: review, export, explicit confirmation;
 test('a migration Save is revision-checked: a change from another window is not overwritten', async t => {
   const legacy = legacyWith()
   const transport = mockSettings(legacy)
-  const view = await mountProfile(t, { transport })
+  const view = await mountProfile(t, { transport, hostLocale:'en' })
   const other = fictional(); other.information.preferredName = 'Other Window'
   transport.external(other)
   await view.click('migration-ack');await view.click('save')
@@ -497,7 +480,7 @@ const savedWithPermissions = () => recordWith(r => {
 test('export uses the same v5 settings via download, copy and view', async t => {
   const stored = savedWithPermissions()
   const archived = stored
-  const view = await mountProfile(t, { transport: mockSettings(stored) })
+  const view = await mountProfile(t, { transport: mockSettings(stored), hostLocale:'en' })
   await view.click('tab-backup')
   assert.match(view.d.body.textContent, /unencrypted/)
   assert.match(view.d.body.textContent, /current draft/)
@@ -524,7 +507,7 @@ test('export uses the same v5 settings via download, copy and view', async t => 
 
 test('export reports honestly when download or clipboard are unavailable', async t => {
   const view = await mountProfile(t, { download: false, clipboard: false })
-  await view.select('language', 'en'); await view.click('tab-backup')
+  await switchHostLocale(view,'en'); await view.click('tab-backup')
   await view.click('export-download')
   assert.match(view.backupStatus(), /Download is not available/)
   await view.click('export-copy'); await view.settle()
@@ -569,7 +552,8 @@ test('Replace All from a JSON file: preview, explicit confirmation, draft only, 
   await view.click('restore-confirm')
   assert.equal(view.byId('restore-apply').disabled, true, 'Replace All needs its own confirmation')
   await view.click('restore-replace-ack'); await view.click('restore-apply')
-  assert.match(view.backupStatus(), /Nothing is saved yet/, 'the restored interface language (en) applies immediately')
+  assert.match(view.backupStatus(), /لم يُحفظ شيء بعد/, 'restoring a backup does not change the DSH display language')
+  assert.equal(view.d.querySelector('[data-personal-profile-panel]').lang,'ar')
   assert.equal(transport.calls.length, 0, 'restore never writes by itself')
   await view.click('save')
   assert.deepEqual(transport.record,backup)
@@ -723,7 +707,7 @@ test('restore starts with Review & Merge; Replace All is available after reviewi
   assert.deepEqual(radios, ['merge', 'replace'])
   assert.equal(view.byId('strategy-merge').checked, true)
   assert.equal(view.byId('strategy-replace').checked, false)
-  await view.select('language', 'en')
+  await switchHostLocale(view,'en')
   assert.match(view.d.body.textContent, /Review & Merge/)
   assert.match(view.d.body.textContent, /Imported settings replace the current draft/)
 })
@@ -746,7 +730,7 @@ test('Arabic and English pages: labels, unique IDs, direction and axe DOM checks
     assert.equal(result.violations.length, 0, `${label}: ` + result.violations.map(x => `${x.id}: ${x.nodes.map(n => n.target).join(',')}`).join('\n'))
   }
   for (const locale of ['ar', 'en']) {
-    await view.select('language', locale)
+    await switchHostLocale(view,locale)
     const panel = view.d.querySelector('[data-personal-profile-panel]')
     assert.equal(panel.getAttribute('dir'), locale === 'ar' ? 'rtl' : 'ltr')
     assert.equal(panel.getAttribute('lang'), locale)
@@ -873,13 +857,14 @@ test('a clean page re-reads automatically after reconnect', async t => {
 
 test('the discard confirmation is localized in English', async t => {
   const view = await mountProfile(t)
-  await view.select('language', 'en')
+  await view.type('preferredName','Synthetic unsaved name')
+  await switchHostLocale(view,'en')
   await view.click('reload')
   assert.match(view.byId('reload-prompt').textContent, /unsaved changes that Reload will discard/)
   assert.equal(view.byId('reload-confirm').textContent, 'Discard changes and reload')
   assert.equal(view.byId('reload-cancel').textContent, 'Keep editing')
   await view.click('reload-cancel')
-  assert.equal(view.byId('language').value, 'en', 'language change is part of the kept draft')
+  assert.equal(view.byId('preferredName').value,'Synthetic unsaved name','host locale change does not discard edits')
 })
 
 test('saved custom instructions survive both restore strategies without an opt-in switch',async t=>{
@@ -902,7 +887,7 @@ test('saved custom instructions survive both restore strategies without an opt-i
 
 test('backup export identifies unsaved information as part of the draft', async t => {
   const stored = savedWithPermissions()
-  const view = await mountProfile(t, { transport: mockSettings(stored) })
+  const view = await mountProfile(t, { transport: mockSettings(stored), hostLocale:'en' })
   await view.click('tab-information')
   await view.type('preferredName', 'Fictional draft name')
   await view.click('tab-backup')

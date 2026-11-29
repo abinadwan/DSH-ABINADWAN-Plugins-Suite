@@ -57,7 +57,7 @@ The same component also exposes an independent editing workspace below Automatio
 
 **Information and instructions:** version 5 uses one native settings record with populated preferred name, nationality, gender, response style, language, traits, presets and custom instructions. Save makes these values available to supported local and cloud models. Empty fields and unspecified gender are omitted. DSH dynamic runtime context supplies personal details and a turn-renewed reminder of active saved response preferences; a native system section supplies the complete response instructions. Older registries use a combined system section. The plugin does not add a model call or block continuation.
 
-**Interface language:** Follow DSH is the default; Arabic, English, Spanish, French, German, Chinese and Japanese can be selected independently of model response language.
+**Interface language:** My Profile follows the active DSH UI language. Existing backup locale values are preserved for compatibility, but do not control the interface. The model response-language preference remains independent.
 
 **Backup and restore:** unencrypted v5 JSON exports contain the draft; v1–v5 imports remain readable. Review & Merge preserves omitted settings; Replace All requires confirmation. Earlier record migration requires a reviewed Save and offers an original-record export.
 

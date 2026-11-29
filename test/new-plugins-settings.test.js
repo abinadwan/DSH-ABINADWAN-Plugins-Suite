@@ -68,7 +68,7 @@ test('My Profile is a Settings section with its own icon and no global sidebar a
     await fixture.changed()
     const profile = fixture.entries('settings.section').find(row => row.options.id === id)
     assert.ok(profile, 'My Profile must be visible in Settings')
-    assert.equal(profile.options.label, 'My Profile')
+    assert.equal(profile.options.label(), 'الملف الشخصي')
     assert.ok(fixture.entries('settings.section.icon').some(row => row.options.id === id))
     assert.ok(!fixture.entries('sidebar.panellist').some(row => row.options.id === id))
     assert.ok(!fixture.entries('main').some(row => row.options.key === id))

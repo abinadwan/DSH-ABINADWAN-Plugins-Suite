@@ -262,7 +262,7 @@
       }
       const hostSnapshot=React.useSyncExternalStore(localeSource.subscribe,localeSource.getSnapshot,localeSource.getSnapshot)
       const hostLanguage=suiteNativeUiLanguage(hostSnapshot, ['ru', 'pt'])
-      const language=record.locale==='auto'?hostLanguage:record.locale
+      const language=hostLanguage
       const values=record.information,preferences=record.preferences
       const busy=status==='loading'||status==='saving'
       const visibleProfile=canRead&&loadedGeneration===generation&&generation===connectionSource.getSnapshot()
@@ -271,7 +271,6 @@
       dirtyRef.current=dirty
       const unsavedWork=dirty||status==='failed'||status==='conflict'||status==='reconnected'
       const requestReload=()=>{if(unsavedWork)setConfirmReload(true);else void load()}
-      const setLanguage=v=>setRecord(old=>({...old,locale:v}))
       const setPreferences=updater=>setRecord(old=>({...old,preferences:updater(old.preferences)}))
       const setField=(id,value)=>setRecord(old=>({...old,information:{...old.information,[id]:value}}))
       const ar = {
@@ -1945,8 +1944,7 @@
             alignItems:'center',justifyContent:'space-between'}},
             h('div',null,h('h1',{style:{margin:'0 0 4px',fontSize:'clamp(22px,3vw,32px)'}},t('title')),
               h('p',{style:{margin:'0 0 12px',opacity:.7}},t('subtitle'))),
-            h('fieldset',{disabled:!editable,style:{width:145,border:0,padding:0,margin:0}},dropdown('language',t('language'),record.locale,
-              [['auto',t('followDsh')],['en','English'],['ar','العربية'],['zh','中文'],['es','Español'],['fr','Français'],['de','Deutsch'],['ja','日本語']],setLanguage))),
+            h('p',{id:'pp-language',style:{...muted,margin:0}},t('language')+': '+t('followDsh'))),
           notice,
           upgradeCard,
           h('div',{style:{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',marginBottom:12}},
@@ -1990,26 +1988,117 @@
 
     // Contains a Personal Profile render failure inside the page. Without it the
     // Host Slot boundary retires the `main` entry and the content area is blank.
+    const profileSurfaceCopy = {
+      "en": [
+        "My Profile",
+        "My Profile could not be displayed. No settings were saved or changed.",
+        "Retry",
+        "My Profile — local settings",
+        "One unified profile: Preferred name, Nationality, Gender, response preferences and optional Custom Instructions.",
+        "Saved in the active Harness Profile without plugin-level encryption. Open My Profile to edit. Saved response preferences apply to supported native agent steps.",
+        "Saved nonempty details and instructions are available to local and cloud models. Earlier copies can remain in history."
+      ],
+      "ar": [
+        "الملف الشخصي",
+        "تعذر عرض صفحة الملف الشخصي. لم يتم حفظ أو تغيير أي إعداد.",
+        "إعادة المحاولة",
+        "الملف الشخصي — إعدادات محلية",
+        "ملف شخصي موحّد: الاسم المفضل والجنسية والجنس وتفضيلات الرد والتعليمات المخصصة الاختيارية.",
+        "يُحفظ في ملف Harness النشط دون تشفير خاص بالإضافة. افتح الملف الشخصي للتعديل. تطبق تفضيلات الرد المحفوظة في خطوات الوكيل الأصلية المدعومة.",
+        "تتاح البيانات غير الفارغة والتعليمات المحفوظة للموديلات المحلية والسحابية. قد تبقى النسخ السابقة في السجل."
+      ],
+      "zh": [
+        "我的资料",
+        "无法显示个人资料。未保存或更改任何设置。",
+        "重试",
+        "我的资料 — 本地设置",
+        "统一资料：首选姓名、国籍、性别、回复偏好及可选自定义指令。",
+        "保存在当前 Harness 配置文件中，插件不提供加密。打开我的资料进行编辑。保存的回复偏好适用于受支持的原生代理步骤。",
+        "保存的非空资料和指令可供本地及云端模型使用。较早的副本可能保留在历史记录中。"
+      ],
+      "es": [
+        "Mi perfil",
+        "No se pudo mostrar el perfil. No se guardó ni cambió ningún ajuste.",
+        "Reintentar",
+        "Mi perfil — ajustes locales",
+        "Perfil unificado: nombre preferido, nacionalidad, género, preferencias de respuesta e instrucciones personalizadas opcionales.",
+        "Se guarda en el perfil activo de Harness sin cifrado propio del complemento. Abre Mi perfil para editar. Las preferencias guardadas se aplican a los pasos nativos del agente compatibles.",
+        "Los datos no vacíos y las instrucciones guardadas están disponibles para modelos locales y en la nube. Las copias anteriores pueden permanecer en el historial."
+      ],
+      "fr": [
+        "Mon profil",
+        "Impossible d’afficher le profil. Aucun paramètre n’a été enregistré ni modifié.",
+        "Réessayer",
+        "Mon profil — paramètres locaux",
+        "Profil unifié : nom préféré, nationalité, genre, préférences de réponse et instructions personnalisées facultatives.",
+        "Enregistré dans le profil Harness actif sans chiffrement propre au module. Ouvrez Mon profil pour modifier. Les préférences enregistrées s’appliquent aux étapes natives de l’agent prises en charge.",
+        "Les informations non vides et instructions enregistrées sont accessibles aux modèles locaux et cloud. Les copies antérieures peuvent subsister dans l’historique."
+      ],
+      "de": [
+        "Mein Profil",
+        "Das Profil konnte nicht angezeigt werden. Es wurden keine Einstellungen gespeichert oder geändert.",
+        "Erneut versuchen",
+        "Mein Profil — lokale Einstellungen",
+        "Einheitliches Profil: bevorzugter Name, Nationalität, Geschlecht, Antwortpräferenzen und optionale eigene Anweisungen.",
+        "Im aktiven Harness-Profil ohne Plug-in-Verschlüsselung gespeichert. Öffnen Sie Mein Profil zur Bearbeitung. Gespeicherte Antwortpräferenzen gelten für unterstützte native Agentenschritte.",
+        "Gespeicherte nicht leere Angaben und Anweisungen stehen lokalen und Cloud-Modellen zur Verfügung. Frühere Kopien können im Verlauf verbleiben."
+      ],
+      "ja": [
+        "マイプロフィール",
+        "プロフィールを表示できませんでした。設定の保存や変更は行われていません。",
+        "再試行",
+        "マイプロフィール — ローカル設定",
+        "統一プロフィール：希望する名前、国籍、性別、回答設定、任意のカスタム指示。",
+        "現在の Harness プロファイルにプラグイン独自の暗号化なしで保存されます。編集するにはマイプロフィールを開いてください。保存した回答設定は対応する標準エージェント処理に適用されます。",
+        "保存された空でない情報と指示はローカルおよびクラウドモデルで利用可能です。以前のコピーは履歴に残る場合があります。"
+      ],
+      "ru": [
+        "Мой профиль",
+        "Не удалось отобразить профиль. Настройки не были сохранены или изменены.",
+        "Повторить",
+        "Мой профиль — локальные настройки",
+        "Единый профиль: предпочитаемое имя, гражданство, пол, настройки ответов и необязательные пользовательские инструкции.",
+        "Сохраняется в активном профиле Harness без шифрования на уровне плагина. Откройте профиль для редактирования. Сохранённые настройки ответов применяются на поддерживаемых стандартных шагах агента.",
+        "Сохранённые непустые сведения и инструкции доступны локальным и облачным моделям. Предыдущие копии могут остаться в истории."
+      ],
+      "pt": [
+        "Meu perfil",
+        "Não foi possível exibir o perfil. Nenhuma configuração foi salva ou alterada.",
+        "Tentar novamente",
+        "Meu perfil — configurações locais",
+        "Perfil unificado: nome preferido, nacionalidade, gênero, preferências de resposta e instruções personalizadas opcionais.",
+        "Salvo no perfil ativo do Harness sem criptografia própria do plugin. Abra Meu perfil para editar. As preferências salvas se aplicam às etapas nativas do agente compatíveis.",
+        "Dados não vazios e instruções salvas ficam disponíveis para modelos locais e na nuvem. Cópias anteriores podem permanecer no histórico."
+      ]
+    }
+    const profileSurfaceLanguage = snapshot => suiteNativeUiLanguage(snapshot, ['ru', 'pt'])
+    function ProfileSurfaceError({localeSource,retry}) {
+      const language=useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
+      const [title,message,action]=profileSurfaceCopy[language]
+      return h('div',{'data-personal-profile-error':'',role:'alert',lang:language,dir:language==='ar'?'rtl':'ltr',
+        style:{padding:'max(var(--dsh-frame-top-clearance, 0px), 28px) clamp(18px,4vw,56px)',lineHeight:1.6}},
+        h('h1',{style:{fontSize:22,margin:'0 0 8px'}},title),
+        h('p',null,message),
+        h('button',{type:'button',onClick:retry,style:{border:'1px solid rgba(128,128,128,.35)',borderRadius:8,padding:'9px 13px',font:'inherit',background:'rgba(128,128,128,.08)',color:'inherit',cursor:'pointer'}},action))
+    }
     const ProfileErrorBoundary=typeof React.Component==='function'?class extends React.Component{
       constructor(props){super(props);this.state={failed:false}}
       // No logging: profile code never writes to the console (privacy policy).
       static getDerivedStateFromError(){return {failed:true}}
       render(){
         if(!this.state.failed)return this.props.children
-        return h('div',{'data-personal-profile-error':'',role:'alert',style:{padding:'max(var(--dsh-frame-top-clearance, 0px), 28px) clamp(18px,4vw,56px)',lineHeight:1.6}},
-          h('h1',{style:{fontSize:22,margin:'0 0 8px'}},'My Profile — الملف الشخصي'),
-          h('p',{dir:'rtl',lang:'ar'},'تعذر عرض صفحة الملف الشخصي. لم يتم حفظ أو تغيير أي إعداد.'),
-          h('p',{lang:'en'},'My Profile could not be displayed. No settings were saved or changed.'),
-          h('button',{type:'button',onClick:()=>this.setState({failed:false}),style:{border:'1px solid rgba(128,128,128,.35)',borderRadius:8,padding:'9px 13px',font:'inherit',background:'rgba(128,128,128,.08)',color:'inherit',cursor:'pointer'}},'Retry — إعادة المحاولة'))
+        return h(ProfileSurfaceError,{localeSource:this.props.localeSource,retry:()=>this.setState({failed:false})})
       }
     }:null
 
-    function ProfileDraft() {
-      return h('section',{'data-personal-profile-draft':'',style:{borderTop:border,padding:'20px 0'}},
-        h('h3',null,'My Profile — local settings'),
-        h('p',null,'One unified profile: Preferred name, Nationality, Gender, response preferences and optional Custom Instructions.'),
-        h('p',null,'Saved in the active Harness Profile without plugin-level encryption. Open My Profile to edit. Saved response preferences apply to supported native agent steps.'),
-        h('p',null,'Saved nonempty details and instructions are available to local and cloud models. Earlier copies can remain in history.'))
+    function ProfileDraft({localeSource}) {
+      const language=useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
+      const copy=profileSurfaceCopy[language]
+      return h('section',{'data-personal-profile-draft':'',lang:language,dir:language==='ar'?'rtl':'ltr',style:{borderTop:border,padding:'20px 0'}},
+        h('h3',null,copy[3]),
+        h('p',null,copy[4]),
+        h('p',null,copy[5]),
+        h('p',null,copy[6]))
     }
     const PROFILE_MODULE = TYPE + '/personal-profile'
     /** The Host's own enablement of the Profile row on the subject page; false when it says Off. */
@@ -2033,8 +2122,8 @@
         const connectionSource={getSnapshot:()=>generation,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn)}}
         ctx.on('connection/reset',()=>{generation++;for(const fn of [...listeners])fn()})
         const settings=ctx.remote.settings
-        // The optional public DSH Locale service drives the UI only while the
-        // profile preference is 'auto'. Never write to DSH's locale preference.
+        // The public DSH Locale service owns display language. Preserve legacy
+        // record.locale for backup compatibility; never write to DSH locale here.
         const hostLocale = typeof ctx.get === 'function' ? ctx.get('locale') : undefined
         const fallbackLocale = Object.freeze({active:'en',revision:0})
         const localeSource = hostLocale && typeof hostLocale.getSnapshot==='function' &&
@@ -2043,12 +2132,12 @@
           : {getSnapshot:()=>fallbackLocale,subscribe:()=>()=>{}}
         function ProfileSlot(props) {
           const page=h(PersonalProfilePage,{settings,connectionSource,localeSource,useRemoteAccess:props?.useRemoteAccess})
-          return ProfileErrorBoundary?h(ProfileErrorBoundary,null,page):page
+          return ProfileErrorBoundary?h(ProfileErrorBoundary,{localeSource},page):page
         }
         // Native Settings navigation replaces the global sidebar entry. Keep
         // the stable panel id and Host namespace for existing saved profiles.
         ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section', id: PROFILE_PANEL_ID, label: 'My Profile', order: 40,
+          name: 'settings.section', id: PROFILE_PANEL_ID, label: () => profileSurfaceCopy[profileSurfaceLanguage(localeSource.getSnapshot())][0], order: 40,
         }, ProfileSlot))
         ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
           name: 'settings.section.icon', id: PROFILE_PANEL_ID,
@@ -2057,6 +2146,6 @@
           name: 'plugins.detail.section', id: 'abinadwan-profile-draft', order: 40,
         }, ({ subject }) => ((subject?.kind === 'bundle' && subject.pkg?.name === TYPE) ||
           (subject?.kind === 'row' && subject.row?.moduleName === PROFILE_MODULE)) && profileRowEnabled(subject)
-          ? h(ProfileDraft) : null))
+          ? h(ProfileDraft,{localeSource}) : null))
       },
     }
