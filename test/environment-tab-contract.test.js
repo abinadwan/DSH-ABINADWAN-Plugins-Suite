@@ -324,7 +324,7 @@ test('Environment projection-only renders reuse membership checks; new snapshots
 })
 
 
-test('Environment follows all seven known UI locales without remounting or changing Session data', async t => {
+test('Environment follows all nine known UI locales without remounting or changing Session data', async t => {
   const app = await clientHarness({ React, hostLocale: 'en' })
   t.after(() => app.dispose())
   const view = await dom(t)
@@ -345,6 +345,8 @@ test('Environment follows all seven known UI locales without remounting or chang
     ['fr','Environnement et contexte','Occupation du contexte','Jetons de sortie','Ouvrir le panneau latéral Environnement'],
     ['de','Umgebung und Kontext','Kontextbelegung','Ausgabetokens','Seitenleiste Umgebung öffnen'],
     ['ja','環境とコンテキスト','コンテキスト占有率','出力トークン','環境サイドバーを開く'],
+    ['ru','Среда и контекст','Заполнение контекста','Выходные токены','Открыть боковую панель среды'],
+    ['pt','Ambiente e contexto','Ocupação do contexto','Tokens de saída','Abrir barra lateral do ambiente'],
     ['ar','البيئة والسياق','نسبة استخدام السياق','رموز الإخراج','فتح لوحة البيئة'],
     ['en','Environment & Context','Context occupancy','Output tokens','Open Environment sidebar'],
   ]

@@ -210,7 +210,7 @@ test('Direct Chat rename rejects stale actions before reference acquisition and 
 })
 
 
-test('Direct Chat open history follows seven native locales without reloading the catalog or remounting search', async t => {
+test('Direct Chat open history follows nine known native locales without reloading the catalog or remounting search', async t => {
   const React = await import('react')
   const { JSDOM } = await import('jsdom')
   const page = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' })
@@ -257,6 +257,8 @@ test('Direct Chat open history follows seven native locales without reloading th
     ['fr','Chat direct','Historique du chat direct','Rechercher dans le chat direct'],
     ['de','Direktchat','Direktchat-Verlauf','Direktchat durchsuchen'],
     ['ja','ダイレクトチャット','ダイレクトチャット履歴','ダイレクトチャットを検索'],
+    ['ru','Прямой чат','История прямого чата','Поиск в прямом чате'],
+    ['pt','Chat direto','Histórico do chat direto','Pesquisar no chat direto'],
     ['ar','الدردشة المباشرة','سجل الدردشة المباشرة','البحث في الدردشة المباشرة'],
     ['en','Direct Chat','Direct Chat history','Search Direct Chat'],
   ]

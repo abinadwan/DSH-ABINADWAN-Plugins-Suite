@@ -164,6 +164,72 @@
         "Read-only · No external requests from this Session panel.": "読み取り専用 · このセッションパネルは外部リクエストを送信しません。",
         "Workspace": "ワークスペース",
         "Unavailable": "利用不可"
+      },
+      "ru": {
+        "Environment & Context": "Среда и контекст",
+        "Current context and workspace details": "Текущий контекст и сведения о рабочей области",
+        "Open Environment sidebar": "Открыть боковую панель среды",
+        "Environment": "Среда",
+        "Browser": "Браузер",
+        "Workspaces": "Рабочие области",
+        "Context": "Контекст",
+        "Loading context usage for this Session…": "Загрузка данных об использовании контекста этой сессии…",
+        "Context usage is unavailable for this Session.": "Данные об использовании контекста этой сессии недоступны.",
+        "Context use is available after the model reports usage.": "Данные об использовании контекста появятся после отчёта модели.",
+        "{percent}% used": "Использовано {percent}%",
+        "Context occupancy": "Заполнение контекста",
+        "Messages (estimated)": "Сообщения (оценка)",
+        "Tool schemas (estimated)": "Схемы инструментов (оценка)",
+        "System prompt (estimated)": "Системный промпт (оценка)",
+        "Free space": "Свободное место",
+        "Session": "Сессия",
+        "Status": "Состояние",
+        "Running": "Выполняется",
+        "Idle": "Ожидание",
+        "Outputs": "Результаты",
+        "Output tokens": "Выходные токены",
+        "Last activity": "Последняя активность",
+        "Output file lists require a separate, permission-checked files service.": "Для списка выходных файлов требуется отдельная служба файлов с проверкой разрешений.",
+        "Connectors": "Коннекторы",
+        "Connector inventory is not available via the documented Client APIs used here.": "Список коннекторов недоступен через используемые здесь документированные API клиента.",
+        "Changes": "Изменения",
+        "Git changes require the Workspace changes integration.": "Для изменений Git требуется интеграция изменений рабочей области.",
+        "Read-only · No external requests from this Session panel.": "Только чтение · Эта панель сессии не отправляет внешних запросов.",
+        "Workspace": "Рабочая область",
+        "Unavailable": "Недоступно"
+      },
+      "pt": {
+        "Environment & Context": "Ambiente e contexto",
+        "Current context and workspace details": "Contexto atual e detalhes do espaço de trabalho",
+        "Open Environment sidebar": "Abrir barra lateral do ambiente",
+        "Environment": "Ambiente",
+        "Browser": "Navegador",
+        "Workspaces": "Espaços de trabalho",
+        "Context": "Contexto",
+        "Loading context usage for this Session…": "Carregando o uso de contexto desta sessão…",
+        "Context usage is unavailable for this Session.": "O uso de contexto não está disponível nesta sessão.",
+        "Context use is available after the model reports usage.": "O uso de contexto ficará disponível após o modelo informar o consumo.",
+        "{percent}% used": "{percent}% utilizado",
+        "Context occupancy": "Ocupação do contexto",
+        "Messages (estimated)": "Mensagens (estimativa)",
+        "Tool schemas (estimated)": "Esquemas de ferramentas (estimativa)",
+        "System prompt (estimated)": "Prompt do sistema (estimativa)",
+        "Free space": "Espaço livre",
+        "Session": "Sessão",
+        "Status": "Status",
+        "Running": "Em execução",
+        "Idle": "Ocioso",
+        "Outputs": "Saídas",
+        "Output tokens": "Tokens de saída",
+        "Last activity": "Última atividade",
+        "Output file lists require a separate, permission-checked files service.": "A lista de arquivos de saída exige um serviço de arquivos separado com verificação de permissões.",
+        "Connectors": "Conectores",
+        "Connector inventory is not available via the documented Client APIs used here.": "O inventário de conectores não está disponível pelas APIs documentadas do cliente usadas aqui.",
+        "Changes": "Alterações",
+        "Git changes require the Workspace changes integration.": "Alterações do Git exigem a integração de alterações do espaço de trabalho.",
+        "Read-only · No external requests from this Session panel.": "Somente leitura · Este painel da sessão não faz solicitações externas.",
+        "Workspace": "Espaço de trabalho",
+        "Unavailable": "Indisponível"
       }
     }
     const environmentCopy = (value, language) => environmentTranslations[language]?.[value] ?? uiCopy(value, language)
@@ -257,7 +323,7 @@
         h('p', { style: muted }, t('Read-only · No external requests from this Session panel.')))
     }
     function HeaderButton({ openInspector, localeSource }) {
-      const language = useSuiteNativeUiLanguage(localeSource)
+      const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
       return h('button', { type: 'button', onClick: openInspector,
         'aria-label': environmentCopy('Open Environment sidebar', language), title: environmentCopy('Environment', language),
         'data-environment-header-action': '',
@@ -272,7 +338,7 @@
         const s = ctx.sessions.list
         const w = ctx.workspaces.list
         const localeSource = ctx.get?.('locale')
-        const translate = value => () => environmentCopy(value, suiteNativeUiLanguage(localeSource?.getSnapshot?.()))
+        const translate = value => () => environmentCopy(value, suiteNativeUiLanguage(localeSource?.getSnapshot?.(), ['ru', 'pt']))
         const subS = l => s.subscribe(l)
         const subW = l => w.subscribe(l)
         const getS = () => s.getSnapshot()
@@ -315,7 +381,7 @@
           }
         }
         function Body(props) {
-          const language = useSuiteNativeUiLanguage(localeSource)
+          const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
           const sessions = React.useSyncExternalStore(subS, getS, getS)
           const workspaces = React.useSyncExternalStore(subW, getW, getW)
           const current = suiteWatch(connectionScope)
@@ -358,7 +424,7 @@
         ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab.title', key: TYPE + '/environment-context',
         }, function EnvironmentTitle() {
-          const language = useSuiteNativeUiLanguage(localeSource)
+          const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
           return h('span', { lang: language }, environmentCopy('Environment & Context', language))
         }))
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({

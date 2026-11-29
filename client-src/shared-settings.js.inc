@@ -669,9 +669,9 @@
       const id = typeof current === 'string' ? current.toLowerCase().split('-')[0] : 'en'
       return ['en','ar','zh','es','fr','de','ja',...additionalLocales].includes(id) ? id : 'en'
     }
-    const useSuiteNativeUiLanguage = source => suiteNativeUiLanguage(React.useSyncExternalStore(
+    const useSuiteNativeUiLanguage = (source, additionalLocales = []) => suiteNativeUiLanguage(React.useSyncExternalStore(
       notify => source?.subscribe?.(notify) ?? (() => {}),
-      () => source?.getSnapshot?.(), () => source?.getSnapshot?.()))
+      () => source?.getSnapshot?.(), () => source?.getSnapshot?.()), additionalLocales)
     const uiLanguage = snapshot => {
       const current = snapshot?.active ?? globalThis.document?.documentElement.lang
       return typeof current === 'string' && current.toLowerCase().startsWith('ar') ? 'ar' : 'en'

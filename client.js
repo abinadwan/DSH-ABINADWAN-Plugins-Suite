@@ -612,6 +612,72 @@ window.__ModuleLoader__.load({
         "Read-only · No external requests from this Session panel.": "読み取り専用 · このセッションパネルは外部リクエストを送信しません。",
         "Workspace": "ワークスペース",
         "Unavailable": "利用不可"
+      },
+      "ru": {
+        "Environment & Context": "Среда и контекст",
+        "Current context and workspace details": "Текущий контекст и сведения о рабочей области",
+        "Open Environment sidebar": "Открыть боковую панель среды",
+        "Environment": "Среда",
+        "Browser": "Браузер",
+        "Workspaces": "Рабочие области",
+        "Context": "Контекст",
+        "Loading context usage for this Session…": "Загрузка данных об использовании контекста этой сессии…",
+        "Context usage is unavailable for this Session.": "Данные об использовании контекста этой сессии недоступны.",
+        "Context use is available after the model reports usage.": "Данные об использовании контекста появятся после отчёта модели.",
+        "{percent}% used": "Использовано {percent}%",
+        "Context occupancy": "Заполнение контекста",
+        "Messages (estimated)": "Сообщения (оценка)",
+        "Tool schemas (estimated)": "Схемы инструментов (оценка)",
+        "System prompt (estimated)": "Системный промпт (оценка)",
+        "Free space": "Свободное место",
+        "Session": "Сессия",
+        "Status": "Состояние",
+        "Running": "Выполняется",
+        "Idle": "Ожидание",
+        "Outputs": "Результаты",
+        "Output tokens": "Выходные токены",
+        "Last activity": "Последняя активность",
+        "Output file lists require a separate, permission-checked files service.": "Для списка выходных файлов требуется отдельная служба файлов с проверкой разрешений.",
+        "Connectors": "Коннекторы",
+        "Connector inventory is not available via the documented Client APIs used here.": "Список коннекторов недоступен через используемые здесь документированные API клиента.",
+        "Changes": "Изменения",
+        "Git changes require the Workspace changes integration.": "Для изменений Git требуется интеграция изменений рабочей области.",
+        "Read-only · No external requests from this Session panel.": "Только чтение · Эта панель сессии не отправляет внешних запросов.",
+        "Workspace": "Рабочая область",
+        "Unavailable": "Недоступно"
+      },
+      "pt": {
+        "Environment & Context": "Ambiente e contexto",
+        "Current context and workspace details": "Contexto atual e detalhes do espaço de trabalho",
+        "Open Environment sidebar": "Abrir barra lateral do ambiente",
+        "Environment": "Ambiente",
+        "Browser": "Navegador",
+        "Workspaces": "Espaços de trabalho",
+        "Context": "Contexto",
+        "Loading context usage for this Session…": "Carregando o uso de contexto desta sessão…",
+        "Context usage is unavailable for this Session.": "O uso de contexto não está disponível nesta sessão.",
+        "Context use is available after the model reports usage.": "O uso de contexto ficará disponível após o modelo informar o consumo.",
+        "{percent}% used": "{percent}% utilizado",
+        "Context occupancy": "Ocupação do contexto",
+        "Messages (estimated)": "Mensagens (estimativa)",
+        "Tool schemas (estimated)": "Esquemas de ferramentas (estimativa)",
+        "System prompt (estimated)": "Prompt do sistema (estimativa)",
+        "Free space": "Espaço livre",
+        "Session": "Sessão",
+        "Status": "Status",
+        "Running": "Em execução",
+        "Idle": "Ocioso",
+        "Outputs": "Saídas",
+        "Output tokens": "Tokens de saída",
+        "Last activity": "Última atividade",
+        "Output file lists require a separate, permission-checked files service.": "A lista de arquivos de saída exige um serviço de arquivos separado com verificação de permissões.",
+        "Connectors": "Conectores",
+        "Connector inventory is not available via the documented Client APIs used here.": "O inventário de conectores não está disponível pelas APIs documentadas do cliente usadas aqui.",
+        "Changes": "Alterações",
+        "Git changes require the Workspace changes integration.": "Alterações do Git exigem a integração de alterações do espaço de trabalho.",
+        "Read-only · No external requests from this Session panel.": "Somente leitura · Este painel da sessão não faz solicitações externas.",
+        "Workspace": "Espaço de trabalho",
+        "Unavailable": "Indisponível"
       }
     }
     const environmentCopy = (value, language) => environmentTranslations[language]?.[value] ?? uiCopy(value, language)
@@ -705,7 +771,7 @@ window.__ModuleLoader__.load({
         h('p', { style: muted }, t('Read-only · No external requests from this Session panel.')))
     }
     function HeaderButton({ openInspector, localeSource }) {
-      const language = useSuiteNativeUiLanguage(localeSource)
+      const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
       return h('button', { type: 'button', onClick: openInspector,
         'aria-label': environmentCopy('Open Environment sidebar', language), title: environmentCopy('Environment', language),
         'data-environment-header-action': '',
@@ -720,7 +786,7 @@ window.__ModuleLoader__.load({
         const s = ctx.sessions.list
         const w = ctx.workspaces.list
         const localeSource = ctx.get?.('locale')
-        const translate = value => () => environmentCopy(value, suiteNativeUiLanguage(localeSource?.getSnapshot?.()))
+        const translate = value => () => environmentCopy(value, suiteNativeUiLanguage(localeSource?.getSnapshot?.(), ['ru', 'pt']))
         const subS = l => s.subscribe(l)
         const subW = l => w.subscribe(l)
         const getS = () => s.getSnapshot()
@@ -763,7 +829,7 @@ window.__ModuleLoader__.load({
           }
         }
         function Body(props) {
-          const language = useSuiteNativeUiLanguage(localeSource)
+          const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
           const sessions = React.useSyncExternalStore(subS, getS, getS)
           const workspaces = React.useSyncExternalStore(subW, getW, getW)
           const current = suiteWatch(connectionScope)
@@ -806,7 +872,7 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab.title', key: TYPE + '/environment-context',
         }, function EnvironmentTitle() {
-          const language = useSuiteNativeUiLanguage(localeSource)
+          const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
           return h('span', { lang: language }, environmentCopy('Environment & Context', language))
         }))
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
@@ -3303,9 +3369,9 @@ window.__ModuleLoader__.load({
       const id = typeof current === 'string' ? current.toLowerCase().split('-')[0] : 'en'
       return ['en','ar','zh','es','fr','de','ja',...additionalLocales].includes(id) ? id : 'en'
     }
-    const useSuiteNativeUiLanguage = source => suiteNativeUiLanguage(React.useSyncExternalStore(
+    const useSuiteNativeUiLanguage = (source, additionalLocales = []) => suiteNativeUiLanguage(React.useSyncExternalStore(
       notify => source?.subscribe?.(notify) ?? (() => {}),
-      () => source?.getSnapshot?.(), () => source?.getSnapshot?.()))
+      () => source?.getSnapshot?.(), () => source?.getSnapshot?.()), additionalLocales)
     const uiLanguage = snapshot => {
       const current = snapshot?.active ?? globalThis.document?.documentElement.lang
       return typeof current === 'string' && current.toLowerCase().startsWith('ar') ? 'ar' : 'en'
@@ -4406,6 +4472,8 @@ window.__ModuleLoader__.load({
       fr: {"open":"Chat direct","opening":"Ouverture du chat direct","retryOpen":"Réessayer d’ouvrir le chat direct","openFailed":"Impossible d’ouvrir le chat direct. Vérifiez la connexion et réessayez.","history":"Historique du chat direct","search":"Rechercher dans le chat direct","recent":"Dernière activité","creation":"Date de création","order":"Trier par","loading":"Chargement des conversations…","error":"L’historique du chat direct est indisponible.","empty":"Aucune conversation directe pour le moment.","noMatches":"Aucune conversation ne correspond à la recherche.","previous":"Précédent","next":"Suivant","close":"Fermer","retry":"Réessayer","archived":"Archivée","protected":"Protégée","creationUnavailable":"Les dates de création complètes sont indisponibles. Ce tri prend en charge jusqu’à 100 conversations enregistrées. Tri par dernière activité affiché.","rename":"Renommer","title":"Titre de la conversation","save":"Enregistrer","cancel":"Annuler","renameFailed":"Impossible d’enregistrer le nom.","incompleteTitles":"Certaines conversations n’ont pas de métadonnées de titre dans le catalogue de l’hôte. La recherche par titre peut être incomplète ; essayez un ID de session."},
       de: {"open":"Direktchat","opening":"Direktchat wird geöffnet","retryOpen":"Direktchat erneut öffnen","openFailed":"Der Direktchat konnte nicht geöffnet werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.","history":"Direktchat-Verlauf","search":"Direktchat durchsuchen","recent":"Letzte Aktivität","creation":"Erstellungszeit","order":"Sortieren nach","loading":"Unterhaltungen werden geladen…","error":"Der Direktchat-Verlauf ist nicht verfügbar.","empty":"Noch keine Direktchat-Unterhaltungen.","noMatches":"Keine Unterhaltung entspricht der Suche.","previous":"Zurück","next":"Weiter","close":"Schließen","retry":"Erneut versuchen","archived":"Archiviert","protected":"Geschützt","creationUnavailable":"Vollständige Erstellungszeiten sind nicht verfügbar. Diese Sortierung unterstützt bis zu 100 registrierte Unterhaltungen. Sortierung nach letzter Aktivität wird angezeigt.","rename":"Umbenennen","title":"Unterhaltungstitel","save":"Speichern","cancel":"Abbrechen","renameFailed":"Der Name konnte nicht gespeichert werden.","incompleteTitles":"Für einige Unterhaltungen fehlen Titelmetadaten im Host-Katalog. Die Titelsuche kann unvollständig sein; versuchen Sie eine Sitzungs-ID."},
       ja: {"open":"ダイレクトチャット","opening":"ダイレクトチャットを開いています","retryOpen":"ダイレクトチャットを再試行","openFailed":"ダイレクトチャットを開けませんでした。接続を確認して再試行してください。","history":"ダイレクトチャット履歴","search":"ダイレクトチャットを検索","recent":"最終アクティビティ","creation":"作成日時","order":"並べ替え","loading":"会話を読み込み中…","error":"ダイレクトチャット履歴は利用できません。","empty":"ダイレクトチャットの会話はまだありません。","noMatches":"検索条件に一致する会話がありません。","previous":"前へ","next":"次へ","close":"閉じる","retry":"再試行","archived":"アーカイブ済み","protected":"保護済み","creationUnavailable":"すべての作成日時を取得できません。作成日時順は登録済み会話100件まで対応します。最終アクティビティ順で表示しています。","rename":"名前を変更","title":"会話タイトル","save":"保存","cancel":"キャンセル","renameFailed":"名前を保存できませんでした。","incompleteTitles":"ホストカタログにタイトル情報がない会話があります。タイトル検索は不完全な場合があります。セッションIDで検索してください。"},
+      ru: {"open":"Прямой чат","opening":"Открытие прямого чата","retryOpen":"Повторить открытие прямого чата","openFailed":"Не удалось открыть прямой чат. Проверьте подключение и повторите попытку.","history":"История прямого чата","search":"Поиск в прямом чате","recent":"Последняя активность","creation":"Дата создания","order":"Сортировка","loading":"Загрузка бесед…","error":"История прямого чата недоступна.","empty":"Пока нет бесед в прямом чате.","noMatches":"Нет бесед, соответствующих поиску.","previous":"Назад","next":"Далее","close":"Закрыть","retry":"Повторить","archived":"В архиве","protected":"Защищено","creationUnavailable":"Полные данные о времени создания недоступны. Сортировка по времени создания поддерживает до 100 зарегистрированных бесед. Показан порядок по последней активности.","rename":"Переименовать","title":"Название беседы","save":"Сохранить","cancel":"Отмена","renameFailed":"Не удалось сохранить название.","incompleteTitles":"У некоторых бесед нет метаданных названия в каталоге хоста. Поиск по названию может быть неполным; попробуйте идентификатор сессии."},
+      pt: {"open":"Chat direto","opening":"Abrindo chat direto","retryOpen":"Tentar abrir o chat direto novamente","openFailed":"Não foi possível concluir a abertura do chat direto. Verifique a conexão e tente novamente.","history":"Histórico do chat direto","search":"Pesquisar no chat direto","recent":"Última atividade","creation":"Data de criação","order":"Ordenar","loading":"Carregando conversas…","error":"O histórico do chat direto está indisponível.","empty":"Ainda não há conversas no chat direto.","noMatches":"Nenhuma conversa corresponde à pesquisa.","previous":"Anterior","next":"Próxima","close":"Fechar","retry":"Tentar novamente","archived":"Arquivado","protected":"Protegido","creationUnavailable":"Os horários de criação completos estão indisponíveis. A ordenação por criação aceita até 100 conversas registradas. Exibindo a ordem pela última atividade.","rename":"Renomear","title":"Título da conversa","save":"Salvar","cancel":"Cancelar","renameFailed":"Não foi possível salvar o título.","incompleteTitles":"Algumas conversas não têm metadados de título no catálogo do host. A pesquisa por título pode estar incompleta; tente um ID de sessão."},
     }
 
     // Sort only authorized Session metadata. Never load transcripts or fabricate
@@ -4539,7 +4607,7 @@ window.__ModuleLoader__.load({
     // Official DSH New Session HOC: mounts immediately beneath the native
     // New Session control, above global Plugins and Workspace/Projects rows.
     function DirectChatTopAction({ children, wide, useRemoteAccess, startChat, services }) {
-      const language = useSuiteNativeUiLanguage(services?.locale)
+      const language = useSuiteNativeUiLanguage(services?.locale, ['ru', 'pt'])
       return h('div', { 'data-abinadwan-direct-chat-top': '',
         style: { display: 'flex', flexDirection: 'column', gap: 4, width: '100%' } },
         children,
