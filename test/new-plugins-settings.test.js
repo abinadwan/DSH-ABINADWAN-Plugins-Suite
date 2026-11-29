@@ -1106,7 +1106,9 @@ test('statistics discard replies from a previous connection generation', async t
 
 
 test('Archive keeps search, protected row and native restore guards while switching through all seven UI locales', async t => {
-  const { hub, fixture, settings } = await mountArchive(t)
+  const { hub, fixture, settings } = await mountArchive(t, {
+    onUnarchive: async () => assert.fail('Protected row must never invoke native restore'),
+  })
   await archiveSelect(hub(), 'Search archived conversations', 'Protected')
   const input = hub().querySelector('input[type="search"]')
   const panel = hub()
@@ -1130,7 +1132,10 @@ test('Archive keeps search, protected row and native restore guards while switch
     assert.ok(input.parentElement.textContent.includes(search))
     assert.equal(input.closest('[lang][dir]').dir, lang === 'ar' ? 'rtl' : 'ltr')
     assert.deepEqual([...panel.querySelectorAll('li strong')].map(row => row.textContent), ['Protected draft'])
-    assert.equal(archiveButton(panel, restore).disabled, true)
+    const restoreButton = archiveButton(panel, restore)
+    assert.ok(restoreButton, 'fixture exposes the native restore service and translated control')
+    assert.equal(restoreButton.disabled, true)
+    await act(async () => restoreButton.click())
     assert.deepEqual(settings.writes, [])
   }
 })
