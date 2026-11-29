@@ -1139,3 +1139,38 @@ test('Archive keeps search, protected row and native restore guards while switch
     assert.deepEqual(settings.writes, [])
   }
 })
+
+
+test('Adaptive Reasoning translates open statistics across seven locales without replaying requests or translating native effort names', async t => {
+  const fixture = reasoningFixture({ handlers: {
+    stats: () => Response.json({ since: '2026-11-20T08:00:00.000Z', persistent: true, messages: 1200,
+      requests: { session: { 'wide-v2': { requests: 2, inputTokens: 1200, outputTokens: 30,
+        reasoningTokens: 100, reasoningReported: 1, durationMs: 3000, timed: 2 } }, subagent: {} } }),
+  } })
+  const view = await openReasoning(t, fixture)
+  await view.open()
+  await act(async () => view.item('Reasoning statistics…').click())
+  const dialog = view.div.querySelector('[role=dialog]')
+  const cases = [
+    ['zh','自适应推理：Balanced','推理统计','输出令牌数'],
+    ['es','Razonamiento adaptativo: Balanced','Estadísticas de razonamiento','Tokens de salida'],
+    ['fr','Raisonnement adaptatif : Balanced','Statistiques de raisonnement','Jetons de sortie'],
+    ['de','Adaptives Denken: Balanced','Denkstatistiken','Ausgabetokens'],
+    ['ja','適応型推論：Balanced','推論統計','出力トークン'],
+    ['ar','الاستدلال التكيفي: Balanced','إحصائيات الاستدلال','رموز الإخراج'],
+    ['en','Adaptive Reasoning: Balanced','Reasoning statistics','Output tokens'],
+  ]
+  for (const [revision,[lang,trigger,title,output]] of cases.entries()) {
+    await act(async () => view.browser.hostLocale.set({ active: lang, revision: revision + 1 }))
+    assert.equal(view.trigger().getAttribute('aria-label'), trigger)
+    assert.equal(view.trigger().textContent, 'Balanced')
+    assert.equal(view.div.querySelector('[role=dialog]'), dialog)
+    assert.equal(dialog.getAttribute('aria-label'), title)
+    assert.equal(dialog.querySelector('[lang]').dir, lang === 'ar' ? 'rtl' : 'ltr')
+    assert.ok(dialog.textContent.includes(output))
+    assert.ok(dialog.textContent.includes('Wide'))
+    assert.ok(dialog.textContent.includes((1200).toLocaleString(lang === 'en' ? 'en-US' : lang)))
+    assert.deepEqual(fixture.calls.map(call => call.path), ['stats'])
+    assert.deepEqual(fixture.settings.writes, [])
+  }
+})

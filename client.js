@@ -2847,7 +2847,10 @@ window.__ModuleLoader__.load({
         "Effort changed.": "تم تغيير مستوى الاستدلال.",
         "Effort applied.": "تم تطبيق مستوى الاستدلال.",
         "Start or resume this chat before changing its effort.": "ابدأ المحادثة أو استأنفها قبل تغيير مستوى الاستدلال.",
-        "Start or resume this chat before applying the saved effort.": "ابدأ المحادثة أو استأنفها قبل تطبيق المستوى المحفوظ."
+        "Start or resume this chat before applying the saved effort.": "ابدأ المحادثة أو استأنفها قبل تطبيق المستوى المحفوظ.",
+        "Adaptive Reasoning: {effort}": "الاستدلال التكيفي: {effort}",
+        "Saved preference: {effort}{availability}": "التفضيل المحفوظ: {effort}{availability}",
+        " (unavailable)": " (غير متاح)"
     }
     const suiteSettingsTranslations = {
       "zh": {
@@ -2896,7 +2899,404 @@ window.__ModuleLoader__.load({
         "Reload settings": "設定を再読み込み"
       }
     }
-    const uiCopy = (value, language) => language === 'ar' ? uiArabicLabels[value] ?? value : suiteSettingsTranslations[language]?.[value] ?? value
+    const suiteReasoningTranslations = {
+      "zh": {
+        "Current session": "当前会话",
+        "Save current effort": "保存当前推理级别",
+        "Apply saved effort": "应用已保存级别",
+        "Remove saved preference": "移除已保存的偏好",
+        "Reasoning statistics…": "推理统计…",
+        "Reasoning statistics": "推理统计",
+        "Close": "关闭",
+        "Done": "完成",
+        "Loading statistics…": "正在加载统计…",
+        "Statistics are unavailable.": "统计不可用。",
+        "Statistics reset could not be confirmed.": "无法确认统计重置。",
+        "Reload statistics": "重新加载统计",
+        "Messages": "消息",
+        "Total": "总计",
+        "Session effort": "会话推理级别",
+        "Requests by effort": "按推理级别统计请求",
+        "Effort": "推理级别",
+        "Requests": "请求",
+        "Input tokens": "输入令牌数",
+        "Reasoning tokens": "推理令牌数",
+        "Average time": "平均时间",
+        " (subagents)": "（子代理）",
+        " ({reported} of {total})": "（{reported}/{total}）",
+        "Not reported": "未报告",
+        "{time} s": "{time} 秒",
+        "No requests yet.": "暂无请求。",
+        "Requests by provider and model": "按提供商和模型统计请求",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "时间为此计算机上从流式传输开始到保存回复的时长。仅在提供商报告时显示推理令牌。不估算节省量。",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "自 {date} 起的汇总计数保存在此配置文件中。不会发送到任何地方。",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "自 {date} 起的汇总计数保存在内存中，直至 Harness 重启。不会发送到任何地方。",
+        "Reset statistics": "重置统计",
+        "Effort recommendation…": "推理级别建议…",
+        "Effort recommendation": "推理级别建议",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "建议使用 Harness 主机上的本地分类器。会话的推理级别保持原选择。",
+        "Mode": "模式",
+        "Manual": "手动",
+        "Automatic recommendation preview": "自动建议预览",
+        "Text to analyze": "待分析文本",
+        "Analyze": "分析",
+        "Analyzing…": "正在分析…",
+        "No recommendation is available for this Session and model.": "此会话和模型没有可用建议。",
+        "Selected effort": "选定级别",
+        "Suggested effort": "建议级别",
+        "simple": "简单",
+        "standard": "标准",
+        "complex": "复杂",
+        "advanced": "高级",
+        "Retry or empty input": "重试或空输入",
+        "Continuation": "继续",
+        "Greeting": "问候",
+        "Request length": "请求长度",
+        "Advanced topic": "高级主题",
+        "Complex topic": "复杂主题",
+        "Standard topic": "标准主题",
+        "Code block": "代码块",
+        "Error trace": "错误跟踪",
+        "Multiple steps": "多个步骤",
+        "Math": "数学",
+        "Attachment": "附件",
+        "Request for deeper analysis": "要求深入分析",
+        "Request for a shorter answer": "要求简短回答",
+        "Reload preferences": "重新加载偏好",
+        "Provider default": "提供商默认值",
+        "No saved preference": "无已保存偏好",
+        "Saved preferences unavailable": "已保存偏好不可用",
+        "Preference saved.": "偏好已保存。",
+        "Preference removed.": "偏好已移除。",
+        "Preference could not be updated.": "无法更新偏好。",
+        "Harness could not change the effort.": "Harness 无法更改推理级别。",
+        "Effort changed.": "推理级别已更改。",
+        "Effort applied.": "推理级别已应用。",
+        "Start or resume this chat before changing its effort.": "请先开始或恢复此聊天，再更改推理级别。",
+        "Start or resume this chat before applying the saved effort.": "请先开始或恢复此聊天，再应用已保存级别。",
+        "Output tokens": "输出令牌数",
+        "Adaptive Reasoning: {effort}": "自适应推理：{effort}",
+        "Saved preference: {effort}{availability}": "已保存偏好：{effort}{availability}",
+        " (unavailable)": "（不可用）"
+      },
+      "es": {
+        "Current session": "Sesión actual",
+        "Save current effort": "Guardar nivel de razonamiento actual",
+        "Apply saved effort": "Aplicar nivel guardado",
+        "Remove saved preference": "Eliminar preferencia guardada",
+        "Reasoning statistics…": "Estadísticas de razonamiento…",
+        "Reasoning statistics": "Estadísticas de razonamiento",
+        "Close": "Cerrar",
+        "Done": "Listo",
+        "Loading statistics…": "Cargando estadísticas…",
+        "Statistics are unavailable.": "Las estadísticas no están disponibles.",
+        "Statistics reset could not be confirmed.": "No se pudo confirmar el restablecimiento de las estadísticas.",
+        "Reload statistics": "Recargar estadísticas",
+        "Messages": "Mensajes",
+        "Total": "Total",
+        "Session effort": "Nivel de razonamiento de la sesión",
+        "Requests by effort": "Solicitudes por nivel de razonamiento",
+        "Effort": "Nivel",
+        "Requests": "Solicitudes",
+        "Input tokens": "Tokens de entrada",
+        "Reasoning tokens": "Tokens de razonamiento",
+        "Average time": "Tiempo medio",
+        " (subagents)": " (subagentes)",
+        " ({reported} of {total})": " ({reported} de {total})",
+        "Not reported": "No informado",
+        "{time} s": "{time} s",
+        "No requests yet.": "Todavía no hay solicitudes.",
+        "Requests by provider and model": "Solicitudes por proveedor y modelo",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "Los tiempos se miden en este equipo desde el inicio de la transmisión hasta guardar la respuesta. Los tokens de razonamiento solo se muestran si el proveedor los informa. No se estiman ahorros.",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "Recuentos agregados guardados en este perfil desde {date}. No se envía nada a ningún destino.",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "Recuentos agregados conservados en memoria desde {date} hasta reiniciar Harness. No se envía nada a ningún destino.",
+        "Reset statistics": "Restablecer estadísticas",
+        "Effort recommendation…": "Recomendación de nivel…",
+        "Effort recommendation": "Recomendación de nivel",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "Las recomendaciones usan un clasificador local en el host de Harness. Se mantiene el nivel de razonamiento seleccionado para la conversación.",
+        "Mode": "Modo",
+        "Manual": "Manual",
+        "Automatic recommendation preview": "Vista previa de recomendación automática",
+        "Text to analyze": "Texto para analizar",
+        "Analyze": "Analizar",
+        "Analyzing…": "Analizando…",
+        "No recommendation is available for this Session and model.": "No hay recomendación disponible para esta sesión y modelo.",
+        "Selected effort": "Nivel seleccionado",
+        "Suggested effort": "Nivel sugerido",
+        "simple": "sencillo",
+        "standard": "estándar",
+        "complex": "complejo",
+        "advanced": "avanzado",
+        "Retry or empty input": "Reintento o entrada vacía",
+        "Continuation": "Continuación",
+        "Greeting": "Saludo",
+        "Request length": "Longitud de la solicitud",
+        "Advanced topic": "Tema avanzado",
+        "Complex topic": "Tema complejo",
+        "Standard topic": "Tema estándar",
+        "Code block": "Bloque de código",
+        "Error trace": "Traza de error",
+        "Multiple steps": "Varios pasos",
+        "Math": "Matemáticas",
+        "Attachment": "Adjunto",
+        "Request for deeper analysis": "Solicitud de análisis más profundo",
+        "Request for a shorter answer": "Solicitud de respuesta más breve",
+        "Reload preferences": "Recargar preferencias",
+        "Provider default": "Valor predeterminado del proveedor",
+        "No saved preference": "Sin preferencia guardada",
+        "Saved preferences unavailable": "Preferencias guardadas no disponibles",
+        "Preference saved.": "Preferencia guardada.",
+        "Preference removed.": "Preferencia eliminada.",
+        "Preference could not be updated.": "No se pudo actualizar la preferencia.",
+        "Harness could not change the effort.": "Harness no pudo cambiar el nivel de razonamiento.",
+        "Effort changed.": "Nivel cambiado.",
+        "Effort applied.": "Nivel aplicado.",
+        "Start or resume this chat before changing its effort.": "Inicia o reanuda este chat antes de cambiar el nivel.",
+        "Start or resume this chat before applying the saved effort.": "Inicia o reanuda este chat antes de aplicar el nivel guardado.",
+        "Output tokens": "Tokens de salida",
+        "Adaptive Reasoning: {effort}": "Razonamiento adaptativo: {effort}",
+        "Saved preference: {effort}{availability}": "Preferencia guardada: {effort}{availability}",
+        " (unavailable)": " (no disponible)"
+      },
+      "fr": {
+        "Current session": "Session actuelle",
+        "Save current effort": "Enregistrer le niveau de raisonnement actuel",
+        "Apply saved effort": "Appliquer le niveau enregistré",
+        "Remove saved preference": "Supprimer la préférence enregistrée",
+        "Reasoning statistics…": "Statistiques de raisonnement…",
+        "Reasoning statistics": "Statistiques de raisonnement",
+        "Close": "Fermer",
+        "Done": "Terminé",
+        "Loading statistics…": "Chargement des statistiques…",
+        "Statistics are unavailable.": "Les statistiques sont indisponibles.",
+        "Statistics reset could not be confirmed.": "Impossible de confirmer la réinitialisation des statistiques.",
+        "Reload statistics": "Recharger les statistiques",
+        "Messages": "Messages",
+        "Total": "Total",
+        "Session effort": "Niveau de raisonnement de la session",
+        "Requests by effort": "Requêtes par niveau de raisonnement",
+        "Effort": "Niveau",
+        "Requests": "Requêtes",
+        "Input tokens": "Jetons d’entrée",
+        "Reasoning tokens": "Jetons de raisonnement",
+        "Average time": "Durée moyenne",
+        " (subagents)": " (sous-agents)",
+        " ({reported} of {total})": " ({reported} sur {total})",
+        "Not reported": "Non communiqué",
+        "{time} s": "{time} s",
+        "No requests yet.": "Aucune requête pour le moment.",
+        "Requests by provider and model": "Requêtes par fournisseur et modèle",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "Les durées sont mesurées sur cet ordinateur du début du flux à l’enregistrement de la réponse. Les jetons de raisonnement ne sont affichés que si le fournisseur les communique. Aucune économie n’est estimée.",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "Comptages agrégés enregistrés dans ce profil depuis le {date}. Rien n’est envoyé.",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "Comptages agrégés conservés en mémoire depuis le {date} jusqu’au redémarrage de Harness. Rien n’est envoyé.",
+        "Reset statistics": "Réinitialiser les statistiques",
+        "Effort recommendation…": "Recommandation de niveau…",
+        "Effort recommendation": "Recommandation de niveau",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "Les recommandations utilisent un classificateur local sur l’hôte Harness. Le niveau de raisonnement choisi pour la conversation reste inchangé.",
+        "Mode": "Mode",
+        "Manual": "Manuel",
+        "Automatic recommendation preview": "Aperçu de la recommandation automatique",
+        "Text to analyze": "Texte à analyser",
+        "Analyze": "Analyser",
+        "Analyzing…": "Analyse en cours…",
+        "No recommendation is available for this Session and model.": "Aucune recommandation disponible pour cette session et ce modèle.",
+        "Selected effort": "Niveau sélectionné",
+        "Suggested effort": "Niveau suggéré",
+        "simple": "simple",
+        "standard": "standard",
+        "complex": "complexe",
+        "advanced": "avancé",
+        "Retry or empty input": "Nouvelle tentative ou saisie vide",
+        "Continuation": "Continuation",
+        "Greeting": "Salutation",
+        "Request length": "Longueur de la requête",
+        "Advanced topic": "Sujet avancé",
+        "Complex topic": "Sujet complexe",
+        "Standard topic": "Sujet standard",
+        "Code block": "Bloc de code",
+        "Error trace": "Trace d’erreur",
+        "Multiple steps": "Plusieurs étapes",
+        "Math": "Mathématiques",
+        "Attachment": "Pièce jointe",
+        "Request for deeper analysis": "Demande d’analyse approfondie",
+        "Request for a shorter answer": "Demande de réponse plus courte",
+        "Reload preferences": "Recharger les préférences",
+        "Provider default": "Valeur par défaut du fournisseur",
+        "No saved preference": "Aucune préférence enregistrée",
+        "Saved preferences unavailable": "Préférences enregistrées indisponibles",
+        "Preference saved.": "Préférence enregistrée.",
+        "Preference removed.": "Préférence supprimée.",
+        "Preference could not be updated.": "Impossible de mettre à jour la préférence.",
+        "Harness could not change the effort.": "Harness n’a pas pu changer le niveau de raisonnement.",
+        "Effort changed.": "Niveau modifié.",
+        "Effort applied.": "Niveau appliqué.",
+        "Start or resume this chat before changing its effort.": "Démarrez ou reprenez cette conversation avant de modifier son niveau.",
+        "Start or resume this chat before applying the saved effort.": "Démarrez ou reprenez cette conversation avant d’appliquer le niveau enregistré.",
+        "Output tokens": "Jetons de sortie",
+        "Adaptive Reasoning: {effort}": "Raisonnement adaptatif : {effort}",
+        "Saved preference: {effort}{availability}": "Préférence enregistrée : {effort}{availability}",
+        " (unavailable)": " (indisponible)"
+      },
+      "de": {
+        "Current session": "Aktuelle Sitzung",
+        "Save current effort": "Aktuelle Denkstufe speichern",
+        "Apply saved effort": "Gespeicherte Denkstufe anwenden",
+        "Remove saved preference": "Gespeicherte Einstellung entfernen",
+        "Reasoning statistics…": "Denkstatistiken…",
+        "Reasoning statistics": "Denkstatistiken",
+        "Close": "Schließen",
+        "Done": "Fertig",
+        "Loading statistics…": "Statistiken werden geladen…",
+        "Statistics are unavailable.": "Statistiken sind nicht verfügbar.",
+        "Statistics reset could not be confirmed.": "Das Zurücksetzen der Statistiken konnte nicht bestätigt werden.",
+        "Reload statistics": "Statistiken neu laden",
+        "Messages": "Nachrichten",
+        "Total": "Gesamt",
+        "Session effort": "Denkstufe der Sitzung",
+        "Requests by effort": "Anfragen nach Denkstufe",
+        "Effort": "Denkstufe",
+        "Requests": "Anfragen",
+        "Input tokens": "Eingabetokens",
+        "Reasoning tokens": "Denktokens",
+        "Average time": "Durchschnittliche Dauer",
+        " (subagents)": " (Unteragenten)",
+        " ({reported} of {total})": " ({reported} von {total})",
+        "Not reported": "Nicht gemeldet",
+        "{time} s": "{time} s",
+        "No requests yet.": "Noch keine Anfragen.",
+        "Requests by provider and model": "Anfragen nach Anbieter und Modell",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "Die Dauer wird auf diesem Computer vom Beginn des Streams bis zur gespeicherten Antwort gemessen. Denktokens werden nur bei Meldung durch den Anbieter angezeigt. Es werden keine Einsparungen geschätzt.",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "Aggregierte Zähler seit {date} in diesem Profil gespeichert. Es werden keine Daten gesendet.",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "Aggregierte Zähler seit {date} bis zum Neustart von Harness im Speicher gehalten. Es werden keine Daten gesendet.",
+        "Reset statistics": "Statistiken zurücksetzen",
+        "Effort recommendation…": "Empfehlung zur Denkstufe…",
+        "Effort recommendation": "Empfehlung zur Denkstufe",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "Empfehlungen verwenden einen lokalen Klassifikator auf dem Harness-Host. Die gewählte Denkstufe der Unterhaltung bleibt unverändert.",
+        "Mode": "Modus",
+        "Manual": "Manuell",
+        "Automatic recommendation preview": "Vorschau der automatischen Empfehlung",
+        "Text to analyze": "Zu analysierender Text",
+        "Analyze": "Analysieren",
+        "Analyzing…": "Analyse läuft…",
+        "No recommendation is available for this Session and model.": "Für diese Sitzung und dieses Modell ist keine Empfehlung verfügbar.",
+        "Selected effort": "Ausgewählte Denkstufe",
+        "Suggested effort": "Empfohlene Denkstufe",
+        "simple": "einfach",
+        "standard": "Standard",
+        "complex": "komplex",
+        "advanced": "fortgeschritten",
+        "Retry or empty input": "Erneuter Versuch oder leere Eingabe",
+        "Continuation": "Fortsetzung",
+        "Greeting": "Begrüßung",
+        "Request length": "Anfragelänge",
+        "Advanced topic": "Fortgeschrittenes Thema",
+        "Complex topic": "Komplexes Thema",
+        "Standard topic": "Standardthema",
+        "Code block": "Codeblock",
+        "Error trace": "Fehlertrace",
+        "Multiple steps": "Mehrere Schritte",
+        "Math": "Mathematik",
+        "Attachment": "Anhang",
+        "Request for deeper analysis": "Anfrage nach vertiefter Analyse",
+        "Request for a shorter answer": "Anfrage nach kürzerer Antwort",
+        "Reload preferences": "Einstellungen neu laden",
+        "Provider default": "Anbieterstandard",
+        "No saved preference": "Keine gespeicherte Einstellung",
+        "Saved preferences unavailable": "Gespeicherte Einstellungen nicht verfügbar",
+        "Preference saved.": "Einstellung gespeichert.",
+        "Preference removed.": "Einstellung entfernt.",
+        "Preference could not be updated.": "Einstellung konnte nicht aktualisiert werden.",
+        "Harness could not change the effort.": "Harness konnte die Denkstufe nicht ändern.",
+        "Effort changed.": "Denkstufe geändert.",
+        "Effort applied.": "Denkstufe angewendet.",
+        "Start or resume this chat before changing its effort.": "Starten oder setzen Sie diese Unterhaltung fort, bevor Sie die Denkstufe ändern.",
+        "Start or resume this chat before applying the saved effort.": "Starten oder setzen Sie diese Unterhaltung fort, bevor Sie die gespeicherte Denkstufe anwenden.",
+        "Output tokens": "Ausgabetokens",
+        "Adaptive Reasoning: {effort}": "Adaptives Denken: {effort}",
+        "Saved preference: {effort}{availability}": "Gespeicherte Einstellung: {effort}{availability}",
+        " (unavailable)": " (nicht verfügbar)"
+      },
+      "ja": {
+        "Current session": "現在のセッション",
+        "Save current effort": "現在の推論レベルを保存",
+        "Apply saved effort": "保存済みレベルを適用",
+        "Remove saved preference": "保存済み設定を削除",
+        "Reasoning statistics…": "推論統計…",
+        "Reasoning statistics": "推論統計",
+        "Close": "閉じる",
+        "Done": "完了",
+        "Loading statistics…": "統計を読み込み中…",
+        "Statistics are unavailable.": "統計は利用できません。",
+        "Statistics reset could not be confirmed.": "統計のリセットを確認できませんでした。",
+        "Reload statistics": "統計を再読み込み",
+        "Messages": "メッセージ",
+        "Total": "合計",
+        "Session effort": "セッションの推論レベル",
+        "Requests by effort": "推論レベル別リクエスト数",
+        "Effort": "推論レベル",
+        "Requests": "リクエスト",
+        "Input tokens": "入力トークン",
+        "Reasoning tokens": "推論トークン",
+        "Average time": "平均時間",
+        " (subagents)": "（サブエージェント）",
+        " ({reported} of {total})": "（{total} 件中 {reported} 件）",
+        "Not reported": "報告なし",
+        "{time} s": "{time} 秒",
+        "No requests yet.": "リクエストはまだありません。",
+        "Requests by provider and model": "プロバイダーとモデル別リクエスト数",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "時間はこのコンピューターでストリーム開始から返信の保存までを計測します。推論トークンはプロバイダーが報告した場合のみ表示されます。削減量は推定しません。",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "{date} 以降の集計値をこのプロファイルに保存しています。外部には送信しません。",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "{date} 以降の集計値を Harness の再起動までメモリに保持します。外部には送信しません。",
+        "Reset statistics": "統計をリセット",
+        "Effort recommendation…": "推論レベルの推奨…",
+        "Effort recommendation": "推論レベルの推奨",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "推奨には Harness ホストのローカル分類器を使用します。会話で選択した推論レベルは変更されません。",
+        "Mode": "モード",
+        "Manual": "手動",
+        "Automatic recommendation preview": "自動推奨のプレビュー",
+        "Text to analyze": "分析対象のテキスト",
+        "Analyze": "分析",
+        "Analyzing…": "分析中…",
+        "No recommendation is available for this Session and model.": "このセッションとモデルに利用可能な推奨はありません。",
+        "Selected effort": "選択したレベル",
+        "Suggested effort": "推奨レベル",
+        "simple": "簡単",
+        "standard": "標準",
+        "complex": "複雑",
+        "advanced": "高度",
+        "Retry or empty input": "再試行または空の入力",
+        "Continuation": "続行",
+        "Greeting": "挨拶",
+        "Request length": "リクエストの長さ",
+        "Advanced topic": "高度なトピック",
+        "Complex topic": "複雑なトピック",
+        "Standard topic": "標準的なトピック",
+        "Code block": "コードブロック",
+        "Error trace": "エラートレース",
+        "Multiple steps": "複数の手順",
+        "Math": "数学",
+        "Attachment": "添付ファイル",
+        "Request for deeper analysis": "より詳細な分析の要求",
+        "Request for a shorter answer": "より短い回答の要求",
+        "Reload preferences": "設定を再読み込み",
+        "Provider default": "プロバイダーの既定値",
+        "No saved preference": "保存済み設定なし",
+        "Saved preferences unavailable": "保存済み設定は利用できません",
+        "Preference saved.": "設定を保存しました。",
+        "Preference removed.": "設定を削除しました。",
+        "Preference could not be updated.": "設定を更新できませんでした。",
+        "Harness could not change the effort.": "Harness は推論レベルを変更できませんでした。",
+        "Effort changed.": "推論レベルを変更しました。",
+        "Effort applied.": "推論レベルを適用しました。",
+        "Start or resume this chat before changing its effort.": "推論レベルを変更する前に、このチャットを開始または再開してください。",
+        "Start or resume this chat before applying the saved effort.": "保存済みレベルを適用する前に、このチャットを開始または再開してください。",
+        "Output tokens": "出力トークン",
+        "Adaptive Reasoning: {effort}": "適応型推論：{effort}",
+        "Saved preference: {effort}{availability}": "保存済み設定：{effort}{availability}",
+        " (unavailable)": "（利用不可）"
+      }
+    }
+    const uiCopy = (value, language) => language === 'ar' ? uiArabicLabels[value] ?? value : suiteSettingsTranslations[language]?.[value] ?? suiteReasoningTranslations[language]?.[value] ?? value
     // Only migrated components use the seven-language resolver until their catalogs are complete.
     const suiteNativeUiLanguage = snapshot => {
       const current = snapshot?.active ?? globalThis.document?.documentElement.lang
@@ -3670,7 +4070,7 @@ window.__ModuleLoader__.load({
         return () => { pending.current?.abort(); pending.current = null }
       }, [open, generation])
       const stats = state.stats
-      const formatLocale = language === 'ar' ? 'ar' : 'en-US'
+      const formatLocale = language === 'en' ? 'en-US' : language
       const count = value => Number(value || 0).toLocaleString(formatLocale)
       const effortLabel = (effort, scope) => (effort === 'default' ? t('Provider default') : nameOf(effort)) +
         (scope === 'subagent' ? t(' (subagents)') : '')
@@ -3794,7 +4194,7 @@ window.__ModuleLoader__.load({
     }
 
     function ReasoningComposer({ directory, sessionId, settingsService, connection, useRemoteAccess, useAccess, localeSource }) {
-      const language = useUiLanguage(localeSource)
+      const language = useSuiteNativeUiLanguage(localeSource)
       const t = value => uiCopy(value, language)
       const settings = useSuiteRecord(settingsService, 'adaptive-reasoning', useRemoteAccess, connection)
       const directoryState = suiteWatch(directory.store)
@@ -3827,8 +4227,8 @@ window.__ModuleLoader__.load({
           .find(model => model.id === current.model)?.reasoning
       }
 
-      function show(text, success = false) {
-        if (mounted.current) setNotice({ id: ++noticeId.current, text, success })
+      function show(messageKey, success = false) {
+        if (mounted.current) setNotice({ id: ++noticeId.current, messageKey, success })
       }
 
       const reasoning = capability(directoryState)
@@ -3843,7 +4243,7 @@ window.__ModuleLoader__.load({
       const saved = preferences.find(isCurrentRoute)
       const currentLabel = level(effort)?.name || effort || t('Provider default')
       const savedLabel = saved
-        ? language === 'ar' ? `التفضيل المحفوظ: ${nameOf(saved.effort)}${level(saved.effort) ? '' : ' (غير متاح)'}` : `Saved preference: ${nameOf(saved.effort)}${level(saved.effort) ? '' : ' (unavailable)'}`
+        ? t('Saved preference: {effort}{availability}').replace('{availability}', level(saved.effort) ? '' : t(' (unavailable)')).replace('{effort}', () => nameOf(saved.effort))
         : record ? t('No saved preference') : t('Saved preferences unavailable')
 
       async function changeEffort(current, value, manual, stillCurrent) {
@@ -3851,15 +4251,15 @@ window.__ModuleLoader__.load({
         const result = await reasoningPost('effort', { sessionId, ...expected, ...(manual ? { mode: 'manual' } : {}) })
         if (!stillCurrent()) return
         if (result.status === 409 && result.body?.error === 'session-unavailable') {
-          show(manual ? t('Start or resume this chat before changing its effort.') :
-            t('Start or resume this chat before applying the saved effort.'))
+          show(manual ? 'Start or resume this chat before changing its effort.' :
+            'Start or resume this chat before applying the saved effort.')
           return
         }
         if (result.status === 409 && result.body?.error === 'preference-changed') settings.reload()
         const confirmed = result.body?.selected
         if (!result.ok || confirmed?.provider !== expected.provider || confirmed?.model !== expected.model ||
             confirmed?.reasoningEffort !== value) throw new Error('Effort selection was not accepted')
-        show(manual ? t('Effort changed.') : t('Effort applied.'), true)
+        show(manual ? 'Effort changed.' : 'Effort applied.', true)
       }
 
       async function selectItem(id) {
@@ -3891,15 +4291,15 @@ window.__ModuleLoader__.load({
             const next = id === 'save' ? [...remaining, { provider: current.provider,
               model: current.model, effort: currentEffort }] : remaining
             const savedOk = await settings.save({ ...record, preferences: next })
-            if (stillCurrent()) show(savedOk ? (id === 'save' ? t('Preference saved.') : t('Preference removed.')) :
-              t('Preference could not be updated.'), savedOk)
+            if (stillCurrent()) show(savedOk ? (id === 'save' ? 'Preference saved.' : 'Preference removed.') :
+              'Preference could not be updated.', savedOk)
           } else {
             const manual = id !== 'apply'
             const value = manual ? available.efforts.find(option => `effort:${option.id}` === id)?.id : saved?.effort
             if (value && value !== current.reasoningEffort && offered(value)) await changeEffort(current, value, manual, stillCurrent)
           }
         } catch {
-          if (stillCurrent()) show(t('Harness could not change the effort.'))
+          if (stillCurrent()) show('Harness could not change the effort.')
         } finally {
           busy.current = false
           setWorking(false)
@@ -3923,7 +4323,7 @@ window.__ModuleLoader__.load({
           ? [{ id: 'reload', label: t('Reload preferences') }] : []),
       ]
       const selectedIds = level(effort) ? ['effort:' + effort] : []
-      const description = (language === 'ar' ? 'الاستدلال التكيفي: ' : 'Adaptive Reasoning: ') + currentLabel
+      const description = t('Adaptive Reasoning: {effort}').replace('{effort}', () => currentLabel)
       const trigger = h(Button, { variant: 'toolbar', size: 'sm', icon: suiteGlyph('adaptive-reasoning', 14),
         lang: language, dir: language === 'ar' ? 'rtl' : 'ltr', title: description, 'aria-label': description,
         'aria-haspopup': 'menu', 'aria-expanded': open, disabled: working || directoryState.pending != null,
@@ -3935,7 +4335,7 @@ window.__ModuleLoader__.load({
         Modal && statsOpen && canViewStats ? h(ReasoningStatistics, { open: statsOpen, onClose: () => setStatsOpen(false), nameOf, language, connection }) : null,
         Modal && recommendOpen ? h(ReasoningRecommendation, { key: JSON.stringify([sessionId, selection.provider, selection.model,
           selection.reasoningEffort]), sessionId, selection, settings, connection, language, onClose: () => setRecommendOpen(false), nameOf }) : null,
-        notice ? h(Toast, { key: notice.id, text: notice.text, tone: notice.success ? 'success' : undefined,
+        notice ? h(Toast, { key: notice.id, text: t(notice.messageKey), tone: notice.success ? 'success' : undefined,
           holdMs: 2400, onDone: () => setNotice(null) }) : null)
     }
 
