@@ -65,11 +65,11 @@ test('My Profile follows DSH locale by default, supports independent override an
     ['auto','en','ar','zh','es','fr','de','ja'])
 })
 
-test('Follow DSH reacts to all seven supported UI locales; overrides stay local', async t => {
+test('Follow DSH reacts to nine known UI locales; legacy overrides stay local', async t => {
   const view = await mountProfile(t, { transport: mockSettings(emptyRecord()), hostLocale: 'es' })
   const panel = view.d.querySelector('[data-personal-profile-panel]')
   const titles = { en: 'My Profile', ar: 'الملف الشخصي', zh: '我的资料',
-    es: 'Mi perfil', fr: 'Mon profil', de: 'Mein Profil', ja: 'マイプロフィール' }
+    es: 'Mi perfil', fr: 'Mon profil', de: 'Mein Profil', ja: 'マイプロフィール', ru: 'Мой профиль', pt: 'Meu perfil' }
   for (const [index, [id, title]] of Object.entries(titles).entries()) {
     await act(async () => {
       view.app.hostLocale.set({ active: id, revision: index + 2 })
@@ -79,6 +79,9 @@ test('Follow DSH reacts to all seven supported UI locales; overrides stay local'
     assert.equal(panel.getAttribute('lang'), id)
     assert.equal(panel.getAttribute('dir'), id === 'ar' ? 'rtl' : 'ltr')
     assert.equal(view.d.querySelector('[data-personal-profile-panel] h1').textContent, title)
+    if (id === 'ru') assert.match(panel.textContent, /После сохранения все заполненные сведения/)
+    if (id === 'pt') assert.match(panel.textContent, /Salvar disponibiliza todas as informações preenchidas/)
+    if (id !== 'en') assert.doesNotMatch(panel.textContent, /Saving makes all populated information/)
   }
   assert.equal(view.byId('response-language'), null, 'response language is on its own tab')
   await view.select('language', 'ja')
