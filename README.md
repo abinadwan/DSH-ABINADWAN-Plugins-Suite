@@ -136,3 +136,6 @@ npm run check:package
 - [Artwork provenance](docs/design/BRANDING.md) · [License](LICENSE)
 
 The suite is an independent community project distributed under the **MIT License**; it is not an official DeepSeek product. DSH and third-party names belong to their respective owners.
+
+
+<meta name="google-site-verification" content="05Mnq0X7UnJl9hm_yXHwEO1zL4w7T4WrytUytYRykNU" />
