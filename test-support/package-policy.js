@@ -17,6 +17,8 @@ export const approvedPackageFiles = Object.freeze([
   "docs/DETAIL.fr.md",
   "docs/DETAIL.ja.md",
   "docs/DETAIL.md",
+  "docs/DETAIL.pt.md",
+  "docs/DETAIL.ru.md",
   "docs/DETAIL.zh.md",
   "docs/README.md",
   "docs/architecture/development.md",

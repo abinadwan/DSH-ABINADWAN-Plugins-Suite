@@ -54,7 +54,7 @@ test('all nine known locale files are exported and included for the suite and si
       assert.equal(typeof meta.description, 'string', path)
       assert.ok(meta.title.trim() && meta.description.trim(), path)
       if (id === 'humanizer') assert.equal(meta.description.split('\n').length, 2, path)
-      if (!id) assert.equal(meta.detail, ['ar', 'de', 'es', 'fr', 'ja', 'zh'].includes(language) ? 'docs/DETAIL.' + language + '.md' : 'docs/DETAIL.md')
+      if (!id) assert.equal(meta.detail, language !== 'en' ? 'docs/DETAIL.' + language + '.md' : 'docs/DETAIL.md')
     }
   }
 })
@@ -62,12 +62,14 @@ test('all nine known locale files are exported and included for the suite and si
 test('localized static details are shipped with the same linked resources, release identity and section structure', () => {
   const english = read('docs/DETAIL.md')
   const references = document => [...document.matchAll(/\]\(([^)]+)\)|\b(?:src|href)=["']([^"']+)["']/g)].map(match => match[1] ?? match[2])
-  for (const [language, script] of [['ar', /[\u0600-\u06FF]/], ['de', /Komponenten im Überblick/], ['es', /Componentes de un vistazo/], ['fr', /Aperçu des composants/], ['ja', /[\u3040-\u30ff]/], ['zh', /[\u3400-\u9fff]/]]) {
+  for (const [language, script] of [['ar', /[\u0600-\u06FF]/], ['de', /Komponenten im Überblick/], ['es', /Componentes de un vistazo/], ['fr', /Aperçu des composants/], ['ja', /[\u3040-\u30ff]/], ['pt', /Visão geral dos componentes/], ['ru', /[\u0400-\u04ff]/], ['zh', /[\u3400-\u9fff]/]]) {
     const {meta} = JSON.parse(read('locale/' + language + '.json'))
     assert.equal(meta.detail, 'docs/DETAIL.' + language + '.md')
     assert.ok(p.files.includes(meta.detail))
     const localized = read(meta.detail)
     assert.deepEqual(references(localized), references(english), language)
+    const literals = document => [...document.matchAll(/`([^`\n]+)`/g)].map(match => match[1])
+    assert.deepEqual(literals(localized), literals(english), language)
     assert.equal((localized.match(/^#{1,3} /gm) || []).length, (english.match(/^#{1,3} /gm) || []).length, language)
     assert.match(localized, script)
     assert.match(localized, /<a id="chat-control"><\/a>/)
