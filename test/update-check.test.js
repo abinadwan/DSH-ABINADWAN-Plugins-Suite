@@ -39,7 +39,7 @@ const subject = (version = pkg.version) => ({
 })
 
 async function mount(t, options = {}, props = {}) {
-  const app = await clientHarness({ React, console: quiet, ...options })
+  const app = await clientHarness({ React, console: quiet, hostLocale:'en', ...options })
   const before = { document: globalThis.document, window: globalThis.window, act: globalThis.IS_REACT_ACT_ENVIRONMENT }
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' })
   globalThis.document = dom.window.document
@@ -333,4 +333,54 @@ test('duplicate installed bundle identities fail closed at confirmation',async t
   await view.click('[data-confirm-update]')
   assert.match(view.q('[role="alert"]').textContent,/Installed bundle changed/)
   assert.deepEqual(updates,[])
+})
+
+
+test('suite updates follow nine known UI locales during confirmation without replaying checks or installing',async t=>{
+  const seen=[],updates=[]
+  const view=await mount(t,{fetch:releaseFetch({seen}),listBundles:()=>[bundle(PINNED_SOURCE)],updateBundle:(...args)=>updates.push(args)})
+  await view.click('[data-update-now]')
+  const section=view.q('[data-environment-update-section]'),dialog=view.q('[role="dialog"]'),confirm=view.q('[data-confirm-update]')
+  const requests=seen.length
+  const cases=[
+    ['ar','تحديثات الحزمة','تأكيد تحديث الحزمة','تأكيد التحديث'],
+    ['zh','套件更新','确认套件更新','确认更新'],
+    ['es','Actualizaciones de la suite','Confirmar actualización de la suite','Confirmar actualización'],
+    ['fr','Mises à jour de la suite','Confirmer la mise à jour de la suite','Confirmer la mise à jour'],
+    ['de','Suite-Updates','Suite-Update bestätigen','Update bestätigen'],
+    ['ja','スイートの更新','スイートの更新を確認','更新を確認'],
+    ['ru','Обновления набора','Подтвердить обновление набора','Подтвердить обновление'],
+    ['pt','Atualizações da suíte','Confirmar atualização da suíte','Confirmar atualização'],
+    ['en','Suite updates','Confirm suite update','Confirm update'],
+  ]
+  for(const [i,[language,name,title,action]] of cases.entries()){
+    await act(async()=>view.app.hostLocale.set({active:language,revision:i+1}))
+    assert.equal(view.q('[data-environment-update-section]'),section)
+    assert.equal(section.lang,language)
+    assert.equal(section.dir,language==='ar'?'rtl':'ltr')
+    assert.equal(section.getAttribute('aria-label'),name)
+    assert.equal(view.q('[role="dialog"]'),dialog)
+    assert.equal(dialog.getAttribute('aria-label'),title)
+    assert.equal(view.q('[data-confirm-update]'),confirm)
+    assert.equal(confirm.textContent,action)
+    assert.ok(dialog.textContent.includes(SHA))
+    assert.equal(seen.length,requests)
+    assert.deepEqual(updates,[])
+  }
+  await view.click('[data-cancel-update]')
+  assert.equal(view.q('[role="dialog"]'),null)
+  assert.deepEqual(updates,[])
+})
+
+test('existing release error is translated after locale switch without another network request',async t=>{
+  const seen=[]
+  const view=await mount(t,{fetch:async url=>{seen.push(url);return reply({},429)}})
+  assert.match(view.text(),/HTTP 429, possibly rate limited/)
+  await act(async()=>view.app.hostLocale.set({active:'ar',revision:1}))
+  assert.match(view.text(),/رفض GitHub الطلب/)
+  assert.match(view.text(),/HTTP 429/)
+  await act(async()=>view.app.hostLocale.set({active:'pt',revision:2}))
+  assert.match(view.text(),/O GitHub recusou a solicitação/)
+  assert.deepEqual(seen,[RELEASE])
+  assert.equal(view.q('[data-update-now]'),null)
 })
