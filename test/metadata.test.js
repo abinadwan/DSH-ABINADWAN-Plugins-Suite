@@ -54,22 +54,24 @@ test('all nine known locale files are exported and included for the suite and si
       assert.equal(typeof meta.description, 'string', path)
       assert.ok(meta.title.trim() && meta.description.trim(), path)
       if (id === 'humanizer') assert.equal(meta.description.split('\n').length, 2, path)
-      if (!id) assert.equal(meta.detail, language === 'ar' ? 'docs/DETAIL.ar.md' : 'docs/DETAIL.md')
+      if (!id) assert.equal(meta.detail, ['ar', 'ja', 'zh'].includes(language) ? 'docs/DETAIL.' + language + '.md' : 'docs/DETAIL.md')
     }
   }
 })
 
-test('Arabic static detail is shipped with the same linked resources, release identity and section structure', () => {
-  const {meta} = JSON.parse(read('locale/ar.json'))
-  assert.equal(meta.detail, 'docs/DETAIL.ar.md')
-  assert.ok(p.files.includes(meta.detail))
+test('localized static details are shipped with the same linked resources, release identity and section structure', () => {
   const english = read('docs/DETAIL.md')
-  const arabic = read(meta.detail)
   const references = document => [...document.matchAll(/\]\(([^)]+)\)|\b(?:src|href)=["']([^"']+)["']/g)].map(match => match[1] ?? match[2])
-  assert.deepEqual(references(arabic), references(english))
-  assert.equal((arabic.match(/^#{1,3} /gm) || []).length, (english.match(/^#{1,3} /gm) || []).length)
-  assert.match(arabic, /[\u0600-\u06FF]/)
-  assert.match(arabic, /<a id="chat-control"><\/a>/)
-  assert.ok(arabic.includes('`' + p.version + '`'))
-  assert.notEqual(arabic, english)
+  for (const [language, script] of [['ar', /[\u0600-\u06FF]/], ['ja', /[\u3040-\u30ff]/], ['zh', /[\u3400-\u9fff]/]]) {
+    const {meta} = JSON.parse(read('locale/' + language + '.json'))
+    assert.equal(meta.detail, 'docs/DETAIL.' + language + '.md')
+    assert.ok(p.files.includes(meta.detail))
+    const localized = read(meta.detail)
+    assert.deepEqual(references(localized), references(english), language)
+    assert.equal((localized.match(/^#{1,3} /gm) || []).length, (english.match(/^#{1,3} /gm) || []).length, language)
+    assert.match(localized, script)
+    assert.match(localized, /<a id="chat-control"><\/a>/)
+    assert.ok(localized.includes('`' + p.version + '`'))
+    assert.notEqual(localized, english)
+  }
 })

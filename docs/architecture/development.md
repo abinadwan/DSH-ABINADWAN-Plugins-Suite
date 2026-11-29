@@ -121,6 +121,10 @@ Translate 70 update message templates across nine known locales, including confi
 
 Suite update candidate 513195d passed PR CI 46310044996 (four OS/Node combinations and Suite release gate). Upstream DSH at 841f76d3 documents locale-specific `meta.detail` and a native language-keyed BundleDetailSection; use this existing contract without changing suite runtime or the Host. First incremental candidate adds the Arabic counterpart of the full existing English component detail, preserves all linked resources, version, component scopes and limitations, and redirects only Arabic metadata. Exact manifest/inventory and metadata contract updated. Other seven non-English detail translations remain open, as do actual Desktop live language switching, theme/RTL/accessibility and visual acceptance. Static link order and section count compared before commit; executable CI pending, no independent RED executed. No merge or publication.
 
+### Phase 05 — Static bundle detail localization (P5-UI-10B, batch 1)
+
+Arabic candidate 8907fd6 passed CI 46311115361. Add Chinese and Japanese full detail translations using the established native locale-specific meta.detail contract. Preserve linked resources, section count, technical code literals, release identity, existing boundaries and exact distribution inventory. Extend the focused metadata test to cover all three localized documents. English remains the fallback. Five other translations (de, es, fr, pt, ru) remain open. Runtime and generated carrier unchanged; static comparisons passed, executable CI pending. No independent RED or independent linguistic review; native Desktop rendering and live switching remain unverified. No merge or publication.
+
 ## Verification boundaries
 
 - Direct Chat: the owner accepted title-search scope up to 1,000 registered Sessions in v1.0.2. The 10,000-Session stress test failed (8,185 titles available), not a Host fix. [H04 evidence](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/98c27e87e216f11000ab92adcb79d51388031a28/docs/DSH_H04_SEARCH_SCOPE_AND_HIGH_LOAD_RESULT_V1.0.2.md). Tool denial is policy, not OS isolation.
