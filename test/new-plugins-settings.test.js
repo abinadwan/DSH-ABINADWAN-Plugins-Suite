@@ -32,8 +32,9 @@ test('independent Host rows default off and resolve English product metadata and
     const meta = readPluginMeta(row.name, root.href)
     assert.equal(meta.error, undefined)
     assert.match(meta.icon, /^data:image\/png;base64,/)
-    assert.deepEqual(meta.title, { en: title })
-    assert.deepEqual(Object.keys(meta.description), ['en'])
+    assert.equal(meta.title.en, title)
+    assert.deepEqual(Object.keys(meta.title).sort(), ['ar','de','en','es','fr','ja','pt','ru','zh'])
+    assert.deepEqual(Object.keys(meta.description).sort(), ['ar','de','en','es','fr','ja','pt','ru','zh'])
     assert.match(meta.description.en, /Part of the ABINADWAN Plugins Suite\./)
   }
 })

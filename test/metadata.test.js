@@ -40,3 +40,21 @@ test('Humanizer metadata distinguishes the Skill and Studio without changing the
     assert.match(lines[1], studio)
   }
 })
+
+
+test('all nine known locale files are exported and included for the suite and six components', () => {
+  const languages = ['ar','de','en','es','fr','ja','pt','ru','zh']
+  for (const id of ['', 'environment-context','humanizer','personal-profile','direct-chat','conversation-lifecycle','adaptive-reasoning']) {
+    const prefix = id ? 'plugins/' + id + '/' : ''
+    for (const language of languages) {
+      const path = prefix + 'locale/' + language + '.json'
+      assert.ok(p.files.includes(path), path)
+      const {meta} = JSON.parse(read(path))
+      assert.equal(typeof meta.title, 'string', path)
+      assert.equal(typeof meta.description, 'string', path)
+      assert.ok(meta.title.trim() && meta.description.trim(), path)
+      if (id === 'humanizer') assert.equal(meta.description.split('\n').length, 2, path)
+      if (!id) assert.equal(meta.detail, 'docs/DETAIL.md')
+    }
+  }
+})

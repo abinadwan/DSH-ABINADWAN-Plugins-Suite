@@ -101,6 +101,10 @@ Studio candidate 24b758a passed PR CI 46305808490 and push CI 46305800779. Add r
 
 Environment/Direct Chat candidate 51cc515 passed CI 46306745755 and 46306739916. Add ru/pt dictionaries to Archive (45 keys), Adaptive Reasoning (77 keys) and shared settings (7 keys); enable native locale opt-in only on the covered views. Existing React regressions expand to nine known languages and retain native restore guard, filtered search, statistics request count and effort identity. Locale placeholders preserved. Required CI pending; actual Desktop inventory, My Profile, shared update/detail and metadata remain open. No changes to mutation or classifier logic.
 
+### Phase 05 — Plugin Manager metadata (P5-UI-07)
+
+Archive/Reasoning candidate e64e5d2 passed CI 46307180710 / 46307175743. Add 52 locale JSON files for root and component metadata (nine known locales each), preserving existing titles/brands and detail links. Update manifest and independent exact package inventory with only these approved files. Extend native readPluginMeta assertions for three components and exact metadata file coverage for all seven package entries. Existing metadata files and runtime behaviors unchanged. Static documentation detail remains English; native Manager language refresh, shared update/detail surfaces, My Profile and actual Desktop locale inventory remain open. Required CI pending.
+
 ## Verification boundaries
 
 - Direct Chat: the owner accepted title-search scope up to 1,000 registered Sessions in v1.0.2. The 10,000-Session stress test failed (8,185 titles available), not a Host fix. [H04 evidence](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/98c27e87e216f11000ab92adcb79d51388031a28/docs/DSH_H04_SEARCH_SCOPE_AND_HIGH_LOAD_RESULT_V1.0.2.md). Tool denial is policy, not OS isolation.

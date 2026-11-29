@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "適応型推論",
+    "description": "入力領域から現在のセッションの推論レベルを選択し、保存済みモデル設定を管理します。ABINADWAN Plugins Suite の一部です。"
+  }
+}

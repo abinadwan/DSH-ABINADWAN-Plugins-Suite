@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "ABINADWAN Plugins Suite",
+    "description": "适用于 DeepSeek Harness 的插件套件，包含六个可独立启停的组件，用于会话上下文、写作、个人资料设置、直接聊天、会话管理和推理。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "ABINADWAN Plugins Suite",
+    "description": "Suíte para DeepSeek Harness com seis componentes ativáveis de forma independente para contexto da sessão, escrita, perfil, chat direto, gerenciamento de conversas e raciocínio.",
+    "detail": "docs/DETAIL.md"
+  }
+}
