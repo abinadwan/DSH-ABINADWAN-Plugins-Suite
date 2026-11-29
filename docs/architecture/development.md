@@ -125,6 +125,10 @@ Suite update candidate 513195d passed PR CI 46310044996 (four OS/Node combinatio
 
 Arabic candidate 8907fd6 passed CI 46311115361. Add Chinese and Japanese full detail translations using the established native locale-specific meta.detail contract. Preserve linked resources, section count, technical code literals, release identity, existing boundaries and exact distribution inventory. Extend the focused metadata test to cover all three localized documents. English remains the fallback. Five other translations (de, es, fr, pt, ru) remain open. Runtime and generated carrier unchanged; static comparisons passed, executable CI pending. No independent RED or independent linguistic review; native Desktop rendering and live switching remain unverified. No merge or publication.
 
+### Phase 05 — Static bundle detail localization (P5-UI-10B, batch 2)
+
+Chinese/Japanese candidate e02f7d2 passed CI 46311668246. At owner's request, add Spanish, French and German full static detail translations and select their paths via existing native locale metadata. Preserve the 12 section headings, 27 linked-resource occurrences, 14 inline technical code literals, existing functional and privacy boundaries, and release identity for each document. Extend the exact package manifest/allowlist and focused metadata test to the three additional languages. Seven of nine known locale detail documents now exist (including English); Russian and Portuguese remain intentionally pending. No runtime or carrier change. Pre-commit structural comparisons passed; executable CI, independent linguistic review, actual Desktop live switching and visual/theme/accessibility acceptance remain open. No independent RED executed; no merge or publication.
+
 ## Verification boundaries
 
 - Direct Chat: the owner accepted title-search scope up to 1,000 registered Sessions in v1.0.2. The 10,000-Session stress test failed (8,185 titles available), not a Host fix. [H04 evidence](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/98c27e87e216f11000ab92adcb79d51388031a28/docs/DSH_H04_SEARCH_SCOPE_AND_HIGH_LOAD_RESULT_V1.0.2.md). Tool denial is policy, not OS isolation.
