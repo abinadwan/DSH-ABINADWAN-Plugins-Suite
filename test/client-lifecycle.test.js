@@ -84,7 +84,7 @@ test('Profile component detail explains native settings without collecting input
   assert.ok(walk(tree, x => x.props?.['data-personal-profile-draft'] === ''))
   assert.equal(walk(tree, x => ['input', 'textarea', 'select', 'form'].includes(x.type)), null)
   const text = JSON.stringify(tree)
-  for (const label of ['الاسم المفضل','الجنسية','الجنس','التعليمات المخصصة','البيانات غير الفارغة','الموديلات المحلية والسحابية']) assert.ok(text.includes(label), label)
+  for (const label of ['الاسم المفضل','الجنسية','الجنس','التعليمات المخصصة','البيانات غير الفارغة','للموديلات المحلية والسحابية']) assert.ok(text.includes(label), label)
   assert.equal(tree.props.lang,'ar')
   app.hostLocale.set({active:'en',revision:1})
   const english = node.type(node.props)
