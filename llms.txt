@@ -63,3 +63,5 @@ The active [branch ruleset](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-S
 - [Contribution guidelines](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/develop/CONTRIBUTING.md): Contribution and development policies.
 - [Accessibility](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/main/ACCESSIBILITY.md): Accessibility commitment.
 - [Issue tracker](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/issues): Non-sensitive bug reports and feature requests.
+
+Google site-ownership verification markup and the root verification HTML file were synchronized from main (PRs #94 and #95). They are repository/site metadata, not plugin runtime functionality or proof that Google accepted verification.
