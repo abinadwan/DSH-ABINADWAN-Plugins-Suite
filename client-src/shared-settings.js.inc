@@ -664,10 +664,10 @@
     }
     const uiCopy = (value, language) => language === 'ar' ? uiArabicLabels[value] ?? value : suiteSettingsTranslations[language]?.[value] ?? suiteReasoningTranslations[language]?.[value] ?? value
     // Only migrated components use the seven-language resolver until their catalogs are complete.
-    const suiteNativeUiLanguage = snapshot => {
+    const suiteNativeUiLanguage = (snapshot, additionalLocales = []) => {
       const current = snapshot?.active ?? globalThis.document?.documentElement.lang
       const id = typeof current === 'string' ? current.toLowerCase().split('-')[0] : 'en'
-      return ['en','ar','zh','es','fr','de','ja'].includes(id) ? id : 'en'
+      return ['en','ar','zh','es','fr','de','ja',...additionalLocales].includes(id) ? id : 'en'
     }
     const useSuiteNativeUiLanguage = source => suiteNativeUiLanguage(React.useSyncExternalStore(
       notify => source?.subscribe?.(notify) ?? (() => {}),
