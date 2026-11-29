@@ -1105,7 +1105,7 @@ test('statistics discard replies from a previous connection generation', async t
 })
 
 
-test('Archive keeps search, protected row and native restore guards while switching through all seven UI locales', async t => {
+test('Archive keeps search, protected row and native restore guards while switching through nine known UI locales', async t => {
   const { hub, fixture, settings } = await mountArchive(t, {
     onUnarchive: async () => assert.fail('Protected row must never invoke native restore'),
   })
@@ -1119,6 +1119,8 @@ test('Archive keeps search, protected row and native restore guards while switch
     ['fr','Conversations archivées','Archives','Rechercher les conversations archivées','Restaurer'],
     ['de','Archivierte Unterhaltungen','Archiv','Archivierte Unterhaltungen durchsuchen','Wiederherstellen'],
     ['ja','アーカイブ済みの会話','アーカイブ','アーカイブ済みの会話を検索','復元'],
+    ['ru','Архивированные беседы','Архив','Поиск архивированных бесед','Восстановить'],
+    ['pt','Conversas arquivadas','Arquivos','Pesquisar conversas arquivadas','Restaurar'],
     ['ar','المحادثات المؤرشفة','الأرشيف','البحث في المحادثات المؤرشفة','استعادة'],
     ['en','Archived Conversations','Archives','Search archived conversations','Restore'],
   ]
@@ -1141,7 +1143,7 @@ test('Archive keeps search, protected row and native restore guards while switch
 })
 
 
-test('Adaptive Reasoning translates open statistics across seven locales without replaying requests or translating native effort names', async t => {
+test('Adaptive Reasoning translates open statistics across nine known locales without replaying requests or translating native effort names', async t => {
   const fixture = reasoningFixture({ handlers: {
     stats: () => Response.json({ since: '2026-11-20T08:00:00.000Z', persistent: true, messages: 1200,
       requests: { session: { 'wide-v2': { requests: 2, inputTokens: 1200, outputTokens: 30,
@@ -1157,6 +1159,8 @@ test('Adaptive Reasoning translates open statistics across seven locales without
     ['fr','Raisonnement adaptatif : Balanced','Statistiques de raisonnement','Jetons de sortie'],
     ['de','Adaptives Denken: Balanced','Denkstatistiken','Ausgabetokens'],
     ['ja','適応型推論：Balanced','推論統計','出力トークン'],
+    ['ru','Адаптивное рассуждение: Balanced','Статистика рассуждений','Выходные токены'],
+    ['pt','Raciocínio adaptativo: Balanced','Estatísticas de raciocínio','Tokens de saída'],
     ['ar','الاستدلال التكيفي: Balanced','إحصائيات الاستدلال','رموز الإخراج'],
     ['en','Adaptive Reasoning: Balanced','Reasoning statistics','Output tokens'],
   ]

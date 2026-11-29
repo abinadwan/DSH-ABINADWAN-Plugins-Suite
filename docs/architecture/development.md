@@ -97,6 +97,10 @@ Studio localizes 73 source keys covering nine editing services, editors, clipboa
 
 Studio candidate 24b758a passed PR CI 46305808490 and push CI 46305800779. Add ru/pt catalogs for Environment (31 keys) and Direct Chat (26 keys), and opt these two migrated components into the shared native locale resolver for nine known IDs. Existing open-view locale-switch tests now cover nine IDs, retain inspector/search state, and verify no extra Direct Chat catalog request. Other components still use their current resolver coverage. No production operations, catalog admission, model names or stored identifiers changed. Native Desktop inventory and acceptance remain pending. Runtime RED not separately executed; mandatory CI and current candidate review required.
 
+### Phase 05 — Archive and Adaptive Reasoning locale extension (P5-UI-06B)
+
+Environment/Direct Chat candidate 51cc515 passed CI 46306745755 and 46306739916. Add ru/pt dictionaries to Archive (45 keys), Adaptive Reasoning (77 keys) and shared settings (7 keys); enable native locale opt-in only on the covered views. Existing React regressions expand to nine known languages and retain native restore guard, filtered search, statistics request count and effort identity. Locale placeholders preserved. Required CI pending; actual Desktop inventory, My Profile, shared update/detail and metadata remain open. No changes to mutation or classifier logic.
+
 ## Verification boundaries
 
 - Direct Chat: the owner accepted title-search scope up to 1,000 registered Sessions in v1.0.2. The 10,000-Session stress test failed (8,185 titles available), not a Host fix. [H04 evidence](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/98c27e87e216f11000ab92adcb79d51388031a28/docs/DSH_H04_SEARCH_SCOPE_AND_HIGH_LOAD_RESULT_V1.0.2.md). Tool denial is policy, not OS isolation.

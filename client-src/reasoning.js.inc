@@ -166,7 +166,7 @@
     }
 
     function ReasoningComposer({ directory, sessionId, settingsService, connection, useRemoteAccess, useAccess, localeSource }) {
-      const language = useSuiteNativeUiLanguage(localeSource)
+      const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
       const t = value => uiCopy(value, language)
       const settings = useSuiteRecord(settingsService, 'adaptive-reasoning', useRemoteAccess, connection)
       const directoryState = suiteWatch(directory.store)
