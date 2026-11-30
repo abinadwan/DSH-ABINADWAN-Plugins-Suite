@@ -200,6 +200,12 @@ window.__ModuleLoader__.load({
         "restoreFailed": "The new version did not install{code}; the Host could not reinstall the previous version. Reinstall it from the Plugins page",
         "restored": "The new version did not install{code}; the Host reinstalled the previous version",
         "hostOutcome": "Host reported {state}{code} at the {step} step",
+        "outcomeFailed": "failed",
+        "outcomeCancelled": "cancelled",
+        "stepCheck": "check",
+        "stepRemove": "remove",
+        "stepInstall": "install",
+        "stepUpdate": "update",
         "unknownOutcome": "Update outcome not confirmed. Check the native Plugins page",
         "listFailed": "Plugin list failed: {reason}",
         "hostFailed": "Host update failed: {reason}",
@@ -272,6 +278,12 @@ window.__ModuleLoader__.load({
         "restoreFailed": "لم يُثبت الإصدار الجديد{code}؛ تعذّر على المضيف إعادة تثبيت الإصدار السابق. أعد تثبيته من صفحة الإضافات",
         "restored": "لم يُثبت الإصدار الجديد{code}؛ أعاد المضيف تثبيت الإصدار السابق",
         "hostOutcome": "أبلغ المضيف عن الحالة {state}{code} في الخطوة {step}",
+        "outcomeFailed": "فشل",
+        "outcomeCancelled": "أُلغي",
+        "stepCheck": "التحقق",
+        "stepRemove": "الإزالة",
+        "stepInstall": "التثبيت",
+        "stepUpdate": "التحديث",
         "unknownOutcome": "لم تتأكد نتيجة التحديث. راجع صفحة الإضافات الأصلية",
         "listFailed": "تعذّر جلب قائمة الإضافات: {reason}",
         "hostFailed": "فشل تحديث المضيف: {reason}",
@@ -344,6 +356,12 @@ window.__ModuleLoader__.load({
         "restoreFailed": "新版本未安装{code}；主机无法重新安装旧版本。请从插件页面重新安装",
         "restored": "新版本未安装{code}；主机已重新安装旧版本",
         "hostOutcome": "主机报告在 {step} 步骤的状态为 {state}{code}",
+        "outcomeFailed": "失败",
+        "outcomeCancelled": "已取消",
+        "stepCheck": "检查",
+        "stepRemove": "移除",
+        "stepInstall": "安装",
+        "stepUpdate": "更新",
         "unknownOutcome": "更新结果未确认。请检查原生插件页面",
         "listFailed": "插件列表加载失败：{reason}",
         "hostFailed": "主机更新失败：{reason}",
@@ -416,6 +434,12 @@ window.__ModuleLoader__.load({
         "restoreFailed": "La versión nueva no se instaló{code}; el host no pudo reinstalar la anterior. Reinstálala desde Complementos",
         "restored": "La versión nueva no se instaló{code}; el host reinstaló la anterior",
         "hostOutcome": "El host informó {state}{code} en el paso {step}",
+        "outcomeFailed": "fallido",
+        "outcomeCancelled": "cancelado",
+        "stepCheck": "comprobación",
+        "stepRemove": "eliminación",
+        "stepInstall": "instalación",
+        "stepUpdate": "actualización",
         "unknownOutcome": "Resultado de actualización no confirmado. Consulta la página nativa Complementos",
         "listFailed": "Error al listar complementos: {reason}",
         "hostFailed": "Error de actualización del host: {reason}",
@@ -488,6 +512,12 @@ window.__ModuleLoader__.load({
         "restoreFailed": "La nouvelle version n’a pas été installée{code} ; l’hôte n’a pas pu réinstaller la précédente. Réinstallez-la depuis Modules",
         "restored": "La nouvelle version n’a pas été installée{code} ; l’hôte a réinstallé la précédente",
         "hostOutcome": "L’hôte a signalé {state}{code} à l’étape {step}",
+        "outcomeFailed": "échec",
+        "outcomeCancelled": "annulation",
+        "stepCheck": "vérification",
+        "stepRemove": "suppression",
+        "stepInstall": "installation",
+        "stepUpdate": "mise à jour",
         "unknownOutcome": "Résultat de mise à jour non confirmé. Consultez la page native Modules",
         "listFailed": "Échec de la liste des modules : {reason}",
         "hostFailed": "Échec de la mise à jour de l’hôte : {reason}",
@@ -560,6 +590,12 @@ window.__ModuleLoader__.load({
         "restoreFailed": "Neue Version nicht installiert{code}; der Host konnte die vorherige Version nicht erneut installieren. Installieren Sie sie über die Plug-in-Seite",
         "restored": "Neue Version nicht installiert{code}; der Host hat die vorherige Version erneut installiert",
         "hostOutcome": "Host meldete {state}{code} beim Schritt {step}",
+        "outcomeFailed": "fehlgeschlagen",
+        "outcomeCancelled": "abgebrochen",
+        "stepCheck": "Prüfung",
+        "stepRemove": "Entfernung",
+        "stepInstall": "Installation",
+        "stepUpdate": "Aktualisierung",
         "unknownOutcome": "Update-Ergebnis nicht bestätigt. Prüfen Sie die native Plug-in-Seite",
         "listFailed": "Plug-in-Liste fehlgeschlagen: {reason}",
         "hostFailed": "Host-Update fehlgeschlagen: {reason}",
@@ -632,6 +668,12 @@ window.__ModuleLoader__.load({
         "restoreFailed": "新バージョンをインストールできませんでした{code}。ホストは旧バージョンを再インストールできませんでした。プラグインページから再インストールしてください",
         "restored": "新バージョンをインストールできませんでした{code}。ホストは旧バージョンを再インストールしました",
         "hostOutcome": "ホストが {step} の手順で {state}{code} を報告しました",
+        "outcomeFailed": "失敗",
+        "outcomeCancelled": "キャンセル済み",
+        "stepCheck": "確認",
+        "stepRemove": "削除",
+        "stepInstall": "インストール",
+        "stepUpdate": "更新",
         "unknownOutcome": "更新結果を確認できません。標準のプラグインページを確認してください",
         "listFailed": "プラグイン一覧の取得に失敗：{reason}",
         "hostFailed": "ホストの更新に失敗：{reason}",
@@ -704,6 +746,12 @@ window.__ModuleLoader__.load({
         "restoreFailed": "Новая версия не установлена{code}; хост не смог переустановить предыдущую. Переустановите её со страницы плагинов",
         "restored": "Новая версия не установлена{code}; хост переустановил предыдущую версию",
         "hostOutcome": "Хост сообщил {state}{code} на шаге {step}",
+        "outcomeFailed": "сбой",
+        "outcomeCancelled": "отмена",
+        "stepCheck": "проверка",
+        "stepRemove": "удаление",
+        "stepInstall": "установка",
+        "stepUpdate": "обновление",
         "unknownOutcome": "Результат обновления не подтверждён. Проверьте стандартную страницу плагинов",
         "listFailed": "Не удалось получить список плагинов: {reason}",
         "hostFailed": "Обновление хоста не удалось: {reason}",
@@ -776,6 +824,12 @@ window.__ModuleLoader__.load({
         "restoreFailed": "A nova versão não foi instalada{code}; o host não conseguiu reinstalar a anterior. Reinstale-a pela página Plugins",
         "restored": "A nova versão não foi instalada{code}; o host reinstalou a anterior",
         "hostOutcome": "O host informou {state}{code} na etapa {step}",
+        "outcomeFailed": "falha",
+        "outcomeCancelled": "cancelado",
+        "stepCheck": "verificação",
+        "stepRemove": "remoção",
+        "stepInstall": "instalação",
+        "stepUpdate": "atualização",
         "unknownOutcome": "Resultado da atualização não confirmado. Consulte a página nativa Plugins",
         "listFailed": "Falha ao listar plugins: {reason}",
         "hostFailed": "Falha na atualização do host: {reason}",
@@ -784,8 +838,15 @@ window.__ModuleLoader__.load({
         "external": "{message}"
       }
     }
+    const suiteUpdateOutcomeStates = Object.freeze({failed:'outcomeFailed',cancelled:'outcomeCancelled'})
+    const suiteUpdateOutcomeSteps = Object.freeze({check:'stepCheck',remove:'stepRemove',install:'stepInstall',update:'stepUpdate'})
     const suiteUpdateText = (language,key,values={}) => (suiteUpdateTranslations[language]?.[key] ?? suiteUpdateTranslations.en[key] ?? key)
-      .replace(/\{(\w+)\}/g,(token,name)=>Object.hasOwn(values,name)?String(values[name]):token)
+      .replace(/\{(\w+)\}/g,(token,name)=>{
+        if (!Object.hasOwn(values,name)) return token
+        const value = values[name]
+        const labels = key === 'hostOutcome' ? (name === 'state' ? suiteUpdateOutcomeStates : name === 'step' ? suiteUpdateOutcomeSteps : null) : null
+        return labels && Object.hasOwn(labels,value) ? suiteUpdateText(language,labels[value]) : String(value)
+      })
     const suiteUpdateError = (key,values={}) => Object.assign(new Error(suiteUpdateText('en',key,values)),{suiteUpdateNotice:{key,values}})
     const suiteUpdateFailure = error => error?.suiteUpdateNotice ?? {key:'external',values:{message:String(error?.message || error)}}
     function suiteUpdateRemoteValue(answer,kind) {

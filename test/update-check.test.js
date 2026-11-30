@@ -407,3 +407,117 @@ test('existing release error is translated after locale switch without another n
   assert.deepEqual(seen,[RELEASE])
   assert.equal(view.q('[data-update-now]'),null)
 })
+
+test('Host outcome localizes known state and step tokens at render time without retrying an update', async t => {
+  const words = {
+    "en": [
+      "failed",
+      "cancelled",
+      "check",
+      "remove",
+      "install",
+      "update"
+    ],
+    "ar": [
+      "فشل",
+      "أُلغي",
+      "التحقق",
+      "الإزالة",
+      "التثبيت",
+      "التحديث"
+    ],
+    "zh": [
+      "失败",
+      "已取消",
+      "检查",
+      "移除",
+      "安装",
+      "更新"
+    ],
+    "es": [
+      "fallido",
+      "cancelado",
+      "comprobación",
+      "eliminación",
+      "instalación",
+      "actualización"
+    ],
+    "fr": [
+      "échec",
+      "annulation",
+      "vérification",
+      "suppression",
+      "installation",
+      "mise à jour"
+    ],
+    "de": [
+      "fehlgeschlagen",
+      "abgebrochen",
+      "Prüfung",
+      "Entfernung",
+      "Installation",
+      "Aktualisierung"
+    ],
+    "ja": [
+      "失敗",
+      "キャンセル済み",
+      "確認",
+      "削除",
+      "インストール",
+      "更新"
+    ],
+    "ru": [
+      "сбой",
+      "отмена",
+      "проверка",
+      "удаление",
+      "установка",
+      "обновление"
+    ],
+    "pt": [
+      "falha",
+      "cancelado",
+      "verificação",
+      "remoção",
+      "instalação",
+      "atualização"
+    ]
+  }
+  const scenarios = [
+    ['failed', undefined, 0, 5],
+    ['cancelled', 'remove', 1, 3],
+    ['failed', 'check', 0, 2],
+    ['failed', 'install', 0, 4],
+    ['failed', 'future-host-step', 0, null],
+  ]
+  for (const [state, step, stateIndex, stepIndex] of scenarios) {
+    await t.test(state + '/' + (step ?? 'default'), async t => {
+      const seen = [], updates = []
+      const view = await mount(t, {
+        fetch: releaseFetch({ seen }), listBundles: () => [bundle(PINNED_SOURCE)],
+        updateBundle: (...args) => {
+          updates.push(args)
+          return { step, result: { application: state, error: { code: 'E_NATIVE_42' } } }
+        },
+      })
+      await view.click('[data-update-now]')
+      await view.click('[data-confirm-update]')
+      const requests = seen.length
+      assert.equal(updates.length, 1)
+      for (const [index, [language, terms]] of Object.entries(words).entries()) {
+        await act(async () => view.app.hostLocale.set({ active: language, revision: index + 1 }))
+        const alert = view.q('[role="alert"]')
+        assert.ok(alert, language)
+        assert.ok(alert.textContent.includes(terms[stateIndex]), language + ' state: ' + alert.textContent)
+        assert.ok(alert.textContent.includes(stepIndex === null ? step : terms[stepIndex]), language + ' step: ' + alert.textContent)
+        assert.ok(alert.textContent.includes('E_NATIVE_42'), 'native error code is preserved')
+        if (language !== 'en') {
+          assert.doesNotMatch(alert.textContent, /\b(?:failed|cancelled)\b/)
+          if (stepIndex !== null) assert.doesNotMatch(alert.textContent, /\b(?:check|remove|install|update)\b/i)
+        }
+        assert.equal(seen.length, requests)
+        assert.equal(updates.length, 1)
+      }
+    })
+  }
+})

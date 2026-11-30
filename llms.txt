@@ -61,6 +61,8 @@ The active [branch ruleset](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-S
 
 Phase 05 update confirmation navigation (P5-UI-12A): focus moves to Cancel, explicit cancellation (including Escape) restores the initiating control when available, with no automatic update or changed release authorization. Focused React regression covers cancellation and nine known locale switches; CI and native Desktop acceptance remain pending. Baseline `4ff56ea` CI 46445494437 passed 5/5.
 
+Phase 05 dynamic update outcome localization (P5-UI-15A): known Host failure/cancellation and check/remove/install/update step labels follow all nine known UI languages at render time; opaque native error codes and unknown steps retained. Focused regression and CI pending. Native acceptance blocked by mismatched installed candidate identity; use an isolated exact-candidate Desktop profile.
+
 ## Optional
 
 - [Changelog](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/main/CHANGELOG.md): Change history.
