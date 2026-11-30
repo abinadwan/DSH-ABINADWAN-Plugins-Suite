@@ -267,3 +267,107 @@ test('Environment rejects erroneous cached projections, invalid numbers and a ze
   app.sessions.set(invalid)
   assert.doesNotMatch(render(), /aria-valuenow|Infinity|e\+30/)
 })
+
+
+test('Environment projection-only renders reuse membership checks; new snapshots and connection changes revalidate', async t => {
+  const fixture = sessionSnapshot()
+  let sessionScans = 0, workspaceScans = 0
+  for (let i = 0; i < 1000; i++) {
+    const id = 'synthetic-' + i
+    fixture.ids.push(id)
+    fixture.byId[id] = { id, running: false }
+  }
+  fixture.ids.filter = function (...args) {
+    sessionScans++
+    return Array.prototype.filter.apply(this, args)
+  }
+  const app = await clientHarness({ React, hostLocale: 'en', sessions: fixture })
+  t.after(() => app.dispose())
+  const view = await dom(t)
+  const original = app.workspaces.getSnapshot()
+  const items = [...original.items]
+  items.every = function (...args) {
+    workspaceScans++
+    return Array.prototype.every.apply(this, args)
+  }
+  await act(async () => { app.workspaces.set({ ...original, items }); await tick() })
+  const entry = app.slots.records.get(base + '/environment-context')
+  const stores = {
+    tokenUsage: observable({ outputTokens: 40 }),
+    contextPressure: observable({ projectedTokens: 2000, contextWindow: 10000 }),
+    contextBreakdown: observable(undefined),
+  }
+  await act(async () => view.root.render(React.createElement(entry.component,
+    { sessionId: 's1', useProjection: projectionHook(stores) })))
+  assert.match(view.text(), /HomeBook/)
+  assert.ok(sessionScans > 0 && workspaceScans > 0)
+  const before = [sessionScans, workspaceScans]
+  for (let i = 1; i <= 5; i++) {
+    await act(async () => stores.tokenUsage.set({ outputTokens: 40 + i }))
+  }
+  assert.match(view.text(), /Output tokens45/)
+  assert.deepEqual([sessionScans, workspaceScans], before,
+    'live projections do not rescan unchanged authorized catalog snapshots')
+  await act(async () => app.workspaces.set({ ...original, items: [...items,
+    { workspaceId: 'ambiguous', title: 'Private', sessionIds: ['s1'] }] }))
+  assert.doesNotMatch(view.text(), /HomeBook|Private/)
+  await act(async () => app.sessions.set({ ...fixture, ids: ['s2'] }))
+  assert.doesNotMatch(view.text(), /Demo|Output tokens45/)
+  await act(async () => app.host.set(undefined))
+  await act(async () => app.host.set({ id: 2, host: { home: 'C:/Synthetic' } }))
+  assert.doesNotMatch(view.text(), /Demo|HomeBook|Output tokens45/)
+  const fresh = sessionSnapshot()
+  fresh.byId.s1 = { id: 's1', displayTitle: 'New host', running: false }
+  await act(async () => app.sessions.set(fresh))
+  assert.match(view.text(), /New host/)
+  assert.doesNotMatch(view.text(), /HomeBook|Output tokens45/)
+})
+
+
+test('Environment follows all nine known UI locales without remounting or changing Session data', async t => {
+  const app = await clientHarness({ React, hostLocale: 'en' })
+  t.after(() => app.dispose())
+  const view = await dom(t)
+  const tab = app.tabs.records.get('environment-dashboard')
+  const body = app.slots.records.get(tab.id)
+  const title = app.slots.records.get('sidebar.right.pane.tab.title:' + tab.id)
+  const header = app.slots.records.get('environment-sidebar-toggle')
+  await act(async () => view.root.render(React.createElement(React.Fragment, null,
+    React.createElement(body.component, body.options.inject('s1')),
+    React.createElement('div', { role: 'tab' }, React.createElement(title.component)),
+    React.createElement(header.component, header.options.inject()))))
+  const inspector = view.q('aside')
+  const first = view.q('aside details')
+  first.open = false
+  const cases = [
+    ['zh','环境与上下文','上下文占用率','输出令牌数','打开环境侧边栏'],
+    ['es','Entorno y contexto','Ocupación del contexto','Tokens de salida','Abrir la barra lateral de entorno'],
+    ['fr','Environnement et contexte','Occupation du contexte','Jetons de sortie','Ouvrir le panneau latéral Environnement'],
+    ['de','Umgebung und Kontext','Kontextbelegung','Ausgabetokens','Seitenleiste Umgebung öffnen'],
+    ['ja','環境とコンテキスト','コンテキスト占有率','出力トークン','環境サイドバーを開く'],
+    ['ru','Среда и контекст','Заполнение контекста','Выходные токены','Открыть боковую панель среды'],
+    ['pt','Ambiente e contexto','Ocupação do contexto','Tokens de saída','Abrir barra lateral do ambiente'],
+    ['ar','البيئة والسياق','نسبة استخدام السياق','رموز الإخراج','فتح لوحة البيئة'],
+    ['en','Environment & Context','Context occupancy','Output tokens','Open Environment sidebar'],
+  ]
+  for (const [revision, [lang, name, occupancy, output, open]] of cases.entries()) {
+    await act(async () => app.hostLocale.set({ active: lang, revision: revision + 1 }))
+    assert.equal(tab.title(), name)
+    assert.equal(tab.guide[0].title(), name)
+    assert.equal(view.q('[role="tab"]').textContent, name)
+    assert.equal(view.q('aside'), inspector)
+    assert.equal(view.q('aside details'), first)
+    assert.equal(first.open, false)
+    assert.equal(inspector.lang, lang)
+    assert.equal(inspector.dir, lang === 'ar' ? 'rtl' : 'ltr')
+    assert.equal(view.q('[role="progressbar"]').getAttribute('aria-label'), occupancy)
+    assert.equal(view.q('[role="progressbar"]').getAttribute('aria-valuenow'), '38')
+    assert.equal(view.q('[data-environment-header-action]').getAttribute('aria-label'), open)
+    assert.ok(view.text().includes(output))
+    assert.match(view.text(), /HomeBook/)
+    assert.match(view.text(), /Demo/)
+    assert.ok(view.text().includes(lang === 'en' ? '1.2k' :
+      new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 }).format(1200)))
+    if (lang !== 'en') assert.doesNotMatch(view.text(), /Output tokens|Last activity|Connector inventory/)
+  }
+})

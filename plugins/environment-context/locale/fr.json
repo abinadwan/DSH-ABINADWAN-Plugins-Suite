@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Environnement et contexte",
+    "description": "Inspecteur de session en lecture seule pour le contexte de l’espace de travail, l’occupation du contexte et les résumés des jetons de sortie."
+  }
+}

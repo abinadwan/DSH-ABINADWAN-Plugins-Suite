@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Chat direto",
+    "description": "Chat direto experimental: um espaço de trabalho permanente do DSH chamado Direct Chat, com históricos de sessões nativas separados. Não cria pastas por chat. O uso de ferramentas é bloqueado por política, não por isolamento de processos. Parte da ABINADWAN Plugins Suite."
+  }
+}

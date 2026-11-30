@@ -89,7 +89,7 @@
         function VersionSlot({ subject, useRemoteAccess }) {
           const generation = suiteWatch(updateSeat)
           if (subject?.kind !== 'bundle' || subject.pkg?.name !== TYPE) return null
-          return h(VersionUpdates, { key:generation, installedVersion: subject.pkg.version, pluginManager, useRemoteAccess, seat:updateSeat, generation })
+          return h(VersionUpdates, { key:generation, installedVersion: subject.pkg.version, pluginManager, useRemoteAccess, seat:updateSeat, generation, localeSource:ctx.get?.('locale') })
         }
         ctx.slots.inject('plugins.detail.section', () => ctx.slots.register({
           name: 'plugins.detail.section',

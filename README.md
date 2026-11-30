@@ -19,7 +19,8 @@
 
 <p align="center">
   <a href="https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/actions/workflows/test.yml"><img alt="CI" src="https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/actions/workflows/test.yml/badge.svg" /></a>
-  <a href="https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases/tag/v1.2.0"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-22c55e" /></a>
+  <a href="https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases"><img alt="Latest published release" src="https://img.shields.io/github/v/release/abinadwan/DSH-ABINADWAN-Plugins-Suite?label=published%20release" /></a>
+  <a href="CHANGELOG.md"><img alt="Source version v1.2.2" src="https://img.shields.io/badge/source-v1.2.2-2563eb" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-22c55e" /></a>
 </p>
 
@@ -31,9 +32,9 @@
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="DeepSeek Harness DSH" src="https://img.shields.io/badge/DeepSeek%20Harness-DSH-0F172A" /></a>
 </p>
 
-> **Release source [v1.2.0](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases/tag/v1.2.0).** The [GitHub Releases page](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases) is authoritative for publication. Install only a published stable release using its full commit SHA. Includes Humanizer Studio alongside the existing Skill, security and privacy hardening, and release/update verification improvements.
+> **Source version:** `1.2.2`. This revision includes Phase 04 efficiency and Phase 05 interface/localization improvements. See [CHANGELOG.md](CHANGELOG.md) for changes and verification status.
 >
-> **Source version:** `1.2.0`. See [CHANGELOG.md](CHANGELOG.md) for its improvements and verification status.
+> **Published releases:** The [GitHub Releases page](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases) is authoritative. Install an approved published stable release by its full commit SHA; a source version, passing CI or merge is not publication.
 
 ## Overview
 
@@ -50,9 +51,16 @@ The suite installs as **one DSH bundle** containing **six independently toggleab
 
 [Complete component capabilities and limitations](docs/DETAIL.md) · [Documentation index](docs/README.md)
 
+## Interface and localization
+
+- Suite-owned interfaces follow the current DSH display language: English (`en`), Arabic (`ar`), Chinese (`zh`), Spanish (`es`), French (`fr`), German (`de`), Japanese (`ja`), Russian (`ru`) and Portuguese (`pt`).
+- The suite includes Arabic UI dictionaries for DSH and its own RTL-aware controls. Metadata and full component details are localized in these nine languages; unsupported suite strings fall back to English where applicable.
+- My Profile has no independent UI language override. The model response-language preference and Studio input/output languages remain independent of the UI.
+- Suite-owned controls use native theme tokens where applicable. Light and dark themes received scoped Desktop review; full accessibility, contrast and editorial certification are not claimed. Native DSH Markdown detail rendering can remain LTR for Arabic; this is a documented Host limitation.
+
 ## Humanizer — Skill and Studio
 
-Humanizer remains one component with one activation switch, icon and identity. The existing **Humanizer Skill** supports editing inside DSH conversations when loaded by the agent. **Humanizer Studio** is a new standalone editing workspace in v1.2.0, in the sidebar below Automation tasks when supported by the Host. It does not replace the Skill or add a seventh component.
+Humanizer remains one component with one activation switch, icon and identity. The existing **Humanizer Skill** supports editing inside DSH conversations when loaded by the agent. **Humanizer Studio** is a standalone editing workspace introduced in v1.2.0, in the sidebar below Automation tasks when supported by the Host. It does not replace the Skill or add a seventh component.
 
 | Studio service | Purpose |
 | --- | --- |
@@ -72,12 +80,25 @@ Studio uses the native DSH model catalog for configured local and cloud provider
 
 ## Technologies and architecture
 
+```mermaid
+flowchart TD
+  DSH["DeepSeek Harness"] --> SUITE["ABINADWAN Plugins Suite"]
+  SUITE --> ENV["Environment & Context"]
+  SUITE --> HUM["Humanizer"]
+  SUITE --> PROF["My Profile"]
+  SUITE --> CHAT["Direct Chat"]
+  SUITE --> ARCH["Archive Manager"]
+  SUITE --> REASON["Adaptive Reasoning"]
+```
+
+[Full system architecture](docs/architecture/development.md#system-architecture) · [Individual component diagrams](docs/architecture/development.md#component-architecture-diagrams) · [Shared update flow](docs/architecture/development.md#shared-suite-updates)
+
 | Layer | Technology / integration |
 | --- | --- |
 | Plugin runtime | **JavaScript ES modules (ESM)**, **Cordis** plugin loading, DSH's native package bundle and `cordis.patch.yml` |
 | Host integration | DSH **Plugin Manager**, Skills, native Session/Workspace APIs, Settings/Remote services and access controls |
 | Interface | DSH native UI slots and **React** components; component-specific locale and icon exports |
-| Localization | Locale dictionaries, including bundled Arabic translations for the DSH interface; component language choices remain governed by their own settings |
+| Localization | Nine suite UI locales (including the bundled Arabic DSH locale); suite-owned UI follows the active DSH language. Content and model response language remain independent. |
 | Configuration | One package with separate component identities and Host-managed settings; no independent application server required |
 | Testing | **Node.js `node:test`**, React/DOM fixtures, **jsdom**, **axe-core**, native contract checks and packaged-artifact validation |
 | CI | **GitHub Actions** on Windows and Linux with Node.js **22 and 24** |
@@ -99,7 +120,7 @@ github:abinadwan/DSH-ABINADWAN-Plugins-Suite#RELEASE_COMMIT_SHA
 4. Complete the installation through the native Plugins UI, then **restart Harness** if requested.
 5. Open **Plugins → ABINADWAN Plugins Suite**, enable the bundle and select the components you want to activate.
 
-Replace `RELEASE_COMMIT_SHA` with the full commit SHA of the published [v1.2.0 release](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases/tag/v1.2.0). Test development commits using a reviewed full SHA in a disposable DSH Profile.
+Replace `RELEASE_COMMIT_SHA` with the full commit SHA of the chosen [published stable release](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases). Test development commits using a reviewed full SHA in a disposable DSH Profile.
 
 **Profile separation matters:** Desktop and CLI can use different DSH Profiles. Installing into a CLI Profile does not necessarily install into the Desktop Profile. Before replacing an existing installation, preserve its known-good revision, configuration and any relevant user backup.
 
@@ -124,11 +145,10 @@ npm run check:package
 
 `npm test` covers component/runtime contracts, UI fixtures, documentation references and the configured safety cases. `npm run check:package` creates and checks the packaged plugin against its source expectations. CI runs these checks and pinned offline Harness integration fixtures on Windows and Ubuntu with Node.js 22 and 24. Desktop acceptance requires separate tests.
 
-`develop` is the integration branch. It includes Direct Chat tool-denial and My Profile disclosure hardening, authorized Direct Chat history, Archive Manager with native archive browsing, scoped protection and restore (preview-only retention removed), and opt-in Adaptive Reasoning recommendations with Profile-local aggregate statistics. Use `develop` as the base for feature PRs. The consolidated changes go to `main` through owner review, and release publication requires separate approval. See the [component details](docs/DETAIL.md), [changelog](CHANGELOG.md) and [development handover](docs/architecture/development.md).
+`develop` is the integration branch. Use it as the base for feature PRs; follow the [architecture and maintenance guide](docs/architecture/development.md), preserve component boundaries, and rerun affected regressions in addition to mandatory CI. The consolidated changes go to `main` through owner review, and release publication requires separate approval. See the [component details](docs/DETAIL.md), [changelog](CHANGELOG.md) and [development and verification guide](docs/architecture/development.md).
 
 ## Documentation and project policy
 
-- [Archive Manager](docs/DETAIL.md#chat-control).
 - [Component functionality, constraints and troubleshooting](docs/DETAIL.md)
 - [Current documentation index](docs/README.md)
 - [Release history](CHANGELOG.md) · [Security policy](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
@@ -136,6 +156,3 @@ npm run check:package
 - [Artwork provenance](docs/design/BRANDING.md) · [License](LICENSE)
 
 The suite is an independent community project distributed under the **MIT License**; it is not an official DeepSeek product. DSH and third-party names belong to their respective owners.
-
-
-<meta name="google-site-verification" content="05Mnq0X7UnJl9hm_yXHwEO1zL4w7T4WrytUytYRykNU" />

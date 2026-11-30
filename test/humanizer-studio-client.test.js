@@ -31,12 +31,12 @@ test('Studio uses live native catalog, sends only explicit text, supports RTL an
   dom.window.document.body.append(container)
   const sent=[]
   const copied=[]
-  let rejectCopy=false, exposeEffort=true
+  let rejectCopy=false, exposeEffort=true, effortReads=0
   let now=1000
   const storageCalls=[]
   let delayedEdit=null, delayedLoad=null, catalogUnavailable=false
   let saved={version:1,revision:'initial',draft:null,history:[]}
-  const app=await clientHarness({React,navigator:{clipboard:{writeText:async value=>{if(rejectCopy)throw Error('denied');copied.push(value)}}},performance:{now:()=>now},document:dom.window.document,modelCatalog:()=>catalogUnavailable?{ok:false,error:{code:'unavailable',message:'fixture'}}:({groups:[{id:'p',name:'Provider',models:[{id:'m',name:'Model',...(exposeEffort?{reasoning:{efforts:[{id:'vendor/x',name:'Native X'},{id:'vendor/y',name:'Native Y'}],defaultEffort:'vendor/x'}}:{})},{id:'plain',name:'Plain'}]}]}),
+  const app=await clientHarness({React,navigator:{clipboard:{writeText:async value=>{if(rejectCopy)throw Error('denied');copied.push(value)}}},performance:{now:()=>now},document:dom.window.document,modelCatalog:()=>catalogUnavailable?{ok:false,error:{code:'unavailable',message:'fixture'}}:({groups:[{id:'p',name:'Provider',models:[{id:'m',name:'Model',...(exposeEffort?{reasoning:{get efforts(){effortReads++;return [{id:'vendor/x',name:'Native X'},{id:'vendor/y',name:'Native Y'}]},defaultEffort:'vendor/x'}}:{})},{id:'plain',name:'Plain'}]}]}),
     fetch:async(url,options)=>{
       const path=new URL(url).pathname
       if(path.endsWith('/status'))return {ok:true,json:async()=>({available:true,protocol:1})}
@@ -60,7 +60,10 @@ test('Studio uses live native catalog, sends only explicit text, supports RTL an
   await act(async()=>root.render(React.createElement(panel.component)))
   for(let i=0;i<4;i++)await act(async()=>{await tick()})
   assert.equal(q('[data-humanizer-studio]').dir,'rtl')
+  assert.ok(q('[data-humanizer-studio]').textContent.includes('تحرير نصوص مستقل. تعتمد النتائج على النموذج المختار. راجع الحقائق والاستشهادات.'))
   assert.equal(q('[data-studio-model]').options.length,3)
+  assert.ok(effortReads > 0, 'native capability catalog was normalized')
+  const initialEffortReads=effortReads
   assert.equal(q('[data-studio-effort]'),null)
   assert.equal(q('[data-studio-copy="result"]').disabled,true)
   assert.equal(q('[data-studio-editor="source"]').readOnly,false)
@@ -94,9 +97,51 @@ test('Studio uses live native catalog, sends only explicit text, supports RTL an
   await change('[data-studio-effort]','vendor/y')
   await change('[data-studio-editor="source"]','نص 123')
   await change('[data-studio-output-language]','ar')
+  assert.equal(effortReads,initialEffortReads,'editor and model selection changes must not rebuild unchanged catalog capabilities')
   assert.equal(q('[data-studio-process]').disabled,false)
+  // Hold a single native edit while changing the interface locale. The
+  // source/output language, provider, native effort and catalog remain independent.
+  let finishFirstEdit
+  delayedEdit={promise:new Promise(resolve=>{finishFirstEdit=resolve})}
   await act(async()=>q('[data-studio-process]').click())
+  const sourceBeforeLocale=q('[data-studio-editor="source"]')
+  const resultBeforeLocale=q('[data-studio-editor="result"]')
+  const sidebar=app.entries('sidebar.panellist').find(row=>row.options.id===id)
+  const localeCases=[
+    ['zh','Humanizer 文本编辑工作室','处理文本','处理中'],
+    ['es','Estudio Humanizer','Procesar texto','En curso'],
+    ['fr','Studio Humanizer','Traiter le texte','En cours'],
+    ['de','Humanizer-Studio','Text verarbeiten','In Bearbeitung'],
+    ['ja','Humanizer スタジオ','テキストを処理','処理中'],
+    ['ru','Студия Humanizer','Обработать текст','Выполняется'],
+    ['pt','Estúdio Humanizer','Processar texto','Em andamento'],
+    ['en','Humanizer Studio','Process text','In progress'],
+    ['ar','استوديو Humanizer','معالجة النص','قيد المعالجة'],
+  ]
+  for(const [index,[lang,title,action,phase]] of localeCases.entries()){
+    await act(async()=>app.hostLocale.set({...locale,active:lang,revision:index+2}))
+    assert.equal(sidebar.options.label(),title)
+    assert.equal(q('[data-humanizer-studio]').lang,lang)
+    assert.equal(q('[data-humanizer-studio]').dir,lang==='ar'?'rtl':'ltr')
+    assert.equal(q('[data-studio-process]').textContent,action)
+    assert.equal(q('[data-studio-timing-phase]').textContent,phase)
+    assert.equal(q('[data-studio-editor="source"]'),sourceBeforeLocale)
+    assert.equal(q('[data-studio-editor="result"]'),resultBeforeLocale)
+    assert.equal(sourceBeforeLocale.value,'نص 123')
+    assert.equal(q('[data-studio-output-language]').value,'ar')
+    assert.equal(q('[data-studio-effort]').value,'vendor/y')
+    assert.equal(sent.length,1)
+    assert.equal(effortReads,initialEffortReads)
+  }
+  await act(async()=>finishFirstEdit({ok:true,json:async()=>({text:'نتيجة 123'})}))
+  delayedEdit=null
   for(let i=0;i<3;i++)await act(async()=>{await tick()})
+  assert.match(container.textContent,/اكتملت المعالجة/)
+  await act(async()=>app.hostLocale.set({...locale,active:'fr',revision:12}))
+  assert.match(container.textContent,/Traitement terminé\. Vérifiez le résultat\./)
+  assert.equal(q('[data-studio-timing-phase]').textContent,'Terminé')
+  assert.equal(q('[data-studio-editor="result"]').value,'نتيجة 123')
+  await act(async()=>app.hostLocale.set({...locale,active:'ar',revision:13}))
   assert.deepEqual(sent,[{service:'humanize',provider:'p',model:'m',sourceText:'نص 123',inputLanguage:'auto',outputLanguage:'ar',reasoningEffort:'vendor/y'}])
   assert.equal(q('[data-studio-editor="result"]').value,'نتيجة 123')
   assert.equal(q('[data-studio-editor="result"]').dir,'rtl')
@@ -119,7 +164,7 @@ test('Studio uses live native catalog, sends only explicit text, supports RTL an
   assert.match(q('[data-studio-copy-notice]').textContent,/الحافظة غير متاحة/)
   assert.equal(copied.length,2)
   assert.ok(q('[data-studio-timing-phase="completed"]'))
-  assert.equal(q('[data-studio-elapsed]').textContent,'0.00 s')
+  assert.equal(q('[data-studio-elapsed]').textContent,(0).toLocaleString('ar',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})+' ث')
   assert.equal([...app.intervals.values()].some(i=>i.ms===250),false)
   assert.deepEqual(storageCalls,[],'processing must not touch persistent storage')
   await act(async()=>q('[data-studio-storage-open]').click())
@@ -162,11 +207,13 @@ test('Studio uses live native catalog, sends only explicit text, supports RTL an
   now+=3750
   const timer=[...app.intervals.values()].find(i=>i.ms===250)
   assert.ok(timer)
+  const beforeTick=effortReads
   await act(async()=>timer.callback())
-  assert.equal(q('[data-studio-elapsed]').textContent,'3.75 s')
+  assert.equal(effortReads,beforeTick,'elapsed-time ticks must not rebuild unchanged catalog capabilities')
+  assert.equal(q('[data-studio-elapsed]').textContent,(3.75).toLocaleString('ar',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})+' ث')
   await act(async()=>q('[data-studio-cancel]').click())
   assert.ok(q('[data-studio-timing-phase="cancelled"]'))
-  assert.equal(q('[data-studio-elapsed]').textContent,'3.75 s')
+  assert.equal(q('[data-studio-elapsed]').textContent,(3.75).toLocaleString('ar',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false})+' ث')
   assert.equal(q('progress'),null)
   assert.equal([...app.intervals.values()].some(i=>i.ms===250),false)
   await act(async()=>q('[data-studio-process]').click())

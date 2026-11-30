@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "直接聊天",
+    "description": "实验性直接聊天：使用名为 Direct Chat 的永久 DSH 工作区和独立的原生聊天会话记录。不会为每次聊天创建工作区文件夹。工具使用由策略阻止，而非进程隔离。属于 ABINADWAN Plugins Suite。"
+  }
+}

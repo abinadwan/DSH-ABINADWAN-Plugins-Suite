@@ -10,7 +10,7 @@ The plugin separates personal details into a named dynamic context via `systemPr
 
 ## Interface language
 
-New records default to Follow DSH (`auto`). English, Arabic, Spanish, French, German, Simplified Chinese and Japanese remain explicit overrides; Arabic is RTL. Interface language is independent of the model response-language setting.
+The interface always follows the active DSH UI locale, independently of the saved model response language. Nine known locales are supported, with Arabic RTL. Existing `locale` values are retained in saved records and JSON backups for compatibility, but no longer override the interface. Changing DSH language does not modify the draft, issue a settings write, or change response preferences.
 
 ## Compatibility and access
 

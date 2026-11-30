@@ -42,7 +42,7 @@
         return () => { pending.current?.abort(); pending.current = null }
       }, [open, generation])
       const stats = state.stats
-      const formatLocale = language === 'ar' ? 'ar' : 'en-US'
+      const formatLocale = language === 'en' ? 'en-US' : language
       const count = value => Number(value || 0).toLocaleString(formatLocale)
       const effortLabel = (effort, scope) => (effort === 'default' ? t('Provider default') : nameOf(effort)) +
         (scope === 'subagent' ? t(' (subagents)') : '')
@@ -166,7 +166,7 @@
     }
 
     function ReasoningComposer({ directory, sessionId, settingsService, connection, useRemoteAccess, useAccess, localeSource }) {
-      const language = useUiLanguage(localeSource)
+      const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
       const t = value => uiCopy(value, language)
       const settings = useSuiteRecord(settingsService, 'adaptive-reasoning', useRemoteAccess, connection)
       const directoryState = suiteWatch(directory.store)
@@ -199,8 +199,8 @@
           .find(model => model.id === current.model)?.reasoning
       }
 
-      function show(text, success = false) {
-        if (mounted.current) setNotice({ id: ++noticeId.current, text, success })
+      function show(messageKey, success = false) {
+        if (mounted.current) setNotice({ id: ++noticeId.current, messageKey, success })
       }
 
       const reasoning = capability(directoryState)
@@ -215,7 +215,7 @@
       const saved = preferences.find(isCurrentRoute)
       const currentLabel = level(effort)?.name || effort || t('Provider default')
       const savedLabel = saved
-        ? language === 'ar' ? `التفضيل المحفوظ: ${nameOf(saved.effort)}${level(saved.effort) ? '' : ' (غير متاح)'}` : `Saved preference: ${nameOf(saved.effort)}${level(saved.effort) ? '' : ' (unavailable)'}`
+        ? t('Saved preference: {effort}{availability}').replace('{availability}', level(saved.effort) ? '' : t(' (unavailable)')).replace('{effort}', () => nameOf(saved.effort))
         : record ? t('No saved preference') : t('Saved preferences unavailable')
 
       async function changeEffort(current, value, manual, stillCurrent) {
@@ -223,15 +223,15 @@
         const result = await reasoningPost('effort', { sessionId, ...expected, ...(manual ? { mode: 'manual' } : {}) })
         if (!stillCurrent()) return
         if (result.status === 409 && result.body?.error === 'session-unavailable') {
-          show(manual ? t('Start or resume this chat before changing its effort.') :
-            t('Start or resume this chat before applying the saved effort.'))
+          show(manual ? 'Start or resume this chat before changing its effort.' :
+            'Start or resume this chat before applying the saved effort.')
           return
         }
         if (result.status === 409 && result.body?.error === 'preference-changed') settings.reload()
         const confirmed = result.body?.selected
         if (!result.ok || confirmed?.provider !== expected.provider || confirmed?.model !== expected.model ||
             confirmed?.reasoningEffort !== value) throw new Error('Effort selection was not accepted')
-        show(manual ? t('Effort changed.') : t('Effort applied.'), true)
+        show(manual ? 'Effort changed.' : 'Effort applied.', true)
       }
 
       async function selectItem(id) {
@@ -263,15 +263,15 @@
             const next = id === 'save' ? [...remaining, { provider: current.provider,
               model: current.model, effort: currentEffort }] : remaining
             const savedOk = await settings.save({ ...record, preferences: next })
-            if (stillCurrent()) show(savedOk ? (id === 'save' ? t('Preference saved.') : t('Preference removed.')) :
-              t('Preference could not be updated.'), savedOk)
+            if (stillCurrent()) show(savedOk ? (id === 'save' ? 'Preference saved.' : 'Preference removed.') :
+              'Preference could not be updated.', savedOk)
           } else {
             const manual = id !== 'apply'
             const value = manual ? available.efforts.find(option => `effort:${option.id}` === id)?.id : saved?.effort
             if (value && value !== current.reasoningEffort && offered(value)) await changeEffort(current, value, manual, stillCurrent)
           }
         } catch {
-          if (stillCurrent()) show(t('Harness could not change the effort.'))
+          if (stillCurrent()) show('Harness could not change the effort.')
         } finally {
           busy.current = false
           setWorking(false)
@@ -295,7 +295,7 @@
           ? [{ id: 'reload', label: t('Reload preferences') }] : []),
       ]
       const selectedIds = level(effort) ? ['effort:' + effort] : []
-      const description = (language === 'ar' ? 'الاستدلال التكيفي: ' : 'Adaptive Reasoning: ') + currentLabel
+      const description = t('Adaptive Reasoning: {effort}').replace('{effort}', () => currentLabel)
       const trigger = h(Button, { variant: 'toolbar', size: 'sm', icon: suiteGlyph('adaptive-reasoning', 14),
         lang: language, dir: language === 'ar' ? 'rtl' : 'ltr', title: description, 'aria-label': description,
         'aria-haspopup': 'menu', 'aria-expanded': open, disabled: working || directoryState.pending != null,
@@ -307,7 +307,7 @@
         Modal && statsOpen && canViewStats ? h(ReasoningStatistics, { open: statsOpen, onClose: () => setStatsOpen(false), nameOf, language, connection }) : null,
         Modal && recommendOpen ? h(ReasoningRecommendation, { key: JSON.stringify([sessionId, selection.provider, selection.model,
           selection.reasoningEffort]), sessionId, selection, settings, connection, language, onClose: () => setRecommendOpen(false), nameOf }) : null,
-        notice ? h(Toast, { key: notice.id, text: notice.text, tone: notice.success ? 'success' : undefined,
+        notice ? h(Toast, { key: notice.id, text: t(notice.messageKey), tone: notice.success ? 'success' : undefined,
           holdMs: 2400, onDone: () => setNotice(null) }) : null)
     }
 

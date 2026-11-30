@@ -34,3 +34,47 @@ test('all six components ship distinct, transparent badges at the five supported
   }
   assert.equal(digests.size, pluginIds.length, 'every component must have distinct artwork')
 })
+
+test('native control colors follow DSH aliases without changing component artwork', () => {
+  // Runs in both the checkout and extracted npm package. Source fragments are
+  // deliberately not shipped; check:client separately verifies exact reconstruction.
+  const carrier = read('client.js').toString('utf8')
+  const checks = [
+    [
+      "client-src/environment.js.inc",
+      "background: 'var(--dsw-alias-button-info-fill, Highlight)'",
+      "#378fdb"
+    ],
+    [
+      "client-src/studio.js.inc",
+      "var(--dsw-alias-border-l3, CanvasText)",
+      "var(--dsw-alias-border, #8886)"
+    ],
+    [
+      "client-src/studio.js.inc",
+      "background:service===id?'var(--dsw-alias-appearance-selected-fill, Canvas)'",
+      "#8060c526"
+    ],
+    [
+      "client-src/studio.js.inc",
+      "borderColor:service===id?'var(--dsw-alias-appearance-selected-border, CanvasText)'",
+      null
+    ],
+    [
+      "client-src/studio.js.inc",
+      "fontWeight:service===id?600:400",
+      null
+    ],
+    [
+      "client-src/update.js.inc",
+      "color:'var(--dsw-alias-link, LinkText)'",
+      "#69a9fc"
+    ]
+  ]
+  for (const [path, required, obsolete] of checks) {
+    assert.ok(carrier.includes(required), path + ': expected style in generated carrier')
+    if (obsolete) {
+      assert.ok(!carrier.includes(obsolete), path + ': obsolete generated style')
+    }
+  }
+})

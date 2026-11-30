@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "ABINADWAN Plugins Suite",
+    "description": "DeepSeek Harness 向けのスイート。セッションのコンテキスト、文章作成、プロフィール、ダイレクトチャット、会話管理、推論の6つのコンポーネントを個別に切り替えられます。",
+    "detail": "docs/DETAIL.ja.md"
+  }
+}

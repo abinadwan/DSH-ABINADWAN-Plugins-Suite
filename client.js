@@ -60,8 +60,8 @@ window.__ModuleLoader__.load({
         h('span', { style: { opacity: .75, textAlign: 'end' } },
           h('bdi', null, value == null ? '—' : String(value))))
     }
-    function section(name, rows) {
-      return h('details', { open: true, key: name, style: {
+    function section(name, rows, id = name) {
+      return h('details', { open: true, key: id, style: {
         padding: '12px 0', borderBottom: '1px solid rgba(127,127,127,.24)' } },
         h('summary', { style: { cursor: 'pointer', fontWeight: 650, marginBottom: 9,
           fontSize: 12 } }, name),
@@ -78,7 +78,7 @@ window.__ModuleLoader__.load({
 
     // Only stable published GitHub Releases may trigger an in-app update offer.
     // This browser-side checker never installs anything without a separate click.
-    const INSTALLED_VERSION = '1.2.0'
+    const INSTALLED_VERSION = '1.2.2'
     const PACKAGE_NAME = '@abinadwan/dsh-plugins-suite'
     const RELEASE_SOURCE = 'https://api.github.com/repos/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases/latest'
     const COMMIT_SOURCE = 'https://api.github.com/repos/abinadwan/DSH-ABINADWAN-Plugins-Suite/commits/'
@@ -134,6 +134,726 @@ window.__ModuleLoader__.load({
       const reason = error && (error.message || error.code)
       throw new Error(label + ' failed: ' + (reason ? String(reason) : 'invalid Host response'))
     }
+    const suiteUpdateTranslations = {
+      "en": {
+        "checkingRelease": "Checking GitHub Releases…",
+        "available": "Update available: v{version}",
+        "current": "Up to date",
+        "unreleased": "No published stable release yet",
+        "checkError": "Could not check for updates",
+        "idle": "Not checked yet",
+        "pinned": "Git, pinned to {commit}",
+        "unpinned": "Git, not pinned to a commit (in-app update unavailable)",
+        "registry": "Registry",
+        "foreign": "Another repository",
+        "missing": "Not listed by the Host",
+        "unavailableDetail": "Unavailable ({message})",
+        "checking": "Checking…",
+        "section": "Suite updates",
+        "heading": "Suite updates (GitHub Releases)",
+        "checkAria": "Check for plugin updates",
+        "checkAgain": "↻ Check again",
+        "installed": "Installed (Host)",
+        "browser": "Browser module",
+        "latest": "Latest stable release",
+        "checked": "Last checked",
+        "method": "Update method",
+        "unavailable": "Unavailable",
+        "mismatch": "The Host reports v{host} but this window runs browser module v{browser}. Reload the window or restart Harness so both halves run the same version.",
+        "updateNow": "Update now",
+        "verifying": "Verifying the release and this installation…",
+        "migration1": "Harness can update a Git-installed bundle in place only when it was installed from a spec pinned to a full 40-character commit. Nothing was changed.",
+        "migration2": "One-time migration (manual, at your discretion): note which components are switched on, Uninstall this bundle from this page, then use Add plugin with the pinned spec shown below, and switch the components back on.",
+        "migration3": "My Profile settings are stored in this Harness Profile's configuration and uninstalling may remove them. If you use My Profile, first export a JSON backup from My Profile → Backup & Restore (it includes your current draft and is not encrypted). If the pinned install fails, reinstall from the same spec or from the original source.",
+        "pinnedFor": "Pinned spec for v{version}:",
+        "confirmTitle": "Confirm suite update",
+        "confirmPrompt": "Install v{latest} over v{current} through the Harness Plugins Host?",
+        "rollbackHint": "The Host removes the installed version, installs the pinned commit, and reinstalls the current version if that fails. A restart may be required.",
+        "pinnedSpec": "Pinned spec: {spec}",
+        "confirm": "Confirm update",
+        "cancel": "Cancel",
+        "installing": "Updating through Harness Plugin Manager…",
+        "done": "Host applied the update to v{version}.",
+        "doneRestart": "Host applied the update to v{version}; restart Harness to finish.",
+        "schedule": "Checks stable GitHub Releases automatically on startup and every 24 hours. Nothing is installed without your confirmation, and installation is always performed by Harness itself.",
+        "releases": "View published releases",
+        "untrusted": "Untrusted or unsupported release metadata",
+        "offline": "This device appears to be offline",
+        "unreachable": "GitHub could not be reached ({message})",
+        "rateLimited": "GitHub refused the request (HTTP {status}, possibly rate limited). Try again later",
+        "http": "GitHub returned HTTP {status}",
+        "unreadable": "GitHub returned an unreadable response",
+        "invalidVersion": "Invalid release version",
+        "noRelease": "No approved newer release",
+        "invalidCommit": "Invalid release commit",
+        "manifestMismatch": "Release manifest does not match the expected package",
+        "noAccess": "Plugin management access is not available in this window",
+        "notInstalled": "This bundle is not listed as installed by the Host",
+        "foreignInstall": "This bundle was installed from another repository; it will not be updated from here",
+        "registryInstall": "This copy is managed from a registry; use the native Versions section",
+        "changedVersion": "Installed bundle version changed; reopen Plugins and check again",
+        "alreadyMatches": "The installed commit already matches this release",
+        "noUpdateAccess": "This window may not update plugins; use the owner session",
+        "releaseChanged": "Published release changed; check again and reconfirm",
+        "commitChanged": "Release commit changed; check again and reconfirm",
+        "installedChanged": "Installed bundle changed; reopen Plugins and reconfirm",
+        "restoreFailed": "The new version did not install{code}; the Host could not reinstall the previous version. Reinstall it from the Plugins page",
+        "restored": "The new version did not install{code}; the Host reinstalled the previous version",
+        "hostOutcome": "Host reported {state}{code} at the {step} step",
+        "outcomeFailed": "failed",
+        "outcomeCancelled": "cancelled",
+        "stepCheck": "check",
+        "stepRemove": "remove",
+        "stepInstall": "install",
+        "stepUpdate": "update",
+        "unknownOutcome": "Update outcome not confirmed. Check the native Plugins page",
+        "listFailed": "Plugin list failed: {reason}",
+        "hostFailed": "Host update failed: {reason}",
+        "listInvalid": "Plugin list failed: invalid Host response",
+        "hostInvalid": "Host update failed: invalid Host response",
+        "external": "{message}"
+      },
+      "ar": {
+        "checkingRelease": "جارٍ التحقق من إصدارات GitHub…",
+        "available": "تحديث متاح: v{version}",
+        "current": "محدّث",
+        "unreleased": "لا يوجد إصدار مستقر منشور بعد",
+        "checkError": "تعذّر التحقق من التحديثات",
+        "idle": "لم يتم التحقق بعد",
+        "pinned": "Git، مثبت عند {commit}",
+        "unpinned": "Git، غير مثبت عند Commit محدد (التحديث داخل التطبيق غير متاح)",
+        "registry": "سجل الحزم",
+        "foreign": "مستودع آخر",
+        "missing": "غير مدرج لدى المضيف",
+        "unavailableDetail": "غير متاح ({message})",
+        "checking": "جارٍ التحقق…",
+        "section": "تحديثات الحزمة",
+        "heading": "تحديثات الحزمة (إصدارات GitHub)",
+        "checkAria": "التحقق من تحديثات الإضافات",
+        "checkAgain": "↻ التحقق مجددًا",
+        "installed": "المثبت (المضيف)",
+        "browser": "وحدة المتصفح",
+        "latest": "أحدث إصدار مستقر",
+        "checked": "آخر تحقق",
+        "method": "طريقة التحديث",
+        "unavailable": "غير متاح",
+        "mismatch": "يبلغ المضيف عن v{host} بينما تعمل هذه النافذة بوحدة المتصفح v{browser}. أعد تحميل النافذة أو تشغيل Harness لتوحيد الإصدارين.",
+        "updateNow": "حدّث الآن",
+        "verifying": "جارٍ التحقق من الإصدار والتثبيت الحالي…",
+        "migration1": "يمكن لـ Harness تحديث الحزمة المثبتة عبر Git في مكانها فقط إذا ثُبّتت بمواصفة تشير إلى Commit كامل من 40 محرفًا. لم يتغير شيء.",
+        "migration2": "ترحيل لمرة واحدة (يدوي واختياري): سجّل المكونات المفعلة، وأزل الحزمة من هذه الصفحة، ثم استخدم إضافة مكوّن بالمواصفة المثبتة أدناه وأعد تفعيل المكونات.",
+        "migration3": "تُحفظ إعدادات الملف الشخصي (My Profile) في ملف Harness الحالي وقد تؤدي الإزالة إلى حذفها. صدّر أولًا نسخة JSON احتياطية من «الملف الشخصي ← النسخ والاستعادة» (تشمل المسودة الحالية وغير مشفرة). إذا فشل التثبيت بالمواصفة المثبتة، فأعد التثبيت منها أو من المصدر الأصلي.",
+        "pinnedFor": "المواصفة المثبتة للإصدار v{version}:",
+        "confirmTitle": "تأكيد تحديث الحزمة",
+        "confirmPrompt": "تثبيت v{latest} بدلًا من v{current} عبر مضيف إضافات Harness؟",
+        "rollbackHint": "يزيل المضيف الإصدار المثبت ويثبت Commit المحدد، ويعيد تثبيت الإصدار الحالي إذا فشل ذلك. قد يلزم إعادة التشغيل.",
+        "pinnedSpec": "المواصفة المثبتة: {spec}",
+        "confirm": "تأكيد التحديث",
+        "cancel": "إلغاء",
+        "installing": "جارٍ التحديث عبر مدير إضافات Harness…",
+        "done": "طبّق المضيف التحديث إلى v{version}.",
+        "doneRestart": "طبّق المضيف التحديث إلى v{version}؛ أعد تشغيل Harness لإكماله.",
+        "schedule": "يتم التحقق تلقائيًا من إصدارات GitHub المستقرة عند بدء التشغيل وكل 24 ساعة. لا يتم تثبيت شيء دون تأكيدك، ويتولى Harness التثبيت دائمًا.",
+        "releases": "عرض الإصدارات المنشورة",
+        "untrusted": "بيانات الإصدار غير موثوقة أو غير مدعومة",
+        "offline": "يبدو أن الجهاز غير متصل بالإنترنت",
+        "unreachable": "تعذّر الوصول إلى GitHub ({message})",
+        "rateLimited": "رفض GitHub الطلب (HTTP {status}، ربما بسبب حد الطلبات). حاول لاحقًا",
+        "http": "أعاد GitHub رمز HTTP {status}",
+        "unreadable": "أعاد GitHub استجابة غير قابلة للقراءة",
+        "invalidVersion": "إصدار غير صالح",
+        "noRelease": "لا يوجد إصدار أحدث معتمد",
+        "invalidCommit": "Commit الإصدار غير صالح",
+        "manifestMismatch": "بيان الإصدار لا يطابق الحزمة المتوقعة",
+        "noAccess": "لا تتوفر صلاحية إدارة الإضافات في هذه النافذة",
+        "notInstalled": "الحزمة غير مدرجة كمثبتة لدى المضيف",
+        "foreignInstall": "ثُبتت الحزمة من مستودع آخر؛ لن تُحدث من هنا",
+        "registryInstall": "تدار هذه النسخة من سجل الحزم؛ استخدم قسم الإصدارات الأصلي",
+        "changedVersion": "تغير الإصدار المثبت؛ أعد فتح الإضافات وتحقق مجددًا",
+        "alreadyMatches": "Commit المثبت يطابق الإصدار بالفعل",
+        "noUpdateAccess": "لا تسمح هذه النافذة بتحديث الإضافات؛ استخدم جلسة المالك",
+        "releaseChanged": "تغير الإصدار المنشور؛ تحقق وأكد مجددًا",
+        "commitChanged": "تغير Commit الإصدار؛ تحقق وأكد مجددًا",
+        "installedChanged": "تغيرت الحزمة المثبتة؛ أعد فتح الإضافات وأكد مجددًا",
+        "restoreFailed": "لم يُثبت الإصدار الجديد{code}؛ تعذّر على المضيف إعادة تثبيت الإصدار السابق. أعد تثبيته من صفحة الإضافات",
+        "restored": "لم يُثبت الإصدار الجديد{code}؛ أعاد المضيف تثبيت الإصدار السابق",
+        "hostOutcome": "أبلغ المضيف عن {state}{code} في خطوة {step}",
+        "outcomeFailed": "فشل",
+        "outcomeCancelled": "إلغاء العملية",
+        "stepCheck": "التحقق",
+        "stepRemove": "الإزالة",
+        "stepInstall": "التثبيت",
+        "stepUpdate": "التحديث",
+        "unknownOutcome": "لم تتأكد نتيجة التحديث. راجع صفحة الإضافات الأصلية",
+        "listFailed": "تعذّر جلب قائمة الإضافات: {reason}",
+        "hostFailed": "فشل تحديث المضيف: {reason}",
+        "listInvalid": "تعذّر جلب قائمة الإضافات: استجابة المضيف غير صالحة",
+        "hostInvalid": "فشل تحديث المضيف: استجابة المضيف غير صالحة",
+        "external": "{message}"
+      },
+      "zh": {
+        "checkingRelease": "正在检查 GitHub 发布版本…",
+        "available": "有可用更新：v{version}",
+        "current": "已是最新版本",
+        "unreleased": "尚无已发布的稳定版本",
+        "checkError": "无法检查更新",
+        "idle": "尚未检查",
+        "pinned": "Git，固定到 {commit}",
+        "unpinned": "Git，未固定到提交（无法在应用内更新）",
+        "registry": "软件包注册表",
+        "foreign": "其他仓库",
+        "missing": "主机未列出",
+        "unavailableDetail": "不可用（{message}）",
+        "checking": "正在检查…",
+        "section": "套件更新",
+        "heading": "套件更新（GitHub 发布版本）",
+        "checkAria": "检查插件更新",
+        "checkAgain": "↻ 重新检查",
+        "installed": "已安装（主机）",
+        "browser": "浏览器模块",
+        "latest": "最新稳定版本",
+        "checked": "上次检查",
+        "method": "更新方式",
+        "unavailable": "不可用",
+        "mismatch": "主机报告 v{host}，但此窗口运行浏览器模块 v{browser}。请重新加载窗口或重启 Harness，使两者版本一致。",
+        "updateNow": "立即更新",
+        "verifying": "正在验证发布版本和当前安装…",
+        "migration1": "仅当 Git 安装的套件使用固定到完整 40 字符提交的规范时，Harness 才能就地更新。未进行任何更改。",
+        "migration2": "一次性迁移（手动、自愿）：记录已启用的组件，在此页面卸载套件，再使用下方固定规范添加插件，然后重新启用组件。",
+        "migration3": "个人资料设置保存在当前 Harness 配置文件中，卸载可能将其删除。请先从我的资料 → 备份与恢复导出 JSON 备份（包含当前草稿，未加密）。若固定版本安装失败，请使用相同规范或原始来源重新安装。",
+        "pinnedFor": "v{version} 的固定规范：",
+        "confirmTitle": "确认套件更新",
+        "confirmPrompt": "通过 Harness 插件主机将 v{current} 更新到 v{latest}？",
+        "rollbackHint": "主机删除已安装版本、安装固定提交，失败时重新安装当前版本。可能需要重启。",
+        "pinnedSpec": "固定规范：{spec}",
+        "confirm": "确认更新",
+        "cancel": "取消",
+        "installing": "正在通过 Harness 插件管理器更新…",
+        "done": "主机已应用 v{version} 更新。",
+        "doneRestart": "主机已应用 v{version} 更新；重启 Harness 完成更新。",
+        "schedule": "启动时及每 24 小时自动检查 GitHub 稳定发布版本。未经确认不会安装任何内容，安装始终由 Harness 完成。",
+        "releases": "查看已发布版本",
+        "untrusted": "发布元数据不可信或不受支持",
+        "offline": "此设备似乎处于离线状态",
+        "unreachable": "无法访问 GitHub（{message}）",
+        "rateLimited": "GitHub 拒绝请求（HTTP {status}，可能受频率限制）。请稍后重试",
+        "http": "GitHub 返回 HTTP {status}",
+        "unreadable": "GitHub 返回无法读取的响应",
+        "invalidVersion": "发布版本无效",
+        "noRelease": "没有已批准的更新版本",
+        "invalidCommit": "发布提交无效",
+        "manifestMismatch": "发布清单与预期软件包不匹配",
+        "noAccess": "此窗口没有插件管理权限",
+        "notInstalled": "主机未将此套件列为已安装",
+        "foreignInstall": "此套件来自其他仓库；不会在此处更新",
+        "registryInstall": "此副本由注册表管理；请使用原生版本部分",
+        "changedVersion": "已安装的套件版本发生变化；重新打开插件页面并检查",
+        "alreadyMatches": "已安装提交与此发布版本一致",
+        "noUpdateAccess": "此窗口无权更新插件；请使用所有者会话",
+        "releaseChanged": "已发布版本发生变化；请重新检查并确认",
+        "commitChanged": "发布提交发生变化；请重新检查并确认",
+        "installedChanged": "已安装套件发生变化；重新打开插件页面并确认",
+        "restoreFailed": "新版本未安装{code}；主机无法重新安装旧版本。请从插件页面重新安装",
+        "restored": "新版本未安装{code}；主机已重新安装旧版本",
+        "hostOutcome": "主机报告在 {step} 步骤的状态为 {state}{code}",
+        "outcomeFailed": "失败",
+        "outcomeCancelled": "已取消",
+        "stepCheck": "检查",
+        "stepRemove": "移除",
+        "stepInstall": "安装",
+        "stepUpdate": "更新",
+        "unknownOutcome": "更新结果未确认。请检查原生插件页面",
+        "listFailed": "插件列表加载失败：{reason}",
+        "hostFailed": "主机更新失败：{reason}",
+        "listInvalid": "插件列表加载失败：主机响应无效",
+        "hostInvalid": "主机更新失败：主机响应无效",
+        "external": "{message}"
+      },
+      "es": {
+        "checkingRelease": "Comprobando versiones de GitHub…",
+        "available": "Actualización disponible: v{version}",
+        "current": "Actualizado",
+        "unreleased": "Aún no hay versiones estables publicadas",
+        "checkError": "No se pudo comprobar si hay actualizaciones",
+        "idle": "Aún no se ha comprobado",
+        "pinned": "Git, fijado a {commit}",
+        "unpinned": "Git, sin commit fijado (actualización en la aplicación no disponible)",
+        "registry": "Registro de paquetes",
+        "foreign": "Otro repositorio",
+        "missing": "No listado por el host",
+        "unavailableDetail": "No disponible ({message})",
+        "checking": "Comprobando…",
+        "section": "Actualizaciones de la suite",
+        "heading": "Actualizaciones de la suite (versiones de GitHub)",
+        "checkAria": "Comprobar actualizaciones de complementos",
+        "checkAgain": "↻ Comprobar de nuevo",
+        "installed": "Instalado (host)",
+        "browser": "Módulo del navegador",
+        "latest": "Última versión estable",
+        "checked": "Última comprobación",
+        "method": "Método de actualización",
+        "unavailable": "No disponible",
+        "mismatch": "El host indica v{host}, pero esta ventana ejecuta el módulo v{browser}. Recarga la ventana o reinicia Harness para igualar las versiones.",
+        "updateNow": "Actualizar ahora",
+        "verifying": "Verificando la versión y esta instalación…",
+        "migration1": "Harness solo puede actualizar in situ una suite instalada por Git si la especificación está fijada a un commit completo de 40 caracteres. No se ha cambiado nada.",
+        "migration2": "Migración única (manual y opcional): anota los componentes activos, desinstala la suite desde esta página, usa Añadir complemento con la especificación fijada de abajo y vuelve a activar los componentes.",
+        "migration3": "Los ajustes de Mi perfil están en este perfil de Harness y la desinstalación puede eliminarlos. Exporta primero una copia JSON desde Mi perfil → Copia de seguridad y restauración (incluye el borrador actual y no está cifrada). Si falla la instalación fijada, reinstala desde la misma especificación o el origen original.",
+        "pinnedFor": "Especificación fijada para v{version}:",
+        "confirmTitle": "Confirmar actualización de la suite",
+        "confirmPrompt": "¿Instalar v{latest} sobre v{current} mediante el host de complementos de Harness?",
+        "rollbackHint": "El host elimina la versión instalada, instala el commit fijado y reinstala la versión actual si falla. Puede ser necesario reiniciar.",
+        "pinnedSpec": "Especificación fijada: {spec}",
+        "confirm": "Confirmar actualización",
+        "cancel": "Cancelar",
+        "installing": "Actualizando mediante el gestor de complementos de Harness…",
+        "done": "El host aplicó la actualización a v{version}.",
+        "doneRestart": "El host aplicó la actualización a v{version}; reinicia Harness para terminar.",
+        "schedule": "Comprueba versiones estables de GitHub al iniciar y cada 24 horas. Nada se instala sin tu confirmación y Harness realiza siempre la instalación.",
+        "releases": "Ver versiones publicadas",
+        "untrusted": "Metadatos de versión no fiables o incompatibles",
+        "offline": "Este dispositivo parece estar sin conexión",
+        "unreachable": "No se pudo acceder a GitHub ({message})",
+        "rateLimited": "GitHub rechazó la solicitud (HTTP {status}, posible límite de frecuencia). Inténtalo más tarde",
+        "http": "GitHub devolvió HTTP {status}",
+        "unreadable": "GitHub devolvió una respuesta ilegible",
+        "invalidVersion": "Versión no válida",
+        "noRelease": "No hay una versión posterior aprobada",
+        "invalidCommit": "Commit de versión no válido",
+        "manifestMismatch": "El manifiesto no coincide con el paquete esperado",
+        "noAccess": "Esta ventana no tiene acceso a la gestión de complementos",
+        "notInstalled": "El host no lista esta suite como instalada",
+        "foreignInstall": "La suite se instaló desde otro repositorio; no se actualizará aquí",
+        "registryInstall": "Esta copia se gestiona desde un registro; usa la sección nativa Versiones",
+        "changedVersion": "La versión instalada cambió; vuelve a abrir Complementos y comprueba",
+        "alreadyMatches": "El commit instalado ya coincide con esta versión",
+        "noUpdateAccess": "Esta ventana no puede actualizar complementos; usa la sesión del propietario",
+        "releaseChanged": "La versión publicada cambió; comprueba y confirma de nuevo",
+        "commitChanged": "El commit de versión cambió; comprueba y confirma de nuevo",
+        "installedChanged": "La suite instalada cambió; vuelve a abrir Complementos y confirma",
+        "restoreFailed": "La versión nueva no se instaló{code}; el host no pudo reinstalar la anterior. Reinstálala desde Complementos",
+        "restored": "La versión nueva no se instaló{code}; el host reinstaló la anterior",
+        "hostOutcome": "El host informó de {state}{code} en la etapa de {step}.",
+        "outcomeFailed": "un fallo",
+        "outcomeCancelled": "una cancelación",
+        "stepCheck": "comprobación",
+        "stepRemove": "eliminación",
+        "stepInstall": "instalación",
+        "stepUpdate": "actualización",
+        "unknownOutcome": "Resultado de actualización no confirmado. Consulta la página nativa Complementos",
+        "listFailed": "Error al listar complementos: {reason}",
+        "hostFailed": "Error de actualización del host: {reason}",
+        "listInvalid": "Error al listar complementos: respuesta del host no válida",
+        "hostInvalid": "Error de actualización del host: respuesta del host no válida",
+        "external": "{message}"
+      },
+      "fr": {
+        "checkingRelease": "Vérification des versions GitHub…",
+        "available": "Mise à jour disponible : v{version}",
+        "current": "À jour",
+        "unreleased": "Aucune version stable publiée",
+        "checkError": "Impossible de vérifier les mises à jour",
+        "idle": "Pas encore vérifié",
+        "pinned": "Git, fixé à {commit}",
+        "unpinned": "Git, sans commit fixé (mise à jour intégrée indisponible)",
+        "registry": "Registre de paquets",
+        "foreign": "Autre dépôt",
+        "missing": "Non répertorié par l’hôte",
+        "unavailableDetail": "Indisponible ({message})",
+        "checking": "Vérification…",
+        "section": "Mises à jour de la suite",
+        "heading": "Mises à jour de la suite (versions GitHub)",
+        "checkAria": "Vérifier les mises à jour des modules",
+        "checkAgain": "↻ Vérifier à nouveau",
+        "installed": "Installé (hôte)",
+        "browser": "Module navigateur",
+        "latest": "Dernière version stable",
+        "checked": "Dernière vérification",
+        "method": "Méthode de mise à jour",
+        "unavailable": "Indisponible",
+        "mismatch": "L’hôte indique v{host}, mais cette fenêtre exécute le module v{browser}. Rechargez la fenêtre ou redémarrez Harness pour aligner les versions.",
+        "updateNow": "Mettre à jour",
+        "verifying": "Vérification de la version et de cette installation…",
+        "migration1": "Harness peut mettre à jour sur place une suite Git uniquement si elle a été installée avec une spécification fixée à un commit complet de 40 caractères. Rien n’a été modifié.",
+        "migration2": "Migration unique (manuelle, facultative) : notez les composants actifs, désinstallez la suite sur cette page, ajoutez le module avec la spécification fixée ci-dessous, puis réactivez les composants.",
+        "migration3": "Les paramètres de Mon profil résident dans la configuration de ce profil Harness ; la désinstallation peut les supprimer. Exportez d’abord une sauvegarde JSON dans Mon profil → Sauvegarde et restauration (elle contient le brouillon actuel et n’est pas chiffrée). En cas d’échec, réinstallez avec la même spécification ou la source d’origine.",
+        "pinnedFor": "Spécification fixée pour v{version} :",
+        "confirmTitle": "Confirmer la mise à jour de la suite",
+        "confirmPrompt": "Installer v{latest} à la place de v{current} via l’hôte de modules Harness ?",
+        "rollbackHint": "L’hôte supprime la version installée, installe le commit fixé et réinstalle la version actuelle en cas d’échec. Un redémarrage peut être nécessaire.",
+        "pinnedSpec": "Spécification fixée : {spec}",
+        "confirm": "Confirmer la mise à jour",
+        "cancel": "Annuler",
+        "installing": "Mise à jour via le gestionnaire de modules Harness…",
+        "done": "L’hôte a appliqué la mise à jour vers v{version}.",
+        "doneRestart": "L’hôte a appliqué la mise à jour vers v{version} ; redémarrez Harness pour terminer.",
+        "schedule": "Vérifie automatiquement les versions stables GitHub au démarrage et toutes les 24 heures. Rien n’est installé sans votre confirmation ; Harness effectue toujours l’installation.",
+        "releases": "Voir les versions publiées",
+        "untrusted": "Métadonnées de version non fiables ou non prises en charge",
+        "offline": "Cet appareil semble hors ligne",
+        "unreachable": "Impossible de joindre GitHub ({message})",
+        "rateLimited": "GitHub a refusé la requête (HTTP {status}, limitation possible). Réessayez plus tard",
+        "http": "GitHub a renvoyé HTTP {status}",
+        "unreadable": "GitHub a renvoyé une réponse illisible",
+        "invalidVersion": "Version de publication invalide",
+        "noRelease": "Aucune version plus récente approuvée",
+        "invalidCommit": "Commit de publication invalide",
+        "manifestMismatch": "Le manifeste ne correspond pas au paquet attendu",
+        "noAccess": "La gestion des modules n’est pas accessible dans cette fenêtre",
+        "notInstalled": "La suite n’est pas répertoriée comme installée par l’hôte",
+        "foreignInstall": "La suite provient d’un autre dépôt ; elle ne sera pas mise à jour ici",
+        "registryInstall": "Cette copie est gérée par un registre ; utilisez la section native Versions",
+        "changedVersion": "La version installée a changé ; rouvrez Modules et vérifiez à nouveau",
+        "alreadyMatches": "Le commit installé correspond déjà à cette version",
+        "noUpdateAccess": "Cette fenêtre ne peut pas mettre à jour les modules ; utilisez la session du propriétaire",
+        "releaseChanged": "La version publiée a changé ; vérifiez et confirmez à nouveau",
+        "commitChanged": "Le commit de publication a changé ; vérifiez et confirmez à nouveau",
+        "installedChanged": "La suite installée a changé ; rouvrez Modules et confirmez",
+        "restoreFailed": "La nouvelle version n’a pas été installée{code} ; l’hôte n’a pas pu réinstaller la précédente. Réinstallez-la depuis Modules",
+        "restored": "La nouvelle version n’a pas été installée{code} ; l’hôte a réinstallé la précédente",
+        "hostOutcome": "L’hôte a signalé {state}{code} à l’étape de {step}.",
+        "outcomeFailed": "un échec",
+        "outcomeCancelled": "une annulation",
+        "stepCheck": "vérification",
+        "stepRemove": "suppression",
+        "stepInstall": "installation",
+        "stepUpdate": "mise à jour",
+        "unknownOutcome": "Résultat de mise à jour non confirmé. Consultez la page native Modules",
+        "listFailed": "Échec de la liste des modules : {reason}",
+        "hostFailed": "Échec de la mise à jour de l’hôte : {reason}",
+        "listInvalid": "Échec de la liste des modules : réponse de l’hôte invalide",
+        "hostInvalid": "Échec de la mise à jour de l’hôte : réponse de l’hôte invalide",
+        "external": "{message}"
+      },
+      "de": {
+        "checkingRelease": "GitHub-Releases werden geprüft…",
+        "available": "Update verfügbar: v{version}",
+        "current": "Aktuell",
+        "unreleased": "Noch kein stabiles Release veröffentlicht",
+        "checkError": "Updates konnten nicht geprüft werden",
+        "idle": "Noch nicht geprüft",
+        "pinned": "Git, fixiert auf {commit}",
+        "unpinned": "Git, nicht auf Commit fixiert (Update in der App nicht verfügbar)",
+        "registry": "Paketregistrierung",
+        "foreign": "Anderes Repository",
+        "missing": "Vom Host nicht aufgeführt",
+        "unavailableDetail": "Nicht verfügbar ({message})",
+        "checking": "Wird geprüft…",
+        "section": "Suite-Updates",
+        "heading": "Suite-Updates (GitHub-Releases)",
+        "checkAria": "Plug-in-Updates prüfen",
+        "checkAgain": "↻ Erneut prüfen",
+        "installed": "Installiert (Host)",
+        "browser": "Browsermodul",
+        "latest": "Neuestes stabiles Release",
+        "checked": "Zuletzt geprüft",
+        "method": "Update-Methode",
+        "unavailable": "Nicht verfügbar",
+        "mismatch": "Der Host meldet v{host}, dieses Fenster verwendet jedoch Browsermodul v{browser}. Laden Sie das Fenster neu oder starten Sie Harness neu, damit beide Versionen übereinstimmen.",
+        "updateNow": "Jetzt aktualisieren",
+        "verifying": "Release und Installation werden geprüft…",
+        "migration1": "Harness kann eine Git-installierte Suite nur direkt aktualisieren, wenn die Installationsspezifikation auf einen vollständigen Commit mit 40 Zeichen fixiert ist. Nichts wurde geändert.",
+        "migration2": "Einmalige Migration (manuell, optional): Notieren Sie aktive Komponenten, deinstallieren Sie die Suite auf dieser Seite, fügen Sie das Plug-in mit der unten fixierten Spezifikation hinzu und aktivieren Sie die Komponenten erneut.",
+        "migration3": "Die Profileinstellungen werden in diesem Harness-Profil gespeichert und können bei der Deinstallation entfernt werden. Exportieren Sie zuerst eine JSON-Sicherung über Mein Profil → Sicherung und Wiederherstellung (enthält den aktuellen Entwurf und ist unverschlüsselt). Schlägt die fixierte Installation fehl, installieren Sie erneut mit derselben Spezifikation oder ursprünglichen Quelle.",
+        "pinnedFor": "Fixierte Spezifikation für v{version}:",
+        "confirmTitle": "Suite-Update bestätigen",
+        "confirmPrompt": "v{latest} über v{current} mittels Harness-Plug-in-Host installieren?",
+        "rollbackHint": "Der Host entfernt die installierte Version, installiert den fixierten Commit und installiert bei einem Fehler die bisherige Version erneut. Ein Neustart kann erforderlich sein.",
+        "pinnedSpec": "Fixierte Spezifikation: {spec}",
+        "confirm": "Update bestätigen",
+        "cancel": "Abbrechen",
+        "installing": "Update über den Harness-Plug-in-Manager…",
+        "done": "Der Host hat das Update auf v{version} angewendet.",
+        "doneRestart": "Der Host hat das Update auf v{version} angewendet; starten Sie Harness zum Abschluss neu.",
+        "schedule": "Prüft stabile GitHub-Releases beim Start und alle 24 Stunden automatisch. Ohne Bestätigung wird nichts installiert; die Installation erfolgt immer durch Harness.",
+        "releases": "Veröffentlichte Releases anzeigen",
+        "untrusted": "Nicht vertrauenswürdige oder nicht unterstützte Release-Metadaten",
+        "offline": "Dieses Gerät scheint offline zu sein",
+        "unreachable": "GitHub konnte nicht erreicht werden ({message})",
+        "rateLimited": "GitHub lehnte die Anfrage ab (HTTP {status}, möglicherweise Ratenlimit). Versuchen Sie es später erneut",
+        "http": "GitHub meldete HTTP {status}",
+        "unreadable": "GitHub lieferte eine unlesbare Antwort",
+        "invalidVersion": "Ungültige Release-Version",
+        "noRelease": "Kein freigegebenes neueres Release",
+        "invalidCommit": "Ungültiger Release-Commit",
+        "manifestMismatch": "Release-Manifest entspricht nicht dem erwarteten Paket",
+        "noAccess": "Plug-in-Verwaltung ist in diesem Fenster nicht verfügbar",
+        "notInstalled": "Der Host führt diese Suite nicht als installiert auf",
+        "foreignInstall": "Diese Suite stammt aus einem anderen Repository; hier erfolgt kein Update",
+        "registryInstall": "Diese Kopie wird über eine Registrierung verwaltet; verwenden Sie den nativen Versionsbereich",
+        "changedVersion": "Installierte Suite-Version geändert; öffnen Sie Plug-ins erneut und prüfen Sie",
+        "alreadyMatches": "Installierter Commit entspricht bereits diesem Release",
+        "noUpdateAccess": "Dieses Fenster darf keine Plug-ins aktualisieren; verwenden Sie die Eigentümersitzung",
+        "releaseChanged": "Veröffentlichtes Release geändert; erneut prüfen und bestätigen",
+        "commitChanged": "Release-Commit geändert; erneut prüfen und bestätigen",
+        "installedChanged": "Installierte Suite geändert; öffnen Sie Plug-ins erneut und bestätigen Sie",
+        "restoreFailed": "Neue Version nicht installiert{code}; der Host konnte die vorherige Version nicht erneut installieren. Installieren Sie sie über die Plug-in-Seite",
+        "restored": "Neue Version nicht installiert{code}; der Host hat die vorherige Version erneut installiert",
+        "hostOutcome": "Host meldete {state}{code} beim Schritt {step}",
+        "outcomeFailed": "fehlgeschlagen",
+        "outcomeCancelled": "abgebrochen",
+        "stepCheck": "Prüfung",
+        "stepRemove": "Entfernung",
+        "stepInstall": "Installation",
+        "stepUpdate": "Aktualisierung",
+        "unknownOutcome": "Update-Ergebnis nicht bestätigt. Prüfen Sie die native Plug-in-Seite",
+        "listFailed": "Plug-in-Liste fehlgeschlagen: {reason}",
+        "hostFailed": "Host-Update fehlgeschlagen: {reason}",
+        "listInvalid": "Plug-in-Liste fehlgeschlagen: ungültige Host-Antwort",
+        "hostInvalid": "Host-Update fehlgeschlagen: ungültige Host-Antwort",
+        "external": "{message}"
+      },
+      "ja": {
+        "checkingRelease": "GitHub リリースを確認中…",
+        "available": "更新あり：v{version}",
+        "current": "最新です",
+        "unreleased": "公開済みの安定版はまだありません",
+        "checkError": "更新を確認できませんでした",
+        "idle": "未確認",
+        "pinned": "Git、{commit} に固定",
+        "unpinned": "Git、コミット未固定（アプリ内更新不可）",
+        "registry": "パッケージレジストリ",
+        "foreign": "別のリポジトリ",
+        "missing": "ホストの一覧にありません",
+        "unavailableDetail": "利用不可（{message}）",
+        "checking": "確認中…",
+        "section": "スイートの更新",
+        "heading": "スイートの更新（GitHub リリース）",
+        "checkAria": "プラグインの更新を確認",
+        "checkAgain": "↻ 再確認",
+        "installed": "インストール済み（ホスト）",
+        "browser": "ブラウザモジュール",
+        "latest": "最新の安定版",
+        "checked": "最終確認",
+        "method": "更新方法",
+        "unavailable": "利用不可",
+        "mismatch": "ホストは v{host} を報告していますが、このウィンドウはブラウザモジュール v{browser} を実行しています。ウィンドウを再読み込みするか Harness を再起動してバージョンを一致させてください。",
+        "updateNow": "今すぐ更新",
+        "verifying": "リリースと現在のインストールを検証中…",
+        "migration1": "Harness が Git からインストールしたスイートをその場で更新できるのは、40 文字の完全なコミットに固定された仕様でインストールされた場合のみです。変更はありません。",
+        "migration2": "一度限りの移行（手動、任意）：有効なコンポーネントを記録し、このページでスイートをアンインストールし、下の固定仕様でプラグインを追加してコンポーネントを再度有効にしてください。",
+        "migration3": "マイプロフィール設定は現在の Harness プロファイルに保存され、アンインストールで削除される場合があります。マイプロフィール → バックアップと復元で JSON バックアップ（現在の下書きを含み、暗号化なし）を先にエクスポートしてください。固定版のインストールに失敗した場合は同じ仕様または元のソースから再インストールしてください。",
+        "pinnedFor": "v{version} の固定仕様：",
+        "confirmTitle": "スイートの更新を確認",
+        "confirmPrompt": "Harness プラグインホストで v{current} を v{latest} に更新しますか？",
+        "rollbackHint": "ホストは現在のバージョンを削除し固定コミットをインストールし、失敗した場合は現在のバージョンを再インストールします。再起動が必要な場合があります。",
+        "pinnedSpec": "固定仕様：{spec}",
+        "confirm": "更新を確認",
+        "cancel": "キャンセル",
+        "installing": "Harness プラグインマネージャーで更新中…",
+        "done": "ホストが v{version} への更新を適用しました。",
+        "doneRestart": "ホストが v{version} への更新を適用しました。完了するには Harness を再起動してください。",
+        "schedule": "起動時および24時間ごとに GitHub の安定版を自動確認します。確認なしでインストールされることはなく、インストールは常に Harness が実行します。",
+        "releases": "公開済みリリースを表示",
+        "untrusted": "信頼できない、または非対応のリリース情報",
+        "offline": "この端末はオフラインのようです",
+        "unreachable": "GitHub に接続できませんでした（{message}）",
+        "rateLimited": "GitHub がリクエストを拒否しました（HTTP {status}、レート制限の可能性）。後で再試行してください",
+        "http": "GitHub が HTTP {status} を返しました",
+        "unreadable": "GitHub が読み取れない応答を返しました",
+        "invalidVersion": "無効なリリースバージョン",
+        "noRelease": "承認済みの新しいリリースがありません",
+        "invalidCommit": "無効なリリースコミット",
+        "manifestMismatch": "リリースのマニフェストが対象パッケージと一致しません",
+        "noAccess": "このウィンドウではプラグイン管理権限がありません",
+        "notInstalled": "ホストでこのスイートはインストール済みとして登録されていません",
+        "foreignInstall": "別のリポジトリからインストールされています。ここでは更新しません",
+        "registryInstall": "このコピーはレジストリで管理されています。標準のバージョンセクションを使用してください",
+        "changedVersion": "インストール済みバージョンが変更されました。プラグインを開き直して確認してください",
+        "alreadyMatches": "インストール済みコミットはすでにこのリリースと一致しています",
+        "noUpdateAccess": "このウィンドウではプラグインを更新できません。所有者セッションを使用してください",
+        "releaseChanged": "公開リリースが変更されました。再確認してください",
+        "commitChanged": "リリースコミットが変更されました。再確認してください",
+        "installedChanged": "インストール済みスイートが変更されました。プラグインを開き直して確認してください",
+        "restoreFailed": "新バージョンをインストールできませんでした{code}。ホストは旧バージョンを再インストールできませんでした。プラグインページから再インストールしてください",
+        "restored": "新バージョンをインストールできませんでした{code}。ホストは旧バージョンを再インストールしました",
+        "hostOutcome": "ホストが {step} の手順で {state}{code} を報告しました",
+        "outcomeFailed": "失敗",
+        "outcomeCancelled": "キャンセル済み",
+        "stepCheck": "確認",
+        "stepRemove": "削除",
+        "stepInstall": "インストール",
+        "stepUpdate": "更新",
+        "unknownOutcome": "更新結果を確認できません。標準のプラグインページを確認してください",
+        "listFailed": "プラグイン一覧の取得に失敗：{reason}",
+        "hostFailed": "ホストの更新に失敗：{reason}",
+        "listInvalid": "プラグイン一覧の取得に失敗：無効なホスト応答",
+        "hostInvalid": "ホストの更新に失敗：無効なホスト応答",
+        "external": "{message}"
+      },
+      "ru": {
+        "checkingRelease": "Проверка релизов GitHub…",
+        "available": "Доступно обновление: v{version}",
+        "current": "Актуальная версия",
+        "unreleased": "Стабильные релизы пока не опубликованы",
+        "checkError": "Не удалось проверить обновления",
+        "idle": "Проверка ещё не выполнена",
+        "pinned": "Git, закреплено за {commit}",
+        "unpinned": "Git, без закреплённого коммита (обновление в приложении недоступно)",
+        "registry": "Реестр пакетов",
+        "foreign": "Другой репозиторий",
+        "missing": "Не указано хостом",
+        "unavailableDetail": "Недоступно ({message})",
+        "checking": "Проверка…",
+        "section": "Обновления набора",
+        "heading": "Обновления набора (релизы GitHub)",
+        "checkAria": "Проверить обновления плагинов",
+        "checkAgain": "↻ Проверить снова",
+        "installed": "Установлено (хост)",
+        "browser": "Модуль браузера",
+        "latest": "Последний стабильный релиз",
+        "checked": "Последняя проверка",
+        "method": "Способ обновления",
+        "unavailable": "Недоступно",
+        "mismatch": "Хост сообщает v{host}, но это окно использует модуль браузера v{browser}. Перезагрузите окно или перезапустите Harness для согласования версий.",
+        "updateNow": "Обновить сейчас",
+        "verifying": "Проверка релиза и текущей установки…",
+        "migration1": "Harness может обновить установленный из Git набор на месте только при спецификации, закреплённой за полным 40-символьным коммитом. Ничего не изменено.",
+        "migration2": "Однократная миграция (вручную, по желанию): запишите включённые компоненты, удалите набор на этой странице, добавьте плагин с закреплённой спецификацией ниже и снова включите компоненты.",
+        "migration3": "Настройки профиля хранятся в конфигурации текущего профиля Harness и могут быть удалены при деинсталляции. Сначала экспортируйте резервную копию JSON в Мой профиль → Резервное копирование и восстановление (содержит текущий черновик, не зашифрована). Если установка не удастся, повторите её с той же спецификацией или исходным источником.",
+        "pinnedFor": "Закреплённая спецификация для v{version}:",
+        "confirmTitle": "Подтвердить обновление набора",
+        "confirmPrompt": "Установить v{latest} вместо v{current} через хост плагинов Harness?",
+        "rollbackHint": "Хост удаляет установленную версию, устанавливает закреплённый коммит и при сбое переустанавливает текущую версию. Может потребоваться перезапуск.",
+        "pinnedSpec": "Закреплённая спецификация: {spec}",
+        "confirm": "Подтвердить обновление",
+        "cancel": "Отмена",
+        "installing": "Обновление через менеджер плагинов Harness…",
+        "done": "Хост применил обновление до v{version}.",
+        "doneRestart": "Хост применил обновление до v{version}; перезапустите Harness для завершения.",
+        "schedule": "Стабильные релизы GitHub проверяются автоматически при запуске и каждые 24 часа. Без подтверждения ничего не устанавливается; установку всегда выполняет Harness.",
+        "releases": "Просмотреть опубликованные релизы",
+        "untrusted": "Недостоверные или неподдерживаемые метаданные релиза",
+        "offline": "Похоже, устройство не подключено к сети",
+        "unreachable": "Не удалось связаться с GitHub ({message})",
+        "rateLimited": "GitHub отклонил запрос (HTTP {status}, возможно ограничение частоты). Повторите позже",
+        "http": "GitHub вернул HTTP {status}",
+        "unreadable": "GitHub вернул нечитаемый ответ",
+        "invalidVersion": "Недопустимая версия релиза",
+        "noRelease": "Нет одобренного более нового релиза",
+        "invalidCommit": "Недопустимый коммит релиза",
+        "manifestMismatch": "Манифест релиза не соответствует ожидаемому пакету",
+        "noAccess": "В этом окне нет доступа к управлению плагинами",
+        "notInstalled": "Хост не указывает этот набор как установленный",
+        "foreignInstall": "Набор установлен из другого репозитория; здесь обновляться не будет",
+        "registryInstall": "Эта копия управляется реестром; используйте стандартный раздел версий",
+        "changedVersion": "Установленная версия изменилась; снова откройте плагины и проверьте",
+        "alreadyMatches": "Установленный коммит уже соответствует релизу",
+        "noUpdateAccess": "В этом окне нельзя обновлять плагины; используйте сеанс владельца",
+        "releaseChanged": "Опубликованный релиз изменился; проверьте и подтвердите повторно",
+        "commitChanged": "Коммит релиза изменился; проверьте и подтвердите повторно",
+        "installedChanged": "Установленный набор изменился; снова откройте плагины и подтвердите",
+        "restoreFailed": "Новая версия не установлена{code}; хост не смог переустановить предыдущую. Переустановите её со страницы плагинов",
+        "restored": "Новая версия не установлена{code}; хост переустановил предыдущую версию",
+        "hostOutcome": "Хост сообщил о {state}{code} на этапе {step}.",
+        "outcomeFailed": "сбое",
+        "outcomeCancelled": "отмене операции",
+        "stepCheck": "проверки",
+        "stepRemove": "удаления",
+        "stepInstall": "установки",
+        "stepUpdate": "обновления",
+        "unknownOutcome": "Результат обновления не подтверждён. Проверьте стандартную страницу плагинов",
+        "listFailed": "Не удалось получить список плагинов: {reason}",
+        "hostFailed": "Обновление хоста не удалось: {reason}",
+        "listInvalid": "Не удалось получить список плагинов: неверный ответ хоста",
+        "hostInvalid": "Обновление хоста не удалось: неверный ответ хоста",
+        "external": "{message}"
+      },
+      "pt": {
+        "checkingRelease": "Verificando versões do GitHub…",
+        "available": "Atualização disponível: v{version}",
+        "current": "Atualizado",
+        "unreleased": "Ainda não há versão estável publicada",
+        "checkError": "Não foi possível verificar atualizações",
+        "idle": "Ainda não verificado",
+        "pinned": "Git, fixado em {commit}",
+        "unpinned": "Git, sem commit fixado (atualização no aplicativo indisponível)",
+        "registry": "Registro de pacotes",
+        "foreign": "Outro repositório",
+        "missing": "Não listado pelo host",
+        "unavailableDetail": "Indisponível ({message})",
+        "checking": "Verificando…",
+        "section": "Atualizações da suíte",
+        "heading": "Atualizações da suíte (versões do GitHub)",
+        "checkAria": "Verificar atualizações de plugins",
+        "checkAgain": "↻ Verificar novamente",
+        "installed": "Instalado (host)",
+        "browser": "Módulo do navegador",
+        "latest": "Última versão estável",
+        "checked": "Última verificação",
+        "method": "Método de atualização",
+        "unavailable": "Indisponível",
+        "mismatch": "O host informa v{host}, mas esta janela usa o módulo v{browser}. Recarregue a janela ou reinicie o Harness para igualar as versões.",
+        "updateNow": "Atualizar agora",
+        "verifying": "Verificando a versão e esta instalação…",
+        "migration1": "O Harness só pode atualizar no lugar uma suíte instalada pelo Git quando a especificação estiver fixada em um commit completo de 40 caracteres. Nada foi alterado.",
+        "migration2": "Migração única (manual e opcional): anote os componentes ativos, desinstale a suíte nesta página, adicione o plugin com a especificação fixada abaixo e reative os componentes.",
+        "migration3": "As configurações de Meu perfil estão na configuração deste perfil do Harness e podem ser removidas pela desinstalação. Exporte primeiro um backup JSON em Meu perfil → Backup e restauração (inclui o rascunho atual e não é criptografado). Se a instalação fixada falhar, reinstale pela mesma especificação ou origem original.",
+        "pinnedFor": "Especificação fixada para v{version}:",
+        "confirmTitle": "Confirmar atualização da suíte",
+        "confirmPrompt": "Instalar v{latest} sobre v{current} pelo host de plugins do Harness?",
+        "rollbackHint": "O host remove a versão instalada, instala o commit fixado e reinstala a versão atual se houver falha. Pode ser necessário reiniciar.",
+        "pinnedSpec": "Especificação fixada: {spec}",
+        "confirm": "Confirmar atualização",
+        "cancel": "Cancelar",
+        "installing": "Atualizando pelo gerenciador de plugins do Harness…",
+        "done": "O host aplicou a atualização para v{version}.",
+        "doneRestart": "O host aplicou a atualização para v{version}; reinicie o Harness para concluir.",
+        "schedule": "Verifica versões estáveis do GitHub automaticamente na inicialização e a cada 24 horas. Nada é instalado sem sua confirmação, e o Harness sempre realiza a instalação.",
+        "releases": "Ver versões publicadas",
+        "untrusted": "Metadados de versão não confiáveis ou incompatíveis",
+        "offline": "Este dispositivo parece estar offline",
+        "unreachable": "Não foi possível acessar o GitHub ({message})",
+        "rateLimited": "O GitHub recusou a solicitação (HTTP {status}, possível limite de frequência). Tente novamente mais tarde",
+        "http": "O GitHub retornou HTTP {status}",
+        "unreadable": "O GitHub retornou uma resposta ilegível",
+        "invalidVersion": "Versão de lançamento inválida",
+        "noRelease": "Não há versão mais recente aprovada",
+        "invalidCommit": "Commit de lançamento inválido",
+        "manifestMismatch": "O manifesto da versão não corresponde ao pacote esperado",
+        "noAccess": "O gerenciamento de plugins não está disponível nesta janela",
+        "notInstalled": "O host não lista esta suíte como instalada",
+        "foreignInstall": "A suíte foi instalada de outro repositório; não será atualizada aqui",
+        "registryInstall": "Esta cópia é gerenciada por um registro; use a seção nativa Versões",
+        "changedVersion": "A versão instalada mudou; reabra Plugins e verifique",
+        "alreadyMatches": "O commit instalado já corresponde a esta versão",
+        "noUpdateAccess": "Esta janela não pode atualizar plugins; use a sessão do proprietário",
+        "releaseChanged": "A versão publicada mudou; verifique e confirme novamente",
+        "commitChanged": "O commit da versão mudou; verifique e confirme novamente",
+        "installedChanged": "A suíte instalada mudou; reabra Plugins e confirme",
+        "restoreFailed": "A nova versão não foi instalada{code}; o host não conseguiu reinstalar a anterior. Reinstale-a pela página Plugins",
+        "restored": "A nova versão não foi instalada{code}; o host reinstalou a anterior",
+        "hostOutcome": "O host informou {state}{code} na etapa {step}",
+        "outcomeFailed": "falha",
+        "outcomeCancelled": "cancelado",
+        "stepCheck": "verificação",
+        "stepRemove": "remoção",
+        "stepInstall": "instalação",
+        "stepUpdate": "atualização",
+        "unknownOutcome": "Resultado da atualização não confirmado. Consulte a página nativa Plugins",
+        "listFailed": "Falha ao listar plugins: {reason}",
+        "hostFailed": "Falha na atualização do host: {reason}",
+        "listInvalid": "Falha ao listar plugins: resposta inválida do host",
+        "hostInvalid": "Falha na atualização do host: resposta inválida do host",
+        "external": "{message}"
+      }
+    }
+    const suiteUpdateOutcomeStates = Object.freeze({failed:'outcomeFailed',cancelled:'outcomeCancelled'})
+    const suiteUpdateOutcomeSteps = Object.freeze({check:'stepCheck',remove:'stepRemove',install:'stepInstall',update:'stepUpdate'})
+    const suiteUpdateText = (language,key,values={}) => (suiteUpdateTranslations[language]?.[key] ?? suiteUpdateTranslations.en[key] ?? key)
+      .replace(/\{(\w+)\}/g,(token,name)=>{
+        if (!Object.hasOwn(values,name)) return token
+        const value = values[name]
+        const labels = key === 'hostOutcome' ? (name === 'state' ? suiteUpdateOutcomeStates : name === 'step' ? suiteUpdateOutcomeSteps : null) : null
+        return labels && Object.hasOwn(labels,value) ? suiteUpdateText(language,labels[value]) : String(value)
+      })
+    const suiteUpdateError = (key,values={}) => Object.assign(new Error(suiteUpdateText('en',key,values)),{suiteUpdateNotice:{key,values}})
+    const suiteUpdateFailure = error => error?.suiteUpdateNotice ?? {key:'external',values:{message:String(error?.message || error)}}
+    function suiteUpdateRemoteValue(answer,kind) {
+      if(answer?.ok===true)return answer.value
+      const reason=answer?.ok===false&&(answer.error?.message||answer.error?.code)
+      throw reason?suiteUpdateError(kind+'Failed',{reason:String(reason)}):suiteUpdateError(kind+'Invalid')
+    }
     function publishVersion(next, expectedGeneration = versionGeneration) {
       if (versionDisposed || expectedGeneration !== versionGeneration) return
       versionSnapshot = Object.freeze(next)
@@ -147,13 +867,13 @@ window.__ModuleLoader__.load({
     function getReleaseVersion(payload) {
       if (!payload || payload.draft !== false || payload.prerelease !== false ||
         typeof payload.tag_name !== 'string' || !/^v\d+\.\d+\.\d+$/.test(payload.tag_name)) {
-        throw new Error('Untrusted or unsupported release metadata')
+        throw suiteUpdateError('untrusted')
       }
       return payload.tag_name.slice(1)
     }
     const offline = () => typeof navigator === 'object' && navigator !== null && navigator.onLine === false
     async function githubJSON(url) {
-      if (offline()) throw new Error('This device appears to be offline')
+      if (offline()) throw suiteUpdateError('offline')
       const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
         ? AbortSignal.timeout(10000) : undefined
       let response
@@ -164,20 +884,20 @@ window.__ModuleLoader__.load({
           ...signal ? {signal} : {},
         })
       } catch (error) {
-        throw new Error('GitHub could not be reached (' + String(error?.message || error) + ')')
+        throw suiteUpdateError('unreachable',{message:String(error?.message || error)})
       }
       if (response.status === 404 && url === RELEASE_SOURCE) return null
       if (response.status === 403 || response.status === 429) {
-        throw new Error('GitHub refused the request (HTTP ' + response.status + ', possibly rate limited). Try again later')
+        throw suiteUpdateError('rateLimited',{status:response.status})
       }
-      if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status)
+      if (!response.ok) throw suiteUpdateError('http',{status:response.status})
       try {
         return await response.json()
       } catch {
-        throw new Error('GitHub returned an unreadable response')
+        throw suiteUpdateError('unreadable')
       }
     }
-    const stamp = () => new Date().toLocaleTimeString()
+    const stamp = () => Date.now()
     function checkRelease(force = false) {
       if (versionDisposed) return Promise.resolve()
       if (inflightCheck) return inflightCheck
@@ -194,10 +914,10 @@ window.__ModuleLoader__.load({
             return
           }
           const latest = getReleaseVersion(release)
-          if (isNewerVersion(latest, INSTALLED_VERSION) === null) throw new Error('Invalid release version')
+          if (isNewerVersion(latest, INSTALLED_VERSION) === null) throw suiteUpdateError('invalidVersion')
           publishVersion({phase:'ready',latest,tag:release.tag_name,checked:stamp()}, generation)
         } catch (error) {
-          publishVersion({phase:'error',message:String(error?.message || error),checked:stamp()}, generation)
+          publishVersion({phase:'error',message:suiteUpdateFailure(error),checked:stamp()}, generation)
         }
       })()
       const pending = task.finally(() => {if (inflightCheck === pending) inflightCheck = null})
@@ -242,18 +962,33 @@ window.__ModuleLoader__.load({
       }, [])
       return mounted
     }
-    const MIGRATION_STEPS = [
-      'Harness can update a Git-installed bundle in place only when it was installed from a spec pinned to a full 40-character commit. Nothing was changed.',
-      'One-time migration (manual, at your discretion): note which components are switched on, Uninstall this bundle from this page, then use Add plugin with the pinned spec shown below, and switch the components back on.',
-      'My Profile settings are stored in this Harness Profile\'s configuration and uninstalling may remove them. If you use My Profile, first export a JSON backup from My Profile → Backup & Restore (it includes your saved access permissions and is not encrypted). If the pinned install fails, reinstall from the same spec or from the original source.',
-    ]
+    const MIGRATION_STEPS = ['migration1','migration2','migration3']
     // Installed-plugin detail page only; never run an installer in a React effect.
-    function VersionUpdates({ installedVersion, pluginManager, useRemoteAccess, seat, generation }) {
+    function VersionUpdates({ installedVersion, pluginManager, useRemoteAccess, seat, generation, localeSource }) {
+      const language=useSuiteNativeUiLanguage(localeSource, ['ru','pt'])
+      const t=(key,values)=>suiteUpdateText(language,key,values)
+      const message=notice=>t(notice?.key??'external',notice?.values??{message:''})
       const update = React.useSyncExternalStore(subscribeVersion,getVersionSnapshot,getVersionSnapshot)
       const [action, setAction] = React.useState({phase:'idle'})
       const [mode, setMode] = React.useState({kind:'unknown'})
       const mounted = useMounted()
       const updateInFlight = React.useRef(false)
+      const updateTrigger = React.useRef(null)
+      const checkTrigger = React.useRef(null)
+      const cancelTrigger = React.useRef(null)
+      const restoreFocus = React.useRef(false)
+      React.useLayoutEffect(() => {
+        if (action.phase === 'confirm') cancelTrigger.current?.focus()
+        else if (action.phase === 'idle' && restoreFocus.current) {
+          restoreFocus.current = false
+          const target = updateTrigger.current ?? checkTrigger.current
+          if (!target?.disabled) target?.focus()
+        }
+      }, [action.phase])
+      function cancelConfirmation() {
+        restoreFocus.current = true
+        setAction({phase:'idle'})
+      }
       const seatCurrent = () => mounted.current && !versionDisposed && !seat.lifetime.aborted && seat.getSnapshot() === generation
       const permission = React.useRef(null)
       const canList = useAccess(useRemoteAccess, 'pluginManager/listBundles')
@@ -271,47 +1006,47 @@ window.__ModuleLoader__.load({
         if (!canList || !pluginManager) return undefined
         let live = true
         Promise.resolve().then(() => pluginManager.listBundles()).then(answer => {
-          const bundles = remoteValue(answer, 'Plugin list')
+          const bundles = suiteUpdateRemoteValue(answer, 'list')
           const bundle = Array.isArray(bundles) ? bundles.find(item => item?.name === PACKAGE_NAME) : undefined
           if (live && seatCurrent()) setMode(installMode(bundle))
-        }).catch(error => { if (live && seatCurrent()) setMode({kind:'error',message:String(error?.message || error)}) })
+        }).catch(error => { if (live && seatCurrent()) setMode({kind:'error',message:suiteUpdateFailure(error)}) })
         return () => { live = false }
       }, [canList, pluginManager, update.checked])
       async function prepare() {
         if (!mayList() || updateInFlight.current) return
         setAction({phase:'checking'})
         try {
-          if (phase !== 'available' || typeof update.tag !== 'string') throw new Error('No approved newer release')
+          if (phase !== 'available' || typeof update.tag !== 'string') throw suiteUpdateError('noRelease')
           // Resolve the release tag to an immutable commit, and verify the
           // package identity and exact version at that commit.
           const commit = await githubJSON(COMMIT_SOURCE + encodeURIComponent(update.tag))
           const sha = typeof commit?.sha === 'string' ? commit.sha.toLowerCase() : ''
-          if (!FULL_COMMIT.test(sha)) throw new Error('Invalid release commit')
+          if (!FULL_COMMIT.test(sha)) throw suiteUpdateError('invalidCommit')
           const manifest = await githubJSON(RAW_MANIFEST + sha + '/package.json')
           if (manifest?.name !== PACKAGE_NAME || manifest?.version !== update.latest) {
-            throw new Error('Release manifest does not match the expected package')
+            throw suiteUpdateError('manifestMismatch')
           }
-          if (!mayList() || !pluginManager) throw new Error('Plugin management access is not available in this window')
-          const bundles = remoteValue(await pluginManager.listBundles(), 'Plugin list')
+          if (!mayList() || !pluginManager) throw suiteUpdateError('noAccess')
+          const bundles = suiteUpdateRemoteValue(await pluginManager.listBundles(), 'list')
           const bundle = Array.isArray(bundles) ? bundles.find(item => item?.name === PACKAGE_NAME) : undefined
           const current = installMode(bundle)
           if (seatCurrent()) setMode(current)
-          if (current.kind === 'missing') throw new Error('This bundle is not listed as installed by the Host')
-          if (current.kind === 'foreign') throw new Error('This bundle was installed from another repository; it will not be updated from here')
-          if (current.kind === 'registry') throw new Error('This copy is managed from a registry; use the native Versions section')
+          if (current.kind === 'missing') throw suiteUpdateError('notInstalled')
+          if (current.kind === 'foreign') throw suiteUpdateError('foreignInstall')
+          if (current.kind === 'registry') throw suiteUpdateError('registryInstall')
           if (current.kind !== 'pinned') {
             if (seatCurrent()) setAction({phase:'manual',latest:update.latest,sha,spec:PINNED_SPEC_PREFIX + sha})
             return
           }
           if (bundle.version !== currentVersion) {
-            throw new Error('Installed bundle version changed; reopen Plugins and check again')
+            throw suiteUpdateError('changedVersion')
           }
-          if (current.commit === sha) throw new Error('The installed commit already matches this release')
-          if (!mayUpdate()) throw new Error('This window may not update plugins; use the owner session')
+          if (current.commit === sha) throw suiteUpdateError('alreadyMatches')
+          if (!mayUpdate()) throw suiteUpdateError('noUpdateAccess')
           if (seatCurrent()) setAction({phase:'confirm',latest:update.latest,tag:update.tag,sha,spec:current.location + '#' + sha,
             installedSource:current.source,installedVersion:bundle.version})
         } catch (error) {
-          if (seatCurrent()) setAction({phase:'error',message:String(error?.message || error)})
+          if (seatCurrent()) setAction({phase:'error',message:suiteUpdateFailure(error)})
         }
       }
       async function applyUpdate() {
@@ -328,124 +1063,360 @@ window.__ModuleLoader__.load({
           // Recheck them after the user's confirmation, not only when preparing it.
           const release = await githubJSON(RELEASE_SOURCE)
           if (getReleaseVersion(release) !== latest || release.tag_name !== tag) {
-            throw new Error('Published release changed; check again and reconfirm')
+            throw suiteUpdateError('releaseChanged')
           }
           const commit = await githubJSON(COMMIT_SOURCE + encodeURIComponent(tag))
           if (typeof commit?.sha !== 'string' || commit.sha.toLowerCase() !== sha) {
-            throw new Error('Release commit changed; check again and reconfirm')
+            throw suiteUpdateError('commitChanged')
           }
           if (!mayUpdate()) return
-          const bundles = remoteValue(await pluginManager.listBundles(), 'Plugin list')
+          const bundles = suiteUpdateRemoteValue(await pluginManager.listBundles(), 'list')
           const matches = Array.isArray(bundles) ? bundles.filter(item => item?.name === PACKAGE_NAME) : []
           const bundle = matches.length === 1 ? matches[0] : undefined
           const current = installMode(bundle)
           if (current.kind !== 'pinned' || current.source !== installedSource ||
             bundle.version !== installedVersion || installedVersion !== currentVersion) {
-            throw new Error('Installed bundle changed; reopen Plugins and reconfirm')
+            throw suiteUpdateError('installedChanged')
           }
           if (!mayUpdate()) return
           // The Host owns package management, permissions, compatibility,
           // removal, reinstallation on failure and restart reporting.
-          const result = remoteValue(await pluginManager.updateBundle(PACKAGE_NAME, latest, {spec}), 'Host update')
+          const result = suiteUpdateRemoteValue(await pluginManager.updateBundle(PACKAGE_NAME, latest, {spec}), 'host')
           const outcome = result?.result
           const state = outcome?.application
           if (result?.restore) {
             const restored = result.restore.application
-            throw new Error('The new version did not install' +
-              (outcome?.error?.code ? ' (' + outcome.error.code + ')' : '') + '; the Host ' +
-              (restored === 'failed' || restored === 'cancelled'
-                ? 'could not reinstall the previous version. Reinstall it from the Plugins page'
-                : 'reinstalled the previous version'))
+            throw suiteUpdateError(restored === 'failed' || restored === 'cancelled'?'restoreFailed':'restored',
+              {code:outcome?.error?.code?' ('+outcome.error.code+')':''})
           }
           if (state === 'failed' || state === 'cancelled') {
-            throw new Error('Host reported ' + state + (outcome?.error?.code ? ' (' + outcome.error.code + ')' : '') +
-              ' at the ' + (result?.step || 'update') + ' step')
+            throw suiteUpdateError('hostOutcome',{state,code:outcome?.error?.code?' ('+outcome.error.code+')':'',step:result?.step||'update'})
           }
           if (state !== 'applied' && state !== 'restart-required' && state !== 'overridden') {
-            throw new Error('Update outcome not confirmed. Check the native Plugins page')
+            throw suiteUpdateError('unknownOutcome')
           }
           if (seatCurrent()) setAction({phase:'done',latest,restart:state === 'restart-required'})
         } catch (error) {
-          if (seatCurrent()) setAction({phase:'error',message:String(error?.message || error)})
+          if (seatCurrent()) setAction({phase:'error',message:suiteUpdateFailure(error)})
         } finally {
           updateInFlight.current = false
         }
       }
       const soft = 'rgba(127,127,127,.16)'
       const muted = {fontSize:12,opacity:.72,lineHeight:1.65,margin:0}
-      const status = phase === 'checking' ? 'Checking GitHub Releases…'
-        : phase === 'available' ? 'Update available: v' + update.latest
-        : phase === 'current' ? 'Up to date'
-        : phase === 'unreleased' ? 'No published stable release yet'
-        : phase === 'error' ? 'Could not check for updates'
-        : 'Not checked yet'
-      const method = mode.kind === 'pinned' ? 'Git, pinned to ' + mode.commit.slice(0, 12)
-        : mode.kind === 'unpinned' ? 'Git, not pinned to a commit (in-app update unavailable)'
-        : mode.kind === 'registry' ? 'Registry'
-        : mode.kind === 'foreign' ? 'Another repository'
-        : mode.kind === 'missing' ? 'Not listed by the Host'
-        : mode.kind === 'error' ? 'Unavailable (' + mode.message + ')'
-        : 'Checking…'
+      const status = phase === 'checking' ? t('checkingRelease')
+        : phase === 'available' ? t('available',{version:update.latest})
+        : phase === 'current' ? t('current')
+        : phase === 'unreleased' ? t('unreleased')
+        : phase === 'error' ? t('checkError')
+        : t('idle')
+      const method = mode.kind === 'pinned' ? t('pinned',{commit:mode.commit.slice(0,12)})
+        : mode.kind === 'unpinned' ? t('unpinned')
+        : mode.kind === 'registry' ? t('registry')
+        : mode.kind === 'foreign' ? t('foreign')
+        : mode.kind === 'missing' ? t('missing')
+        : mode.kind === 'error' ? t('unavailableDetail',{message:message(mode.message)})
+        : t('checking')
       const buttonStyle = {border:'1px solid rgba(127,127,127,.35)',borderRadius:8,
         padding:'8px 12px',fontSize:12,color:'inherit',background:'transparent',cursor:'pointer'}
       const busy = action.phase === 'checking' || action.phase === 'installing'
-      return h('section',{'data-environment-update-section':'','aria-label':'Suite updates',
+      return h('section',{'data-environment-update-section':'','aria-label':t('section'),lang:language,dir:language==='ar'?'rtl':'ltr',
         style:{borderTop:'1px solid ' + soft,padding:'20px 0',color:'inherit'}},
         h('header',{style:{display:'flex',alignItems:'center',gap:12,
           justifyContent:'space-between',marginBottom:14}},
-          h('h3',{style:{fontSize:16,margin:0,fontWeight:650}},'Suite updates (GitHub Releases)'),
-          h('button',{type:'button','data-check-updates':'',
-            'aria-label':'Check for plugin updates',disabled:phase==='checking' || busy,
-            onClick:()=>{void checkRelease(true)},style:buttonStyle},'↻ Check again')),
+          h('h3',{style:{fontSize:16,margin:0,fontWeight:650}},t('heading')),
+          h('button',{type:'button',ref:checkTrigger,'data-check-updates':'',
+            'aria-label':t('checkAria'),disabled:phase==='checking' || busy,
+            onClick:()=>{void checkRelease(true)},style:buttonStyle},t('checkAgain'))),
         h('div',{style:{border:'1px solid rgba(127,127,127,.29)',borderRadius:12,
           background:'rgba(127,127,127,.07)',padding:17}},
           h('div',{role:'status','aria-live':'polite',style:{fontWeight:650,fontSize:13}},status),
           h('div',{style:{marginTop:12,fontSize:12}},
-            line('Installed (Host)', hostVersion ? 'v' + hostVersion : 'Unavailable'),
-            line('Browser module', 'v' + INSTALLED_VERSION),
-            line('Latest stable release', update.latest ? 'v' + update.latest : '—'),
-            line('Last checked', update.checked || '—'),
-            line('Update method', method)),
+            line(t('installed'), hostVersion ? 'v' + hostVersion : t('unavailable')),
+            line(t('browser'), 'v' + INSTALLED_VERSION),
+            line(t('latest'), update.latest ? 'v' + update.latest : '—'),
+            line(t('checked'), update.checked ? new Date(update.checked).toLocaleTimeString(language) : '—'),
+            line(t('method'), method)),
           hostVersion && hostVersion !== INSTALLED_VERSION
             ? h('p',{role:'note','data-version-mismatch':'',style:{...muted,marginTop:10}},
-              'The Host reports v' + hostVersion + ' but this window runs browser module v' + INSTALLED_VERSION +
-              '. Reload the window or restart Harness so both halves run the same version.') : null,
-          phase==='error' ? h('p',{style:{...muted,marginTop:10}},update.message) : null,
+              t('mismatch',{host:hostVersion,browser:INSTALLED_VERSION})) : null,
+          phase==='error' ? h('p',{style:{...muted,marginTop:10}},message(update.message)) : null,
           phase==='available' && action.phase !== 'confirm' && action.phase !== 'done' ? h('div',{style:{marginTop:12}},
-            h('button',{type:'button','data-update-now':'',disabled:busy,
-              style:buttonStyle,onClick:prepare},'Update now')) : null,
+            h('button',{type:'button',ref:updateTrigger,'data-update-now':'',disabled:busy,
+              style:buttonStyle,onClick:prepare},t('updateNow'))) : null,
           action.phase==='checking'
-            ? h('p',{role:'status',style:{...muted,marginTop:12}},'Verifying the release and this installation…') : null,
+            ? h('p',{role:'status',style:{...muted,marginTop:12}},t('verifying')) : null,
           action.phase==='error'
-            ? h('p',{role:'alert',style:{...muted,marginTop:12}},action.message) : null,
+            ? h('p',{role:'alert',style:{...muted,marginTop:12}},message(action.message)) : null,
           action.phase==='manual' ? h('div',{role:'alert','data-update-migration':'',style:{marginTop:12}},
-            ...MIGRATION_STEPS.map((text,index)=>h('p',{key:index,style:{...muted,marginTop:index?8:0}},text)),
-            h('p',{style:{...muted,marginTop:8}},'Pinned spec for v' + action.latest + ':'),
+            ...MIGRATION_STEPS.map((text,index)=>h('p',{key:index,style:{...muted,marginTop:index?8:0}},t(text))),
+            h('p',{style:{...muted,marginTop:8}},t('pinnedFor',{version:action.latest})),
             h('code',{'data-pinned-spec':'',style:{display:'block',fontSize:12,overflowWrap:'anywhere',
               userSelect:'all',padding:'6px 8px',border:'1px solid ' + soft,borderRadius:6,marginTop:4}},action.spec)) : null,
-          action.phase==='confirm' ? h('div',{role:'dialog','aria-label':'Confirm suite update',style:{marginTop:13}},
-            h('p',{style:{fontSize:13,margin:'0 0 8px'}},'Install v'+action.latest+' over v'+currentVersion+' through the Harness Plugins Host?'),
-            h('p',{style:muted},'The Host removes the installed version, installs the pinned commit, and reinstalls the '+
-              'current version if that fails. A restart may be required.'),
-            h('p',{style:{...muted,overflowWrap:'anywhere',marginTop:8}},'Pinned spec: '+action.spec),
+          action.phase==='confirm' ? h('div',{role:'dialog','aria-label':t('confirmTitle'),style:{marginTop:13},
+            onKeyDown:event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();cancelConfirmation()}}},
+            h('p',{style:{fontSize:13,margin:'0 0 8px'}},t('confirmPrompt',{latest:action.latest,current:currentVersion})),
+            h('p',{style:muted},t('rollbackHint')),
+            h('p',{style:{...muted,overflowWrap:'anywhere',marginTop:8}},t('pinnedSpec',{spec:action.spec})),
             h('div',{style:{display:'flex',gap:8,marginTop:10}},
               h('button',{type:'button','data-confirm-update':'',style:buttonStyle,onClick:applyUpdate},
-                'Confirm update'),
-              h('button',{type:'button','data-cancel-update':'',style:buttonStyle,onClick:()=>setAction({phase:'idle'})},
-                'Cancel'))) : null,
+                t('confirm')),
+              h('button',{type:'button',ref:cancelTrigger,'data-cancel-update':'',style:buttonStyle,onClick:cancelConfirmation},
+                t('cancel')))) : null,
           action.phase==='installing'
-            ? h('p',{role:'status',style:{...muted,marginTop:12}},'Updating through Harness Plugin Manager…') : null,
+            ? h('p',{role:'status',style:{...muted,marginTop:12}},t('installing')) : null,
           action.phase==='done'
             ? h('p',{role:'status',style:{...muted,marginTop:12}},
-              'Host applied the update to v'+action.latest+(action.restart ? '; restart Harness to finish.' : '.')) : null),
+              t(action.restart?'doneRestart':'done',{version:action.latest})) : null),
         h('p',{style:{...muted,marginTop:12}},
-          'Checks stable GitHub Releases automatically on startup and every 24 hours. '+
-          'Nothing is installed without your confirmation, and installation is always performed by Harness itself.'),
+          t('schedule')),
         h('a',{href:PROJECT_URL+'/releases',target:'_blank',rel:'noopener noreferrer',
-          style:{display:'inline-block',fontSize:12,marginTop:8,color:'#69a9fc',
-            textDecoration:'underline'}},'View published releases'))
+          style:{display:'inline-block',fontSize:12,marginTop:8,color:'var(--dsw-alias-link, LinkText)',
+            textDecoration:'underline'}},t('releases')))
     }
 
+    // English source keys and existing Arabic copy are retained.
+    const environmentTranslations = {
+      "zh": {
+        "Environment & Context": "环境与上下文",
+        "Current context and workspace details": "当前上下文和工作区详情",
+        "Open Environment sidebar": "打开环境侧边栏",
+        "Environment": "环境",
+        "Browser": "浏览器",
+        "Workspaces": "工作区",
+        "Context": "上下文",
+        "Loading context usage for this Session…": "正在加载此会话的上下文用量…",
+        "Context usage is unavailable for this Session.": "无法获取此会话的上下文用量。",
+        "Context use is available after the model reports usage.": "模型报告用量后即可查看上下文用量。",
+        "{percent}% used": "已使用 {percent}%",
+        "Context occupancy": "上下文占用率",
+        "Messages (estimated)": "消息（估算）",
+        "Tool schemas (estimated)": "工具定义（估算）",
+        "System prompt (estimated)": "系统提示词（估算）",
+        "Free space": "剩余空间",
+        "Session": "会话",
+        "Status": "状态",
+        "Running": "运行中",
+        "Idle": "空闲",
+        "Outputs": "输出",
+        "Output tokens": "输出令牌数",
+        "Last activity": "最后活动",
+        "Output file lists require a separate, permission-checked files service.": "列出输出文件需要单独的、经过权限检查的文件服务。",
+        "Connectors": "连接器",
+        "Connector inventory is not available via the documented Client APIs used here.": "当前使用的已记录客户端 API 无法提供连接器列表。",
+        "Changes": "更改",
+        "Git changes require the Workspace changes integration.": "Git 更改需要工作区更改集成。",
+        "Read-only · No external requests from this Session panel.": "只读 · 此会话面板不会发出外部请求。",
+        "Workspace": "工作区",
+        "Unavailable": "不可用"
+      },
+      "es": {
+        "Environment & Context": "Entorno y contexto",
+        "Current context and workspace details": "Contexto actual y detalles del espacio de trabajo",
+        "Open Environment sidebar": "Abrir la barra lateral de entorno",
+        "Environment": "Entorno",
+        "Browser": "Navegador",
+        "Workspaces": "Espacios de trabajo",
+        "Context": "Contexto",
+        "Loading context usage for this Session…": "Cargando el uso del contexto de esta sesión…",
+        "Context usage is unavailable for this Session.": "El uso del contexto no está disponible para esta sesión.",
+        "Context use is available after the model reports usage.": "El uso del contexto estará disponible cuando el modelo informe del uso.",
+        "{percent}% used": "{percent}% utilizado",
+        "Context occupancy": "Ocupación del contexto",
+        "Messages (estimated)": "Mensajes (estimación)",
+        "Tool schemas (estimated)": "Esquemas de herramientas (estimación)",
+        "System prompt (estimated)": "Instrucciones del sistema (estimación)",
+        "Free space": "Espacio disponible",
+        "Session": "Sesión",
+        "Status": "Estado",
+        "Running": "En ejecución",
+        "Idle": "Inactiva",
+        "Outputs": "Resultados",
+        "Output tokens": "Tokens de salida",
+        "Last activity": "Última actividad",
+        "Output file lists require a separate, permission-checked files service.": "La lista de archivos de salida requiere un servicio de archivos independiente con control de permisos.",
+        "Connectors": "Conectores",
+        "Connector inventory is not available via the documented Client APIs used here.": "El inventario de conectores no está disponible mediante las API de cliente documentadas que se usan aquí.",
+        "Changes": "Cambios",
+        "Git changes require the Workspace changes integration.": "Los cambios de Git requieren la integración de cambios del espacio de trabajo.",
+        "Read-only · No external requests from this Session panel.": "Solo lectura · Este panel de sesión no realiza solicitudes externas.",
+        "Workspace": "Espacio de trabajo",
+        "Unavailable": "No disponible"
+      },
+      "fr": {
+        "Environment & Context": "Environnement et contexte",
+        "Current context and workspace details": "Contexte actuel et détails de l’espace de travail",
+        "Open Environment sidebar": "Ouvrir le panneau latéral Environnement",
+        "Environment": "Environnement",
+        "Browser": "Navigateur",
+        "Workspaces": "Espaces de travail",
+        "Context": "Contexte",
+        "Loading context usage for this Session…": "Chargement de l’utilisation du contexte de cette session…",
+        "Context usage is unavailable for this Session.": "L’utilisation du contexte n’est pas disponible pour cette session.",
+        "Context use is available after the model reports usage.": "L’utilisation du contexte est disponible lorsque le modèle communique ses données d’utilisation.",
+        "{percent}% used": "{percent} % utilisé",
+        "Context occupancy": "Occupation du contexte",
+        "Messages (estimated)": "Messages (estimation)",
+        "Tool schemas (estimated)": "Schémas d’outils (estimation)",
+        "System prompt (estimated)": "Instructions système (estimation)",
+        "Free space": "Espace disponible",
+        "Session": "Session",
+        "Status": "État",
+        "Running": "En cours",
+        "Idle": "Inactive",
+        "Outputs": "Sorties",
+        "Output tokens": "Jetons de sortie",
+        "Last activity": "Dernière activité",
+        "Output file lists require a separate, permission-checked files service.": "La liste des fichiers de sortie nécessite un service de fichiers distinct avec vérification des autorisations.",
+        "Connectors": "Connecteurs",
+        "Connector inventory is not available via the documented Client APIs used here.": "L’inventaire des connecteurs n’est pas accessible via les API client documentées utilisées ici.",
+        "Changes": "Modifications",
+        "Git changes require the Workspace changes integration.": "Les modifications Git nécessitent l’intégration des modifications de l’espace de travail.",
+        "Read-only · No external requests from this Session panel.": "Lecture seule · Ce panneau de session n’envoie aucune requête externe.",
+        "Workspace": "Espace de travail",
+        "Unavailable": "Indisponible"
+      },
+      "de": {
+        "Environment & Context": "Umgebung und Kontext",
+        "Current context and workspace details": "Aktueller Kontext und Arbeitsbereichsdetails",
+        "Open Environment sidebar": "Seitenleiste Umgebung öffnen",
+        "Environment": "Umgebung",
+        "Browser": "Browser",
+        "Workspaces": "Arbeitsbereiche",
+        "Context": "Kontext",
+        "Loading context usage for this Session…": "Kontextnutzung dieser Sitzung wird geladen…",
+        "Context usage is unavailable for this Session.": "Die Kontextnutzung ist für diese Sitzung nicht verfügbar.",
+        "Context use is available after the model reports usage.": "Die Kontextnutzung ist verfügbar, sobald das Modell Nutzungsdaten meldet.",
+        "{percent}% used": "{percent} % belegt",
+        "Context occupancy": "Kontextbelegung",
+        "Messages (estimated)": "Nachrichten (geschätzt)",
+        "Tool schemas (estimated)": "Werkzeugschemata (geschätzt)",
+        "System prompt (estimated)": "Systemanweisung (geschätzt)",
+        "Free space": "Freier Speicherplatz",
+        "Session": "Sitzung",
+        "Status": "Status",
+        "Running": "Aktiv",
+        "Idle": "Inaktiv",
+        "Outputs": "Ausgaben",
+        "Output tokens": "Ausgabetokens",
+        "Last activity": "Letzte Aktivität",
+        "Output file lists require a separate, permission-checked files service.": "Ausgabedateilisten erfordern einen separaten Dateidienst mit Berechtigungsprüfung.",
+        "Connectors": "Konnektoren",
+        "Connector inventory is not available via the documented Client APIs used here.": "Die Konnektorliste ist über die hier verwendeten dokumentierten Client-APIs nicht verfügbar.",
+        "Changes": "Änderungen",
+        "Git changes require the Workspace changes integration.": "Git-Änderungen erfordern die Integration für Arbeitsbereichsänderungen.",
+        "Read-only · No external requests from this Session panel.": "Schreibgeschützt · Dieses Sitzungsfenster sendet keine externen Anfragen.",
+        "Workspace": "Arbeitsbereich",
+        "Unavailable": "Nicht verfügbar"
+      },
+      "ja": {
+        "Environment & Context": "環境とコンテキスト",
+        "Current context and workspace details": "現在のコンテキストとワークスペースの詳細",
+        "Open Environment sidebar": "環境サイドバーを開く",
+        "Environment": "環境",
+        "Browser": "ブラウザー",
+        "Workspaces": "ワークスペース",
+        "Context": "コンテキスト",
+        "Loading context usage for this Session…": "このセッションのコンテキスト使用量を読み込み中…",
+        "Context usage is unavailable for this Session.": "このセッションのコンテキスト使用量は利用できません。",
+        "Context use is available after the model reports usage.": "モデルが使用量を報告するとコンテキスト使用量を確認できます。",
+        "{percent}% used": "{percent}% 使用済み",
+        "Context occupancy": "コンテキスト占有率",
+        "Messages (estimated)": "メッセージ（推定）",
+        "Tool schemas (estimated)": "ツールスキーマ（推定）",
+        "System prompt (estimated)": "システムプロンプト（推定）",
+        "Free space": "空き容量",
+        "Session": "セッション",
+        "Status": "状態",
+        "Running": "実行中",
+        "Idle": "待機中",
+        "Outputs": "出力",
+        "Output tokens": "出力トークン",
+        "Last activity": "最終アクティビティ",
+        "Output file lists require a separate, permission-checked files service.": "出力ファイル一覧には権限を確認する別のファイルサービスが必要です。",
+        "Connectors": "コネクター",
+        "Connector inventory is not available via the documented Client APIs used here.": "ここで使用する文書化されたクライアント API ではコネクター一覧を取得できません。",
+        "Changes": "変更",
+        "Git changes require the Workspace changes integration.": "Git の変更を表示するにはワークスペース変更の連携が必要です。",
+        "Read-only · No external requests from this Session panel.": "読み取り専用 · このセッションパネルは外部リクエストを送信しません。",
+        "Workspace": "ワークスペース",
+        "Unavailable": "利用不可"
+      },
+      "ru": {
+        "Environment & Context": "Среда и контекст",
+        "Current context and workspace details": "Текущий контекст и сведения о рабочей области",
+        "Open Environment sidebar": "Открыть боковую панель среды",
+        "Environment": "Среда",
+        "Browser": "Браузер",
+        "Workspaces": "Рабочие области",
+        "Context": "Контекст",
+        "Loading context usage for this Session…": "Загрузка данных об использовании контекста этой сессии…",
+        "Context usage is unavailable for this Session.": "Данные об использовании контекста этой сессии недоступны.",
+        "Context use is available after the model reports usage.": "Данные об использовании контекста появятся после отчёта модели.",
+        "{percent}% used": "Использовано {percent}%",
+        "Context occupancy": "Заполнение контекста",
+        "Messages (estimated)": "Сообщения (оценка)",
+        "Tool schemas (estimated)": "Схемы инструментов (оценка)",
+        "System prompt (estimated)": "Системный промпт (оценка)",
+        "Free space": "Свободное место",
+        "Session": "Сессия",
+        "Status": "Состояние",
+        "Running": "Выполняется",
+        "Idle": "Ожидание",
+        "Outputs": "Результаты",
+        "Output tokens": "Выходные токены",
+        "Last activity": "Последняя активность",
+        "Output file lists require a separate, permission-checked files service.": "Для списка выходных файлов требуется отдельная служба файлов с проверкой разрешений.",
+        "Connectors": "Коннекторы",
+        "Connector inventory is not available via the documented Client APIs used here.": "Список коннекторов недоступен через используемые здесь документированные API клиента.",
+        "Changes": "Изменения",
+        "Git changes require the Workspace changes integration.": "Для изменений Git требуется интеграция изменений рабочей области.",
+        "Read-only · No external requests from this Session panel.": "Только чтение · Эта панель сессии не отправляет внешних запросов.",
+        "Workspace": "Рабочая область",
+        "Unavailable": "Недоступно"
+      },
+      "pt": {
+        "Environment & Context": "Ambiente e contexto",
+        "Current context and workspace details": "Contexto atual e detalhes do espaço de trabalho",
+        "Open Environment sidebar": "Abrir barra lateral do ambiente",
+        "Environment": "Ambiente",
+        "Browser": "Navegador",
+        "Workspaces": "Espaços de trabalho",
+        "Context": "Contexto",
+        "Loading context usage for this Session…": "Carregando o uso de contexto desta sessão…",
+        "Context usage is unavailable for this Session.": "O uso de contexto não está disponível nesta sessão.",
+        "Context use is available after the model reports usage.": "O uso de contexto ficará disponível após o modelo informar o consumo.",
+        "{percent}% used": "{percent}% utilizado",
+        "Context occupancy": "Ocupação do contexto",
+        "Messages (estimated)": "Mensagens (estimativa)",
+        "Tool schemas (estimated)": "Esquemas de ferramentas (estimativa)",
+        "System prompt (estimated)": "Prompt do sistema (estimativa)",
+        "Free space": "Espaço livre",
+        "Session": "Sessão",
+        "Status": "Status",
+        "Running": "Em execução",
+        "Idle": "Ocioso",
+        "Outputs": "Saídas",
+        "Output tokens": "Tokens de saída",
+        "Last activity": "Última atividade",
+        "Output file lists require a separate, permission-checked files service.": "A lista de arquivos de saída exige um serviço de arquivos separado com verificação de permissões.",
+        "Connectors": "Conectores",
+        "Connector inventory is not available via the documented Client APIs used here.": "O inventário de conectores não está disponível pelas APIs documentadas do cliente usadas aqui.",
+        "Changes": "Alterações",
+        "Git changes require the Workspace changes integration.": "Alterações do Git exigem a integração de alterações do espaço de trabalho.",
+        "Read-only · No external requests from this Session panel.": "Somente leitura · Este painel da sessão não faz solicitações externas.",
+        "Workspace": "Espaço de trabalho",
+        "Unavailable": "Indisponível"
+      }
+    }
+    const environmentCopy = (value, language) => environmentTranslations[language]?.[value] ?? uiCopy(value, language)
+    const environmentNumber = (value, language) => new Intl.NumberFormat(language).format(value)
+    const environmentCompact = (value, language) => {
+      if (good(value) === undefined) return '—'
+      return language === 'en' ? compact(value) : new Intl.NumberFormat(language, {
+        notation: 'compact', maximumFractionDigits: 1,
+      }).format(value)
+    }
     function environmentSession(sessions, id) {
       if (typeof id !== 'string' || !id.trim() || sessions?.phase !== 'ready' || sessions.state === 'error' ||
           !Array.isArray(sessions.ids) || sessions.ids.filter(value => value === id).length !== 1 ||
@@ -467,7 +1438,9 @@ window.__ModuleLoader__.load({
     const environmentTokens = value => good(value) !== undefined && value <= Number.MAX_SAFE_INTEGER ? value : undefined
 
     function Details({ session, linked, projections, projectionState, language }) {
-      const t = value => uiCopy(value, language)
+      const t = value => environmentCopy(value, language)
+      const number = value => environmentNumber(value, language)
+      const formatCompact = value => environmentCompact(value, language)
       // Values come from the tab seat's Session-scoped `useProjection` hook when
       // the Host supplies it, else from this Session's list projection snapshot.
       const pressure = projections?.contextPressure
@@ -480,7 +1453,7 @@ window.__ModuleLoader__.load({
         (navigator.userAgentData?.platform || navigator.platform) : undefined
       const environment = [
         line(t('Browser'), platform || t('Unavailable')),
-        line(t('Workspaces'), linked.length),
+        line(t('Workspaces'), number(linked.length)),
         ...linked.map(w => line(h('bdi', null, '▣ ' + (environmentText(w.title) || t('Workspace'))), environmentText(w.path) || '')),
       ]
       const context = []
@@ -491,34 +1464,34 @@ window.__ModuleLoader__.load({
               ? t('Context usage is unavailable for this Session.')
               : t('Context use is available after the model reports usage.')))
       } else {
-        context.push(line(t('{percent}% used').replace('{percent}', pct), '~' + compact(used) + ' / ' + compact(max)))
+        context.push(line(t('{percent}% used').replace('{percent}', number(pct)), '~' + formatCompact(used) + ' / ' + formatCompact(max)))
         context.push(h('div', { role: 'progressbar', 'aria-label': t('Context occupancy'),
           'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100,
           style: { background: 'rgba(127,127,127,.25)', borderRadius: 8,
             height: 6, overflow: 'hidden', margin: '7px 0' } },
-          h('div', { style: { width: pct + '%', height: '100%', background: '#378fdb' } })))
-        context.push(line(t('Messages (estimated)'), compact(environmentTokens(breakdown?.messageTokens))))
-        context.push(line(t('Tool schemas (estimated)'), compact(environmentTokens(breakdown?.toolsTokens))))
-        context.push(line(t('System prompt (estimated)'), compact(environmentTokens(breakdown?.systemTokens))))
-        context.push(line(t('Free space'), compact(Math.max(0, max - used))))
+          h('div', { style: { width: pct + '%', height: '100%', background: 'var(--dsw-alias-button-info-fill, Highlight)' } })))
+        context.push(line(t('Messages (estimated)'), formatCompact(environmentTokens(breakdown?.messageTokens))))
+        context.push(line(t('Tool schemas (estimated)'), formatCompact(environmentTokens(breakdown?.toolsTokens))))
+        context.push(line(t('System prompt (estimated)'), formatCompact(environmentTokens(breakdown?.systemTokens))))
+        context.push(line(t('Free space'), formatCompact(Math.max(0, max - used))))
       }
       context.push(line(t('Session'), environmentText(session?.displayTitle) || t('Unavailable')))
       context.push(line(t('Status'), t(session?.running === true ? 'Running' : session?.running === false ? 'Idle' : 'Unavailable')))
       const outputs = [
-        line(t('Output tokens'), compact(environmentTokens(tokenUsage?.outputTokens))),
+        line(t('Output tokens'), formatCompact(environmentTokens(tokenUsage?.outputTokens))),
         line(t('Last activity'), good(session?.updatedAt) === undefined || session.updatedAt > 8640000000000000 ?
           t('Unavailable') : new Date(session.updatedAt).toLocaleString(language)),
         h('p', { key: 'output-note', style: muted },
           t('Output file lists require a separate, permission-checked files service.')),
       ]
       const cards = [
-        section(t('Environment'), environment),
-        section(t('Context'), context),
+        section(t('Environment'), environment, 'environment'),
+        section(t('Context'), context, 'context'),
         section(t('Connectors'), [h('p', { key: 'conn', style: muted },
-          t('Connector inventory is not available via the documented Client APIs used here.'))]),
-        section(t('Outputs'), outputs),
+          t('Connector inventory is not available via the documented Client APIs used here.'))], 'connectors'),
+        section(t('Outputs'), outputs, 'outputs'),
         section(t('Changes'), [h('p', { key: 'diff', style: muted },
-          t('Git changes require the Workspace changes integration.'))]),
+          t('Git changes require the Workspace changes integration.'))], 'changes'),
       ]
       return h('aside', { 'data-environment-right-sidebar': '', lang: language, dir: language === 'ar' ? 'rtl' : 'ltr',
         style: { height: '100%', overflowY: 'auto', boxSizing: 'border-box',
@@ -527,9 +1500,9 @@ window.__ModuleLoader__.load({
         h('p', { style: muted }, t('Read-only · No external requests from this Session panel.')))
     }
     function HeaderButton({ openInspector, localeSource }) {
-      const language = useUiLanguage(localeSource)
+      const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
       return h('button', { type: 'button', onClick: openInspector,
-        'aria-label': uiCopy('Open Environment sidebar', language), title: uiCopy('Environment', language),
+        'aria-label': environmentCopy('Open Environment sidebar', language), title: environmentCopy('Environment', language),
         'data-environment-header-action': '',
         style: { background: 'transparent', border: 0, color: 'inherit',
           display: 'inline-flex', justifyContent: 'center', alignItems: 'center',
@@ -542,7 +1515,7 @@ window.__ModuleLoader__.load({
         const s = ctx.sessions.list
         const w = ctx.workspaces.list
         const localeSource = ctx.get?.('locale')
-        const translate = value => () => uiCopy(value, uiLanguage(localeSource?.getSnapshot?.()))
+        const translate = value => () => environmentCopy(value, suiteNativeUiLanguage(localeSource?.getSnapshot?.(), ['ru', 'pt']))
         const subS = l => s.subscribe(l)
         const subW = l => w.subscribe(l)
         const getS = () => s.getSnapshot()
@@ -585,7 +1558,7 @@ window.__ModuleLoader__.load({
           }
         }
         function Body(props) {
-          const language = useUiLanguage(localeSource)
+          const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
           const sessions = React.useSyncExternalStore(subS, getS, getS)
           const workspaces = React.useSyncExternalStore(subW, getW, getW)
           const current = suiteWatch(connectionScope)
@@ -593,8 +1566,15 @@ window.__ModuleLoader__.load({
           const live = useLiveProjections(props.useProjection)
           const sessionId = props.sessionId
           const connected = current.active && Boolean(current.host) && host.getSnapshot() === current.host
-          const session = connected && sessions !== current.previousSessions ? environmentSession(sessions, sessionId) : undefined
-          const linked = session && workspaces !== current.previousWorkspaces ? environmentWorkspace(workspaces, sessionId) : []
+          // Native external-store snapshots are stable until invalidation.
+          // Revalidate on snapshot, Session or connection revision changes, not
+          // on unrelated live token/projection updates within the same seat.
+          const session = React.useMemo(() => connected && sessions !== current.previousSessions
+            ? environmentSession(sessions, sessionId) : undefined,
+          [sessions, sessionId, connected, current.revision, current.previousSessions])
+          const linked = React.useMemo(() => session && workspaces !== current.previousWorkspaces
+            ? environmentWorkspace(workspaces, sessionId) : [],
+          [workspaces, session, sessionId, current.revision, current.previousWorkspaces])
           const listed = session && Object.hasOwn(sessions.projectionsBySession ?? {}, sessionId)
             ? sessions.projectionsBySession[sessionId] : undefined
           const failed = ['error', 'migration-required'].includes(listed?.state)
@@ -621,8 +1601,8 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab.title', key: TYPE + '/environment-context',
         }, function EnvironmentTitle() {
-          const language = useUiLanguage(localeSource)
-          return h('span', { lang: language }, uiCopy('Environment & Context', language))
+          const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
+          return h('span', { lang: language }, environmentCopy('Environment & Context', language))
         }))
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
           name: 'conversation.session.header.utilities',
@@ -1004,8 +1984,8 @@ window.__ModuleLoader__.load({
         finally{if(id===request.current)inFlight.current=false}
       }
       const hostSnapshot=React.useSyncExternalStore(localeSource.subscribe,localeSource.getSnapshot,localeSource.getSnapshot)
-      const hostLanguage=['en','ar','zh','es','fr','de','ja'].includes(hostSnapshot?.active)?hostSnapshot.active:'en'
-      const language=record.locale==='auto'?hostLanguage:record.locale
+      const hostLanguage=suiteNativeUiLanguage(hostSnapshot, ['ru', 'pt'])
+      const language=hostLanguage
       const values=record.information,preferences=record.preferences
       const busy=status==='loading'||status==='saving'
       const visibleProfile=canRead&&loadedGeneration===generation&&generation===connectionSource.getSnapshot()
@@ -1014,7 +1994,6 @@ window.__ModuleLoader__.load({
       dirtyRef.current=dirty
       const unsavedWork=dirty||status==='failed'||status==='conflict'||status==='reconnected'
       const requestReload=()=>{if(unsavedWork)setConfirmReload(true);else void load()}
-      const setLanguage=v=>setRecord(old=>({...old,locale:v}))
       const setPreferences=updater=>setRecord(old=>({...old,preferences:updater(old.preferences)}))
       const setField=(id,value)=>setRecord(old=>({...old,information:{...old.information,[id]:value}}))
       const ar = {
@@ -1817,8 +2796,284 @@ window.__ModuleLoader__.load({
         "discardCancel": "編集を続ける",
         "followDsh": "DSH の言語に合わせる"
       }
-      const uiDictionaries={ar,en,es,fr,de,zh,ja}
-      const sharingCopy = {"ar":{"warning":"تُحفظ البيانات محليًا دون تشفير خاص بالإضافة. بعد الحفظ تُتاح جميع المعلومات المعبأة والتفضيلات والتعليمات للنماذج المحلية والسحابية. لا تدخل أسرارًا أو معلومات حساسة.","accessHint":"جميع الحقول غير الفارغة متاحة للنموذج بعد الحفظ.","retention":"قد تبقى البيانات السابقة في سجل المحادثة والملخصات وسجلات Harness وأنظمة المزود. تعديلها أو حذفها لا يمحو النسخ السابقة.","customConsentHint":"تُطبق التعليمات المحفوظة على النماذج المحلية والسحابية. لا تدخل معلومات حساسة.","exportHint":"نسخة JSON غير مشفرة وتشمل المسودة الحالية. احفظها بأمان.","replaceAllHint":"تحل الإعدادات المستوردة محل المسودة الحالية.","sharingUpgrade":"راجع البيانات القديمة. بعد حفظ الإصدار الجديد تصبح جميع الحقول المعبأة والتعليمات متاحة للنماذج.","upgradeTitle":"تحديث إعدادات الملف الشخصي","upgradeRollback":"يحفظ الإصدار 5 بعد المراجعة. احتفظ بنسخة أصلية قبل الترقية.","migrationAck":"راجعت البيانات وأوافق على سياسة الإتاحة الجديدة بعد الحفظ وإزالة إعدادات مساحات العمل القديمة.","migrationMasters":"لن تنتقل خيارات المشاركة القديمة."},"en":{"warning":"Stored locally without plugin-level encryption. Saving makes all populated information, preferences and custom instructions available to local and cloud models. Do not enter secrets or sensitive information.","accessHint":"All nonempty fields are available to the model after Save.","retention":"Earlier data may remain in conversation history, summaries, Harness logs and provider systems. Editing or deleting data does not erase earlier copies.","customConsentHint":"Saved instructions apply to local and cloud models. Do not enter sensitive information.","exportHint":"JSON backups are unencrypted and include the current draft. Store securely.","replaceAllHint":"Imported settings replace the current draft.","sharingUpgrade":"Review existing data. Saving the new version makes all populated information and custom instructions available to all models.","upgradeTitle":"Update profile settings","upgradeRollback":"Save upgrades settings to version 5. Keep an original copy before upgrading.","migrationAck":"I reviewed the data and agree to the new sharing behavior after Save and removal of old Workspace-specific settings.","migrationMasters":"Old sharing choices do not carry over."}}
+      const ru = {
+        "information": "Мои данные",
+        "instructions": "Инструкции агента",
+        "access": "Управление доступом",
+        "backup": "Резервное копирование и восстановление",
+        "privacy": "Конфиденциальность и безопасность",
+        "title": "Мой профиль",
+        "subtitle": "Единый профиль в активном профиле Harness",
+        "warning": "Данные хранятся локально без шифрования на уровне плагина. Не вводите пароли, ключи или конфиденциальные сведения.",
+        "language": "Язык интерфейса",
+        "preferredName": "Предпочитаемое имя",
+        "nationality": "Гражданство",
+        "gender": "Пол",
+        "male": "Мужской",
+        "female": "Женский",
+        "unspecified": "Предпочитаю не указывать",
+        "unified": "Единые настройки",
+        "unifiedHint": "Сохранённые настройки применяются на следующем поддерживаемом стандартном шаге независимо от рабочей области. Некоторые предустановки агента могут их переопределить.",
+        "personality": "Стиль общения",
+        "styleTone": "Стиль и тон",
+        "responseLanguage": "Язык ответа",
+        "characteristics": "Характеристики ответа",
+        "presets": "Предустановки поведения",
+        "customInstructions": "Пользовательские инструкции",
+        "sendCustom": "Разрешить отправку пользовательского текста выбранным моделям (включая облачные)",
+        "customConsentHint": "Текст может остаться в истории и использоваться повторно. Не вводите конфиденциальные данные.",
+        "less": "Меньше",
+        "neutral": "Сбалансировано",
+        "more": "Больше",
+        "characters": "символов",
+        "preferenceHint": "Необязательные настройки применяются после сохранения.",
+        "languageHint": "Язык ответа не зависит от языка интерфейса. Укажите предпочтения диалекта в пользовательских инструкциях.",
+        "previewHint": "Предпросмотр черновика данных, добавляемых после сохранения в поддерживаемых беседах. Предыдущие инструкции не удаляются из истории.",
+        "presetHint": "По умолчанию ничего не выбрано.",
+        "resetPreferences": "Сбросить настройки",
+        "effective": "Предпросмотр действующих инструкций",
+        "optIn": "Разрешить передачу личных данных модели",
+        "fieldPolicies": "Правила для полей",
+        "policiesHint": "Одно правило для каждого поля всего профиля.",
+        "private": "Личное",
+        "ask": "Сначала спросить",
+        "allow": "Разрешить",
+        "on": "Вкл.",
+        "off": "Выкл.",
+        "cloud": "Разрешить передачу личных данных облачным поставщикам",
+        "accessHint": "Выберите данные, которые хотите предоставить агенту, затем сохраните.",
+        "available": "Доступно агенту",
+        "sharedTitle": "Данные, доступные после сохранения",
+        "sharedNone": "Нет передаваемых данных.",
+        "retention": "Предыдущие раскрытые данные могут сохраняться в истории, журналах и системах поставщиков.",
+        "exportTitle": "Экспорт резервной копии",
+        "exportHint": "Резервная копия JSON не зашифрована и включает текущий черновик. Храните её безопасно.",
+        "download": "Скачать JSON",
+        "copy": "Копировать JSON",
+        "view": "Показать JSON",
+        "hideView": "Скрыть JSON",
+        "exportJson": "Резервная копия JSON",
+        "importTitle": "Импорт и восстановление",
+        "importHint": "Выберите файл JSON или вставьте JSON и проверьте. Ничего не сохраняется до нажатия «Сохранить изменения».",
+        "importFile": "Импортировать файл JSON",
+        "pasteJson": "Вставить JSON вручную",
+        "import": "Проверить резервную копию",
+        "cancelRestore": "Отменить восстановление",
+        "strategy": "Способ восстановления",
+        "replaceAll": "Заменить всё",
+        "replaceAllHint": "Импортированные настройки заменят текущий черновик.",
+        "reviewMerge": "Проверить и объединить",
+        "reviewMergeHint": "Сохраняет настройки, отсутствующие в копии. Проверьте объединённые инструкции и при необходимости отредактируйте. Пустое значение инструкции очищает текст.",
+        "previewTitle": "Предпросмотр восстановления",
+        "setting": "Настройка",
+        "current": "Текущий черновик",
+        "proposed": "После восстановления",
+        "interfaceLanguage": "Язык интерфейса",
+        "mergedLabel": "Объединённые инструкции (редактируемые)",
+        "importedInstructions": "Импортированные инструкции",
+        "none": "Нет",
+        "empty": "—",
+        "permissionsTitle": "Разрешения в резервной копии",
+        "restorePermissions": "Восстановить разрешения из копии",
+        "permissionsDefault": "При объединении сохраняются правила неизменённых полей. Изменённые поля становятся личными. При замене все поля становятся личными.",
+        "permissionsAck": "Применить эти правила ко всем моделям после сохранения.",
+        "permissionsLegacy": "В копии нет правил доступа для восстановления.",
+        "switchesOff": "Выключено после восстановления",
+        "replaceConfirm": "Я хочу заменить текущий черновик и сбросить отсутствующие в копии настройки до значений по умолчанию.",
+        "legacyEntries": "Настройки рабочих областей в копии, которые не будут восстановлены:",
+        "confirm": "Я проверил копию и хочу применить её к черновику.",
+        "applyRestore": "Применить восстановление к черновику",
+        "reviewReady": "Копия действительна. Проверьте предпросмотр и примените.",
+        "restoreApplied": "Восстановление применено только к черновику. Ничего не сохранено: нажмите «Сохранить изменения».",
+        "invalidJson": "Текст не является допустимым JSON.",
+        "unsupportedVersion": "Неподдерживаемая версия копии.",
+        "invalidPolicy": "Копия содержит недопустимое или неподдерживаемое правило.",
+        "instructionsTooLong": "Пользовательские инструкции в копии превышают 8192 символа. Ничего не обрезано и копия не применена.",
+        "invalidContent": "Содержимое копии недопустимо или содержит неизвестные поля.",
+        "mergeTooLong": "Объединённые инструкции превышают 8192 символа. Сократите их перед применением; автоматически ничего не обрезается.",
+        "fileTooLarge": "Файл превышает допустимый размер (3 000 000 байт).",
+        "fileReadFailed": "Не удалось прочитать файл.",
+        "copied": "JSON скопирован в буфер обмена.",
+        "copyFailed": "Не удалось скопировать. Покажите JSON и скопируйте вручную.",
+        "downloaded": "Загрузка началась. Убедитесь, что файл сохранён.",
+        "downloadFailed": "Загрузка недоступна. Используйте копирование или просмотр JSON.",
+        "migrationTitle": "Перенос настроек из 0.7.1",
+        "migrationHint": "Обнаружены настройки старого формата рабочих областей. Перенос сохраняет личные данные, язык интерфейса, общие настройки и инструкции. Сохранённые настройки не изменятся до нажатия кнопки сохранения.",
+        "migrationKept": "Настроек рабочих областей нет; ничего не удаляется.",
+        "migrationDiscard": "Следующие настройки не переносятся в единый профиль и удаляются при сохранении. Экспортируйте их заранее при необходимости:",
+        "migrationMasters": "Старые разрешения не переносятся.",
+        "workspaceId": "Идентификатор рабочей области",
+        "overrideCol": "Переопределение",
+        "policiesCol": "Правила",
+        "yes": "Да",
+        "no": "Нет",
+        "legacyJson": "Полные настройки 0.7.1 (JSON)",
+        "migrationAck": "Я проверил данные и согласен на переход после сохранения.",
+        "migration": "Настройки старой версии ожидают переноса. Проверьте и сохраните.",
+        "sharingUpgrade": "Проверьте старые данные перед переходом.",
+        "upgradeTitle": "Обновление настроек профиля",
+        "upgradeRollback": "Сохранение обновляет настройки до новой версии. Сохраните исходную копию.",
+        "reset": "Сбросить черновик",
+        "missing": "Не задано",
+        "noInstruction": "Нет инструкций.",
+        "save": "Сохранить изменения",
+        "reload": "Перезагрузить (отбросить черновик)",
+        "loading": "Чтение настроек…",
+        "unavailable": "Локальные настройки недоступны или недоступны для записи. Ничего не сохранено.",
+        "ready": "Настройки загружены.",
+        "saving": "Сохранение…",
+        "saved": "Сохранение подтверждено Harness.",
+        "failed": "Сохранение не подтверждено. Перезагрузите настройки перед повтором.",
+        "conflict": "Настройки изменены в другом окне. Перезагрузите и внесите изменения повторно.",
+        "invalid": "Недопустимые настройки или копия.",
+        "dirty": "Несохранённые изменения.",
+        "tooLarge": "Настройки слишком велики. Ничего не сохранено; изменения остаются в черновике.",
+        "reconnected": "Соединение сброшено. Черновик сохранён на странице: можно сохранить (Harness проверит ревизию) или перезагрузить.",
+        "discardWarning": "Перезагрузка отбросит несохранённые изменения. Чтобы сохранить их, сначала экспортируйте JSON в разделе резервного копирования.",
+        "discardConfirm": "Отбросить изменения и перезагрузить",
+        "discardCancel": "Продолжить редактирование",
+        "followDsh": "Следовать языку DSH"
+      }
+      const pt = {
+        "information": "Meus dados",
+        "instructions": "Instruções do agente",
+        "access": "Controle de acesso",
+        "backup": "Backup e restauração",
+        "privacy": "Privacidade e segurança",
+        "title": "Meu perfil",
+        "subtitle": "Perfil unificado no perfil ativo do Harness",
+        "warning": "Os dados são armazenados localmente sem criptografia própria do plugin. Não insira senhas, chaves ou informações sensíveis.",
+        "language": "Idioma da interface",
+        "preferredName": "Nome preferido",
+        "nationality": "Nacionalidade",
+        "gender": "Gênero",
+        "male": "Masculino",
+        "female": "Feminino",
+        "unspecified": "Prefiro não informar",
+        "unified": "Preferências unificadas",
+        "unifiedHint": "As preferências salvas se aplicam à próxima etapa nativa compatível, independentemente do espaço de trabalho. Algumas predefinições do agente podem substituí-las.",
+        "personality": "Personalidade",
+        "styleTone": "Estilo e tom",
+        "responseLanguage": "Idioma da resposta",
+        "characteristics": "Características da resposta",
+        "presets": "Predefinições de comportamento",
+        "customInstructions": "Instruções personalizadas",
+        "sendCustom": "Permitir envio de texto personalizado aos modelos selecionados (incluindo nuvem)",
+        "customConsentHint": "O texto pode permanecer no histórico e ser reutilizado. Não inclua dados sensíveis.",
+        "less": "Menos",
+        "neutral": "Equilibrado",
+        "more": "Mais",
+        "characters": "caracteres",
+        "preferenceHint": "As opções são facultativas e se aplicam após salvar.",
+        "languageHint": "O idioma da resposta é independente do idioma da interface. Especifique preferências de dialeto nas instruções personalizadas.",
+        "previewHint": "Prévia do rascunho do conteúdo enviado após salvar em conversas compatíveis. Instruções anteriores não são apagadas do histórico.",
+        "presetHint": "Nenhuma selecionada por padrão.",
+        "resetPreferences": "Redefinir preferências",
+        "effective": "Prévia das instruções efetivas",
+        "optIn": "Permitir compartilhar dados pessoais com o modelo",
+        "fieldPolicies": "Políticas por campo",
+        "policiesHint": "Uma política por campo para todo o perfil.",
+        "private": "Privado",
+        "ask": "Perguntar primeiro",
+        "allow": "Permitir",
+        "on": "Ativado",
+        "off": "Desativado",
+        "cloud": "Permitir compartilhamento de dados pessoais com provedores em nuvem",
+        "accessHint": "Marque as informações que deseja disponibilizar ao agente e salve.",
+        "available": "Disponível ao agente",
+        "sharedTitle": "Informações disponíveis após salvar",
+        "sharedNone": "Nada é compartilhado.",
+        "retention": "Divulgações anteriores podem permanecer no histórico, nos registros e nos sistemas de provedores.",
+        "exportTitle": "Exportar backup",
+        "exportHint": "O backup JSON não é criptografado e inclui o rascunho atual. Guarde-o com segurança.",
+        "download": "Baixar arquivo JSON",
+        "copy": "Copiar JSON",
+        "view": "Ver JSON",
+        "hideView": "Ocultar JSON",
+        "exportJson": "Backup JSON",
+        "importTitle": "Importar e restaurar",
+        "importHint": "Escolha um arquivo JSON ou cole o conteúdo e revise. Nada é salvo até clicar em Salvar alterações.",
+        "importFile": "Importar arquivo JSON",
+        "pasteJson": "Colar JSON manualmente",
+        "import": "Revisar backup",
+        "cancelRestore": "Cancelar restauração",
+        "strategy": "Estratégia de restauração",
+        "replaceAll": "Substituir tudo",
+        "replaceAllHint": "As configurações importadas substituem o rascunho atual.",
+        "reviewMerge": "Revisar e mesclar",
+        "reviewMergeHint": "Mantém as configurações omitidas pelo backup. Revise e edite as instruções mescladas se necessário. Um valor vazio limpa as instruções.",
+        "previewTitle": "Prévia da restauração",
+        "setting": "Configuração",
+        "current": "Rascunho atual",
+        "proposed": "Após restaurar",
+        "interfaceLanguage": "Idioma da interface",
+        "mergedLabel": "Instruções mescladas (editáveis)",
+        "importedInstructions": "Instruções importadas",
+        "none": "Nenhum",
+        "empty": "—",
+        "permissionsTitle": "Permissões salvas no backup",
+        "restorePermissions": "Restaurar permissões do backup",
+        "permissionsDefault": "A mesclagem mantém as escolhas de campos inalterados. Campos alterados começam privados. A substituição deixa todos privados.",
+        "permissionsAck": "Quero aplicar essas escolhas a todos os modelos após salvar.",
+        "permissionsLegacy": "Este backup não tem escolhas de compartilhamento para restaurar.",
+        "switchesOff": "Desativado após restaurar",
+        "replaceConfirm": "Quero substituir meu rascunho atual e redefinir ao padrão as configurações omitidas no backup.",
+        "legacyEntries": "Configurações de espaços de trabalho no backup que não serão restauradas:",
+        "confirm": "Revisei o backup e quero aplicá-lo ao rascunho.",
+        "applyRestore": "Aplicar restauração ao rascunho",
+        "reviewReady": "Backup válido. Revise a prévia e aplique.",
+        "restoreApplied": "Restauração aplicada apenas ao rascunho. Nada foi salvo: clique em Salvar alterações.",
+        "invalidJson": "O texto não é um JSON válido.",
+        "unsupportedVersion": "Versão do backup não compatível.",
+        "invalidPolicy": "O backup contém uma política inválida ou não compatível.",
+        "instructionsTooLong": "As instruções no backup excedem 8192 caracteres. Nada foi truncado e o backup não foi aplicado.",
+        "invalidContent": "O conteúdo do backup é inválido ou contém campos desconhecidos.",
+        "mergeTooLong": "As instruções mescladas excedem 8192 caracteres. Reduza antes de aplicar; nada é truncado automaticamente.",
+        "fileTooLarge": "O arquivo excede o limite permitido (3.000.000 bytes).",
+        "fileReadFailed": "Não foi possível ler o arquivo.",
+        "copied": "JSON copiado para a área de transferência.",
+        "copyFailed": "Não foi possível copiar. Use Ver JSON e copie manualmente.",
+        "downloaded": "Download iniciado. Verifique se o arquivo foi salvo.",
+        "downloadFailed": "Download indisponível. Use Copiar JSON ou Ver JSON.",
+        "migrationTitle": "Migrar configurações da versão 0.7.1",
+        "migrationHint": "Foram encontradas configurações do formato anterior por espaço de trabalho. A migração mantém os dados pessoais, o idioma da interface, as preferências globais e as instruções. As configurações salvas não mudam até clicar em Salvar alterações.",
+        "migrationKept": "Não há configurações específicas de espaços de trabalho; nada será removido.",
+        "migrationDiscard": "As seguintes configurações não migram para o perfil unificado e serão removidas ao salvar. Exporte-as antes se quiser mantê-las:",
+        "migrationMasters": "As escolhas antigas de compartilhamento não serão migradas.",
+        "workspaceId": "ID do espaço de trabalho",
+        "overrideCol": "Substituição",
+        "policiesCol": "Políticas",
+        "yes": "Sim",
+        "no": "Não",
+        "legacyJson": "Configurações completas 0.7.1 (JSON)",
+        "migrationAck": "Revisei os dados e concordo com a migração após salvar.",
+        "migration": "Configurações de uma versão anterior aguardam migração. Revise e salve.",
+        "sharingUpgrade": "Revise os dados antigos antes da atualização.",
+        "upgradeTitle": "Atualizar configurações do perfil",
+        "upgradeRollback": "Salvar atualiza as configurações para a nova versão. Guarde uma cópia original.",
+        "reset": "Redefinir rascunho",
+        "missing": "Não definido",
+        "noInstruction": "Sem instruções.",
+        "save": "Salvar alterações",
+        "reload": "Recarregar (descartar rascunho)",
+        "loading": "Lendo configurações…",
+        "unavailable": "Configurações locais indisponíveis ou sem permissão de gravação. Nada foi salvo.",
+        "ready": "Configurações carregadas.",
+        "saving": "Salvando…",
+        "saved": "Salvamento confirmado pelo Harness.",
+        "failed": "Salvamento não confirmado. Recarregue para verificar antes de tentar novamente.",
+        "conflict": "As configurações mudaram em outra janela. Recarregue e reaplique as alterações.",
+        "invalid": "Configurações ou backup inválidos.",
+        "dirty": "Alterações não salvas.",
+        "tooLarge": "Configurações grandes demais para salvar. Nada foi salvo; as alterações permanecem no rascunho.",
+        "reconnected": "A conexão foi reiniciada. O rascunho permanece nesta página: salve (o Harness verifica a revisão) ou recarregue.",
+        "discardWarning": "Recarregar descartará alterações não salvas. Para mantê-las, exporte antes um backup JSON em Backup e restauração.",
+        "discardConfirm": "Descartar alterações e recarregar",
+        "discardCancel": "Continuar editando",
+        "followDsh": "Seguir o idioma do DSH"
+      }
+      const uiDictionaries={ar,en,es,fr,de,zh,ja,ru,pt}
+      const sharingCopy = {"ar":{"warning":"تُحفظ البيانات محليًا دون تشفير خاص بالإضافة. بعد الحفظ تُتاح جميع المعلومات المعبأة والتفضيلات والتعليمات للنماذج المحلية والسحابية. لا تدخل أسرارًا أو معلومات حساسة.","accessHint":"جميع الحقول غير الفارغة متاحة للنموذج بعد الحفظ.","retention":"قد تبقى البيانات السابقة في سجل المحادثة والملخصات وسجلات Harness وأنظمة المزود. تعديلها أو حذفها لا يمحو النسخ السابقة.","customConsentHint":"تُطبق التعليمات المحفوظة على النماذج المحلية والسحابية. لا تدخل معلومات حساسة.","exportHint":"نسخة JSON غير مشفرة وتشمل المسودة الحالية. احفظها بأمان.","replaceAllHint":"تحل الإعدادات المستوردة محل المسودة الحالية.","sharingUpgrade":"راجع البيانات القديمة. بعد حفظ الإصدار الجديد تصبح جميع الحقول المعبأة والتعليمات متاحة للنماذج.","upgradeTitle":"تحديث إعدادات الملف الشخصي","upgradeRollback":"يحفظ الإصدار 5 بعد المراجعة. احتفظ بنسخة أصلية قبل الترقية.","migrationAck":"راجعت البيانات وأوافق على سياسة الإتاحة الجديدة بعد الحفظ وإزالة إعدادات مساحات العمل القديمة.","migrationMasters":"لن تنتقل خيارات المشاركة القديمة."},"en":{"warning":"Stored locally without plugin-level encryption. Saving makes all populated information, preferences and custom instructions available to local and cloud models. Do not enter secrets or sensitive information.","accessHint":"All nonempty fields are available to the model after Save.","retention":"Earlier data may remain in conversation history, summaries, Harness logs and provider systems. Editing or deleting data does not erase earlier copies.","customConsentHint":"Saved instructions apply to local and cloud models. Do not enter sensitive information.","exportHint":"JSON backups are unencrypted and include the current draft. Store securely.","replaceAllHint":"Imported settings replace the current draft.","sharingUpgrade":"Review existing data. Saving the new version makes all populated information and custom instructions available to all models.","upgradeTitle":"Update profile settings","upgradeRollback":"Save upgrades settings to version 5. Keep an original copy before upgrading.","migrationAck":"I reviewed the data and agree to the new sharing behavior after Save and removal of old Workspace-specific settings.","migrationMasters":"Old sharing choices do not carry over."},"zh":{"warning":"数据在本地保存，插件不提供加密。保存后，所有已填写的信息、偏好和自定义指令均可供本地和云端模型使用。请勿输入秘密或敏感信息。","accessHint":"保存后，所有非空字段均可供模型使用。","retention":"较早的数据可能保留在会话历史、摘要、Harness 日志及提供商系统中。编辑或删除数据不会清除已有副本。","customConsentHint":"已保存的指令适用于本地和云端模型。请勿输入敏感信息。","exportHint":"JSON 备份未加密，包含当前草稿。请妥善保存。","replaceAllHint":"导入的设置将替换当前草稿。","sharingUpgrade":"请检查已有数据。保存新版本后，所有已填写的信息和自定义指令均可供所有模型使用。","upgradeTitle":"更新资料设置","upgradeRollback":"保存会将设置升级到版本 5。升级前保留原始副本。","migrationAck":"我已检查数据，同意保存后的新共享方式及移除旧工作区专属设置。","migrationMasters":"旧共享选项不会保留。"},"es":{"warning":"Los datos se guardan localmente sin cifrado propio del complemento. Al guardar, todos los datos completados, preferencias e instrucciones personalizadas estarán disponibles para modelos locales y en la nube. No introduzcas secretos ni información sensible.","accessHint":"Todos los campos no vacíos estarán disponibles para el modelo después de guardar.","retention":"Los datos anteriores pueden permanecer en el historial, resúmenes, registros de Harness y sistemas de proveedores. Editar o eliminar no borra las copias anteriores.","customConsentHint":"Las instrucciones guardadas se aplican a modelos locales y en la nube. No introduzcas información sensible.","exportHint":"Las copias JSON no están cifradas e incluyen el borrador actual. Guárdalas de forma segura.","replaceAllHint":"Los ajustes importados sustituyen el borrador actual.","sharingUpgrade":"Revisa los datos existentes. Al guardar la nueva versión, todos los datos completados y las instrucciones personalizadas estarán disponibles para todos los modelos.","upgradeTitle":"Actualizar ajustes del perfil","upgradeRollback":"Guardar actualiza los ajustes a la versión 5. Conserva una copia original antes de actualizar.","migrationAck":"He revisado los datos y acepto el nuevo comportamiento de uso compartido tras guardar y la eliminación de los ajustes específicos de espacios de trabajo anteriores.","migrationMasters":"Las opciones de uso compartido antiguas no se conservan."},"fr":{"warning":"Les données sont stockées localement sans chiffrement propre au module. L’enregistrement rend toutes les informations renseignées, préférences et instructions personnalisées accessibles aux modèles locaux et cloud. Ne saisissez ni secrets ni informations sensibles.","accessHint":"Tous les champs non vides sont accessibles au modèle après enregistrement.","retention":"Les données antérieures peuvent subsister dans l’historique, les résumés, les journaux Harness et les systèmes des fournisseurs. Les modifier ou les supprimer n’efface pas les copies antérieures.","customConsentHint":"Les instructions enregistrées s’appliquent aux modèles locaux et cloud. Ne saisissez pas d’informations sensibles.","exportHint":"Les sauvegardes JSON ne sont pas chiffrées et incluent le brouillon actuel. Conservez-les en lieu sûr.","replaceAllHint":"Les paramètres importés remplacent le brouillon actuel.","sharingUpgrade":"Vérifiez les données existantes. L’enregistrement de la nouvelle version rend toutes les informations renseignées et instructions personnalisées accessibles à tous les modèles.","upgradeTitle":"Mettre à jour les paramètres du profil","upgradeRollback":"L’enregistrement met les paramètres à niveau vers la version 5. Gardez une copie originale avant la mise à niveau.","migrationAck":"J’ai vérifié les données et j’accepte le nouveau partage après enregistrement ainsi que la suppression des anciens paramètres propres aux espaces de travail.","migrationMasters":"Les anciens choix de partage ne sont pas conservés."},"de":{"warning":"Lokal ohne Verschlüsselung auf Plug-in-Ebene gespeichert. Beim Speichern werden alle ausgefüllten Informationen, Einstellungen und eigenen Anweisungen für lokale und Cloud-Modelle verfügbar. Geben Sie keine Geheimnisse oder sensiblen Daten ein.","accessHint":"Alle nicht leeren Felder stehen dem Modell nach dem Speichern zur Verfügung.","retention":"Frühere Daten können in Gesprächsverlauf, Zusammenfassungen, Harness-Protokollen und Anbietersystemen verbleiben. Bearbeiten oder Löschen entfernt keine früheren Kopien.","customConsentHint":"Gespeicherte Anweisungen gelten für lokale und Cloud-Modelle. Geben Sie keine sensiblen Informationen ein.","exportHint":"JSON-Sicherungen sind unverschlüsselt und enthalten den aktuellen Entwurf. Sicher aufbewahren.","replaceAllHint":"Importierte Einstellungen ersetzen den aktuellen Entwurf.","sharingUpgrade":"Prüfen Sie vorhandene Daten. Beim Speichern der neuen Version werden alle ausgefüllten Informationen und eigenen Anweisungen für alle Modelle verfügbar.","upgradeTitle":"Profileinstellungen aktualisieren","upgradeRollback":"Speichern aktualisiert die Einstellungen auf Version 5. Bewahren Sie vor dem Upgrade eine Originalkopie auf.","migrationAck":"Ich habe die Daten geprüft und stimme dem neuen Freigabeverhalten nach dem Speichern und dem Entfernen alter arbeitsbereichsspezifischer Einstellungen zu.","migrationMasters":"Alte Freigabeeinstellungen werden nicht übernommen."},"ja":{"warning":"データはプラグイン独自の暗号化なしでローカルに保存されます。保存すると入力済みのすべての情報、設定、カスタム指示がローカルおよびクラウドモデルで利用可能になります。秘密や機密情報を入力しないでください。","accessHint":"保存後は空でないすべての項目をモデルが利用できます。","retention":"以前のデータは会話履歴、要約、Harness のログ、プロバイダーのシステムに残る場合があります。編集や削除で以前のコピーは消去されません。","customConsentHint":"保存した指示はローカルとクラウドのモデルに適用されます。機密情報は入力しないでください。","exportHint":"JSON バックアップは暗号化されず、現在の下書きを含みます。安全に保管してください。","replaceAllHint":"インポートした設定は現在の下書きを置き換えます。","sharingUpgrade":"既存のデータを確認してください。新バージョンを保存すると入力済みの情報とカスタム指示がすべてのモデルで利用可能になります。","upgradeTitle":"プロフィール設定を更新","upgradeRollback":"保存すると設定がバージョン5になります。更新前に元のコピーを保管してください。","migrationAck":"データを確認し、保存後の新しい共有方式と旧ワークスペース固有設定の削除に同意します。","migrationMasters":"以前の共有設定は引き継がれません。"},"ru":{"warning":"Данные хранятся локально без шифрования на уровне плагина. После сохранения все заполненные сведения, настройки и пользовательские инструкции доступны локальным и облачным моделям. Не вводите секреты или конфиденциальные данные.","accessHint":"После сохранения все непустые поля доступны модели.","retention":"Предыдущие данные могут остаться в истории бесед, сводках, журналах Harness и системах поставщиков. Изменение или удаление не стирает предыдущие копии.","customConsentHint":"Сохранённые инструкции применяются к локальным и облачным моделям. Не вводите конфиденциальные сведения.","exportHint":"Копии JSON не зашифрованы и содержат текущий черновик. Храните безопасно.","replaceAllHint":"Импортированные настройки заменят текущий черновик.","sharingUpgrade":"Проверьте имеющиеся данные. После сохранения новой версии все заполненные сведения и пользовательские инструкции доступны всем моделям.","upgradeTitle":"Обновить настройки профиля","upgradeRollback":"Сохранение обновляет настройки до версии 5. Сохраните исходную копию перед обновлением.","migrationAck":"Я проверил данные и согласен с новым режимом передачи после сохранения и удалением старых настроек рабочих областей.","migrationMasters":"Старые настройки передачи данных не переносятся."},"pt":{"warning":"Armazenado localmente sem criptografia própria do plugin. Salvar disponibiliza todas as informações preenchidas, preferências e instruções personalizadas para modelos locais e na nuvem. Não insira segredos nem informações sensíveis.","accessHint":"Todos os campos não vazios ficam disponíveis ao modelo após salvar.","retention":"Dados anteriores podem permanecer no histórico de conversas, resumos, registros do Harness e sistemas de provedores. Editar ou excluir não apaga cópias anteriores.","customConsentHint":"As instruções salvas se aplicam a modelos locais e na nuvem. Não insira informações sensíveis.","exportHint":"Backups JSON não são criptografados e incluem o rascunho atual. Guarde-os com segurança.","replaceAllHint":"As configurações importadas substituem o rascunho atual.","sharingUpgrade":"Revise os dados existentes. Salvar a nova versão disponibiliza todas as informações preenchidas e instruções personalizadas a todos os modelos.","upgradeTitle":"Atualizar configurações do perfil","upgradeRollback":"Salvar atualiza as configurações para a versão 5. Guarde uma cópia original antes da atualização.","migrationAck":"Revisei os dados e concordo com o novo comportamento de compartilhamento após salvar e com a remoção das configurações antigas específicas de espaços de trabalho.","migrationMasters":"As escolhas antigas de compartilhamento não são mantidas."}}
       const t = key => (sharingCopy[language]||sharingCopy.en)[key] || (uiDictionaries[language]||en)[key] || en[key] || key
       const rtl = language === 'ar'
       const surface = { border:'1px solid rgba(128,128,128,.3)', borderRadius:13,
@@ -2034,6 +3289,86 @@ window.__ModuleLoader__.load({
             "action": "実用的な解決策と次の行動を優先します。",
             "code": "コードの品質、安全性、性能、テスト範囲を確認します。",
             "humanizer": "文章の編集では事実、引用、不確実性を維持し自然な表現にします。"
+          }
+        },
+        "ru": {
+          "styles": {
+            "default": "По умолчанию",
+            "professional": "Профессиональный",
+            "friendly": "Дружелюбный",
+            "candid": "Прямой",
+            "creative": "Творческий",
+            "efficient": "Эффективный",
+            "critical": "Критический",
+            "technical": "Технический"
+          },
+          "traits": {
+            "warmth": "Доброжелательность",
+            "enthusiasm": "Энтузиазм",
+            "structure": "Заголовки и списки",
+            "emoji": "Эмодзи",
+            "detail": "Подробность",
+            "critical": "Критическое мышление"
+          },
+          "presets": {
+            "critical": "Критическое мышление",
+            "no-fluff": "Без лишних слов",
+            "grill-me": "Уточняющие вопросы",
+            "evidence": "Сначала доказательства",
+            "steps": "По шагам",
+            "action": "Ориентация на действия",
+            "code": "Проверка кода",
+            "humanizer": "Естественный текст"
+          },
+          "presetDescriptions": {
+            "critical": "Проверять слабые предположения вместо безусловного согласия.",
+            "no-fluff": "Избегать лишних слов и ненужной похвалы.",
+            "grill-me": "Уточнять требования и важные риски перед сложными решениями.",
+            "evidence": "Различать доказательства, предположения и неопределённость; при необходимости ссылаться на надёжные источники.",
+            "steps": "Разбивать сложные задачи на практические шаги.",
+            "action": "Предлагать практические решения и конкретные следующие действия.",
+            "code": "Проверять качество, безопасность, производительность и тестирование кода.",
+            "humanizer": "При редактировании сохранять факты, цитаты и неопределённость, улучшая естественность текста."
+          }
+        },
+        "pt": {
+          "styles": {
+            "default": "Padrão",
+            "professional": "Profissional",
+            "friendly": "Amigável",
+            "candid": "Direto",
+            "creative": "Criativo",
+            "efficient": "Eficiente",
+            "critical": "Crítico",
+            "technical": "Técnico"
+          },
+          "traits": {
+            "warmth": "Cordialidade",
+            "enthusiasm": "Entusiasmo",
+            "structure": "Títulos e listas",
+            "emoji": "Emojis",
+            "detail": "Detalhamento",
+            "critical": "Pensamento crítico"
+          },
+          "presets": {
+            "critical": "Pensamento crítico",
+            "no-fluff": "Sem enrolação",
+            "grill-me": "Perguntas essenciais",
+            "evidence": "Evidências primeiro",
+            "steps": "Passo a passo",
+            "action": "Orientado à ação",
+            "code": "Revisão de código",
+            "humanizer": "Texto natural"
+          },
+          "presetDescriptions": {
+            "critical": "Questione pressupostos frágeis em vez de concordar automaticamente.",
+            "no-fluff": "Evite excesso de palavras e elogios desnecessários.",
+            "grill-me": "Esclareça requisitos e riscos importantes antes de decisões complexas.",
+            "evidence": "Diferencie evidências, hipóteses e incertezas; cite fontes confiáveis quando adequado.",
+            "steps": "Divida tarefas complexas em etapas práticas.",
+            "action": "Priorize soluções práticas e próximos passos concretos.",
+            "code": "Avalie qualidade, segurança, desempenho e cobertura de testes do código.",
+            "humanizer": "Ao editar, preserve fatos, citações e incertezas e torne o texto natural."
           }
         }
       }
@@ -2332,8 +3667,7 @@ window.__ModuleLoader__.load({
             alignItems:'center',justifyContent:'space-between'}},
             h('div',null,h('h1',{style:{margin:'0 0 4px',fontSize:'clamp(22px,3vw,32px)'}},t('title')),
               h('p',{style:{margin:'0 0 12px',opacity:.7}},t('subtitle'))),
-            h('fieldset',{disabled:!editable,style:{width:145,border:0,padding:0,margin:0}},dropdown('language',t('language'),record.locale,
-              [['auto',t('followDsh')],['en','English'],['ar','العربية'],['zh','中文'],['es','Español'],['fr','Français'],['de','Deutsch'],['ja','日本語']],setLanguage))),
+            h('p',{id:'pp-language',style:{...muted,margin:0}},t('language')+': '+t('followDsh'))),
           notice,
           upgradeCard,
           h('div',{style:{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',marginBottom:12}},
@@ -2377,26 +3711,117 @@ window.__ModuleLoader__.load({
 
     // Contains a Personal Profile render failure inside the page. Without it the
     // Host Slot boundary retires the `main` entry and the content area is blank.
+    const profileSurfaceCopy = {
+      "en": [
+        "My Profile",
+        "My Profile could not be displayed. No settings were saved or changed.",
+        "Retry",
+        "My Profile — local settings",
+        "One unified profile: Preferred name, Nationality, Gender, response preferences and optional Custom Instructions.",
+        "Saved in the active Harness Profile without plugin-level encryption. Open My Profile to edit. Saved response preferences apply to supported native agent steps.",
+        "Saved nonempty details and instructions are available to local and cloud models. Earlier copies can remain in history."
+      ],
+      "ar": [
+        "الملف الشخصي",
+        "تعذر عرض صفحة الملف الشخصي. لم يتم حفظ أو تغيير أي إعداد.",
+        "إعادة المحاولة",
+        "الملف الشخصي — إعدادات محلية",
+        "ملف شخصي موحّد: الاسم المفضل والجنسية والجنس وتفضيلات الرد والتعليمات المخصصة الاختيارية.",
+        "يُحفظ في ملف Harness النشط دون تشفير خاص بالإضافة. افتح الملف الشخصي للتعديل. تطبق تفضيلات الرد المحفوظة في خطوات الوكيل الأصلية المدعومة.",
+        "تتاح البيانات غير الفارغة والتعليمات المحفوظة للموديلات المحلية والسحابية. قد تبقى النسخ السابقة في السجل."
+      ],
+      "zh": [
+        "我的资料",
+        "无法显示个人资料。未保存或更改任何设置。",
+        "重试",
+        "我的资料 — 本地设置",
+        "统一资料：首选姓名、国籍、性别、回复偏好及可选自定义指令。",
+        "保存在当前 Harness 配置文件中，插件不提供加密。打开我的资料进行编辑。保存的回复偏好适用于受支持的原生代理步骤。",
+        "保存的非空资料和指令可供本地及云端模型使用。较早的副本可能保留在历史记录中。"
+      ],
+      "es": [
+        "Mi perfil",
+        "No se pudo mostrar el perfil. No se guardó ni cambió ningún ajuste.",
+        "Reintentar",
+        "Mi perfil — ajustes locales",
+        "Perfil unificado: nombre preferido, nacionalidad, género, preferencias de respuesta e instrucciones personalizadas opcionales.",
+        "Se guarda en el perfil activo de Harness sin cifrado propio del complemento. Abre Mi perfil para editar. Las preferencias guardadas se aplican a los pasos nativos del agente compatibles.",
+        "Los datos no vacíos y las instrucciones guardadas están disponibles para modelos locales y en la nube. Las copias anteriores pueden permanecer en el historial."
+      ],
+      "fr": [
+        "Mon profil",
+        "Impossible d’afficher le profil. Aucun paramètre n’a été enregistré ni modifié.",
+        "Réessayer",
+        "Mon profil — paramètres locaux",
+        "Profil unifié : nom préféré, nationalité, genre, préférences de réponse et instructions personnalisées facultatives.",
+        "Enregistré dans le profil Harness actif sans chiffrement propre au module. Ouvrez Mon profil pour modifier. Les préférences enregistrées s’appliquent aux étapes natives de l’agent prises en charge.",
+        "Les informations non vides et instructions enregistrées sont accessibles aux modèles locaux et cloud. Les copies antérieures peuvent subsister dans l’historique."
+      ],
+      "de": [
+        "Mein Profil",
+        "Das Profil konnte nicht angezeigt werden. Es wurden keine Einstellungen gespeichert oder geändert.",
+        "Erneut versuchen",
+        "Mein Profil — lokale Einstellungen",
+        "Einheitliches Profil: bevorzugter Name, Nationalität, Geschlecht, Antwortpräferenzen und optionale eigene Anweisungen.",
+        "Im aktiven Harness-Profil ohne Plug-in-Verschlüsselung gespeichert. Öffnen Sie Mein Profil zur Bearbeitung. Gespeicherte Antwortpräferenzen gelten für unterstützte native Agentenschritte.",
+        "Gespeicherte nicht leere Angaben und Anweisungen stehen lokalen und Cloud-Modellen zur Verfügung. Frühere Kopien können im Verlauf verbleiben."
+      ],
+      "ja": [
+        "マイプロフィール",
+        "プロフィールを表示できませんでした。設定の保存や変更は行われていません。",
+        "再試行",
+        "マイプロフィール — ローカル設定",
+        "統一プロフィール：希望する名前、国籍、性別、回答設定、任意のカスタム指示。",
+        "現在の Harness プロファイルにプラグイン独自の暗号化なしで保存されます。編集するにはマイプロフィールを開いてください。保存した回答設定は対応する標準エージェント処理に適用されます。",
+        "保存された空でない情報と指示はローカルおよびクラウドモデルで利用可能です。以前のコピーは履歴に残る場合があります。"
+      ],
+      "ru": [
+        "Мой профиль",
+        "Не удалось отобразить профиль. Настройки не были сохранены или изменены.",
+        "Повторить",
+        "Мой профиль — локальные настройки",
+        "Единый профиль: предпочитаемое имя, гражданство, пол, настройки ответов и необязательные пользовательские инструкции.",
+        "Сохраняется в активном профиле Harness без шифрования на уровне плагина. Откройте профиль для редактирования. Сохранённые настройки ответов применяются на поддерживаемых стандартных шагах агента.",
+        "Сохранённые непустые сведения и инструкции доступны локальным и облачным моделям. Предыдущие копии могут остаться в истории."
+      ],
+      "pt": [
+        "Meu perfil",
+        "Não foi possível exibir o perfil. Nenhuma configuração foi salva ou alterada.",
+        "Tentar novamente",
+        "Meu perfil — configurações locais",
+        "Perfil unificado: nome preferido, nacionalidade, gênero, preferências de resposta e instruções personalizadas opcionais.",
+        "Salvo no perfil ativo do Harness sem criptografia própria do plugin. Abra Meu perfil para editar. As preferências salvas se aplicam às etapas nativas do agente compatíveis.",
+        "Dados não vazios e instruções salvas ficam disponíveis para modelos locais e na nuvem. Cópias anteriores podem permanecer no histórico."
+      ]
+    }
+    const profileSurfaceLanguage = snapshot => suiteNativeUiLanguage(snapshot, ['ru', 'pt'])
+    function ProfileSurfaceError({localeSource,retry}) {
+      const language=useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
+      const [title,message,action]=profileSurfaceCopy[language]
+      return h('div',{'data-personal-profile-error':'',role:'alert',lang:language,dir:language==='ar'?'rtl':'ltr',
+        style:{padding:'max(var(--dsh-frame-top-clearance, 0px), 28px) clamp(18px,4vw,56px)',lineHeight:1.6}},
+        h('h1',{style:{fontSize:22,margin:'0 0 8px'}},title),
+        h('p',null,message),
+        h('button',{type:'button',onClick:retry,style:{border:'1px solid rgba(128,128,128,.35)',borderRadius:8,padding:'9px 13px',font:'inherit',background:'rgba(128,128,128,.08)',color:'inherit',cursor:'pointer'}},action))
+    }
     const ProfileErrorBoundary=typeof React.Component==='function'?class extends React.Component{
       constructor(props){super(props);this.state={failed:false}}
       // No logging: profile code never writes to the console (privacy policy).
       static getDerivedStateFromError(){return {failed:true}}
       render(){
         if(!this.state.failed)return this.props.children
-        return h('div',{'data-personal-profile-error':'',role:'alert',style:{padding:'max(var(--dsh-frame-top-clearance, 0px), 28px) clamp(18px,4vw,56px)',lineHeight:1.6}},
-          h('h1',{style:{fontSize:22,margin:'0 0 8px'}},'My Profile — الملف الشخصي'),
-          h('p',{dir:'rtl',lang:'ar'},'تعذر عرض صفحة الملف الشخصي. لم يتم حفظ أو تغيير أي إعداد.'),
-          h('p',{lang:'en'},'My Profile could not be displayed. No settings were saved or changed.'),
-          h('button',{type:'button',onClick:()=>this.setState({failed:false}),style:{border:'1px solid rgba(128,128,128,.35)',borderRadius:8,padding:'9px 13px',font:'inherit',background:'rgba(128,128,128,.08)',color:'inherit',cursor:'pointer'}},'Retry — إعادة المحاولة'))
+        return h(ProfileSurfaceError,{localeSource:this.props.localeSource,retry:()=>this.setState({failed:false})})
       }
     }:null
 
-    function ProfileDraft() {
-      return h('section',{'data-personal-profile-draft':'',style:{borderTop:border,padding:'20px 0'}},
-        h('h3',null,'My Profile — local settings'),
-        h('p',null,'One unified profile: Preferred name, Nationality, Gender, response preferences and optional Custom Instructions.'),
-        h('p',null,'Saved in the active Harness Profile without plugin-level encryption. Open My Profile to edit. Saved response preferences apply to supported native agent steps.'),
-        h('p',null,'Saved nonempty details and instructions are available to local and cloud models. Earlier copies can remain in history.'))
+    function ProfileDraft({localeSource}) {
+      const language=useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
+      const copy=profileSurfaceCopy[language]
+      return h('section',{'data-personal-profile-draft':'',lang:language,dir:language==='ar'?'rtl':'ltr',style:{borderTop:border,padding:'20px 0'}},
+        h('h3',null,copy[3]),
+        h('p',null,copy[4]),
+        h('p',null,copy[5]),
+        h('p',null,copy[6]))
     }
     const PROFILE_MODULE = TYPE + '/personal-profile'
     /** The Host's own enablement of the Profile row on the subject page; false when it says Off. */
@@ -2420,8 +3845,8 @@ window.__ModuleLoader__.load({
         const connectionSource={getSnapshot:()=>generation,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn)}}
         ctx.on('connection/reset',()=>{generation++;for(const fn of [...listeners])fn()})
         const settings=ctx.remote.settings
-        // The optional public DSH Locale service drives the UI only while the
-        // profile preference is 'auto'. Never write to DSH's locale preference.
+        // The public DSH Locale service owns display language. Preserve legacy
+        // record.locale for backup compatibility; never write to DSH locale here.
         const hostLocale = typeof ctx.get === 'function' ? ctx.get('locale') : undefined
         const fallbackLocale = Object.freeze({active:'en',revision:0})
         const localeSource = hostLocale && typeof hostLocale.getSnapshot==='function' &&
@@ -2430,12 +3855,12 @@ window.__ModuleLoader__.load({
           : {getSnapshot:()=>fallbackLocale,subscribe:()=>()=>{}}
         function ProfileSlot(props) {
           const page=h(PersonalProfilePage,{settings,connectionSource,localeSource,useRemoteAccess:props?.useRemoteAccess})
-          return ProfileErrorBoundary?h(ProfileErrorBoundary,null,page):page
+          return ProfileErrorBoundary?h(ProfileErrorBoundary,{localeSource},page):page
         }
         // Native Settings navigation replaces the global sidebar entry. Keep
         // the stable panel id and Host namespace for existing saved profiles.
         ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section', id: PROFILE_PANEL_ID, label: 'My Profile', order: 40,
+          name: 'settings.section', id: PROFILE_PANEL_ID, label: () => profileSurfaceCopy[profileSurfaceLanguage(localeSource.getSnapshot())][0], order: 40,
         }, ProfileSlot))
         ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
           name: 'settings.section.icon', id: PROFILE_PANEL_ID,
@@ -2444,7 +3869,7 @@ window.__ModuleLoader__.load({
           name: 'plugins.detail.section', id: 'abinadwan-profile-draft', order: 40,
         }, ({ subject }) => ((subject?.kind === 'bundle' && subject.pkg?.name === TYPE) ||
           (subject?.kind === 'row' && subject.row?.moduleName === PROFILE_MODULE)) && profileRowEnabled(subject)
-          ? h(ProfileDraft) : null))
+          ? h(ProfileDraft,{localeSource}) : null))
       },
     }
     const suiteWatch = source => React.useSyncExternalStore(
@@ -2662,9 +4087,641 @@ window.__ModuleLoader__.load({
         "Effort changed.": "تم تغيير مستوى الاستدلال.",
         "Effort applied.": "تم تطبيق مستوى الاستدلال.",
         "Start or resume this chat before changing its effort.": "ابدأ المحادثة أو استأنفها قبل تغيير مستوى الاستدلال.",
-        "Start or resume this chat before applying the saved effort.": "ابدأ المحادثة أو استأنفها قبل تطبيق المستوى المحفوظ."
+        "Start or resume this chat before applying the saved effort.": "ابدأ المحادثة أو استأنفها قبل تطبيق المستوى المحفوظ.",
+        "Adaptive Reasoning: {effort}": "الاستدلال التكيفي: {effort}",
+        "Saved preference: {effort}{availability}": "التفضيل المحفوظ: {effort}{availability}",
+        " (unavailable)": " (غير متاح)"
     }
-    const uiCopy = (value, language) => language === 'ar' ? uiArabicLabels[value] ?? value : value
+    const suiteSettingsTranslations = {
+      "zh": {
+        "Loading settings…": "正在加载设置…",
+        "Settings unavailable.": "设置不可用。",
+        "Saving…": "正在保存…",
+        "Saved.": "已保存。",
+        "Save failed.": "保存失败。",
+        "Settings changed in another window. Reload before saving again.": "设置已在其他窗口中更改。请重新加载后再保存。",
+        "Reload settings": "重新加载设置"
+      },
+      "es": {
+        "Loading settings…": "Cargando ajustes…",
+        "Settings unavailable.": "Ajustes no disponibles.",
+        "Saving…": "Guardando…",
+        "Saved.": "Guardado.",
+        "Save failed.": "Error al guardar.",
+        "Settings changed in another window. Reload before saving again.": "Los ajustes cambiaron en otra ventana. Vuelve a cargarlos antes de guardar.",
+        "Reload settings": "Recargar ajustes"
+      },
+      "fr": {
+        "Loading settings…": "Chargement des paramètres…",
+        "Settings unavailable.": "Paramètres indisponibles.",
+        "Saving…": "Enregistrement…",
+        "Saved.": "Enregistré.",
+        "Save failed.": "Échec de l’enregistrement.",
+        "Settings changed in another window. Reload before saving again.": "Les paramètres ont changé dans une autre fenêtre. Rechargez-les avant d’enregistrer.",
+        "Reload settings": "Recharger les paramètres"
+      },
+      "de": {
+        "Loading settings…": "Einstellungen werden geladen…",
+        "Settings unavailable.": "Einstellungen nicht verfügbar.",
+        "Saving…": "Wird gespeichert…",
+        "Saved.": "Gespeichert.",
+        "Save failed.": "Speichern fehlgeschlagen.",
+        "Settings changed in another window. Reload before saving again.": "Die Einstellungen wurden in einem anderen Fenster geändert. Laden Sie sie vor dem Speichern neu.",
+        "Reload settings": "Einstellungen neu laden"
+      },
+      "ja": {
+        "Loading settings…": "設定を読み込み中…",
+        "Settings unavailable.": "設定は利用できません。",
+        "Saving…": "保存中…",
+        "Saved.": "保存しました。",
+        "Save failed.": "保存に失敗しました。",
+        "Settings changed in another window. Reload before saving again.": "別のウィンドウで設定が変更されました。保存する前に再読み込みしてください。",
+        "Reload settings": "設定を再読み込み"
+      },
+      "ru": {
+        "Loading settings…": "Загрузка настроек…",
+        "Settings unavailable.": "Настройки недоступны.",
+        "Saving…": "Сохранение…",
+        "Saved.": "Сохранено.",
+        "Save failed.": "Не удалось сохранить.",
+        "Settings changed in another window. Reload before saving again.": "Настройки изменены в другом окне. Перезагрузите их перед сохранением.",
+        "Reload settings": "Перезагрузить настройки"
+      },
+      "pt": {
+        "Loading settings…": "Carregando configurações…",
+        "Settings unavailable.": "Configurações indisponíveis.",
+        "Saving…": "Salvando…",
+        "Saved.": "Salvo.",
+        "Save failed.": "Falha ao salvar.",
+        "Settings changed in another window. Reload before saving again.": "As configurações foram alteradas em outra janela. Recarregue antes de salvar.",
+        "Reload settings": "Recarregar configurações"
+      }
+    }
+    const suiteReasoningTranslations = {
+      "zh": {
+        "Current session": "当前会话",
+        "Save current effort": "保存当前推理级别",
+        "Apply saved effort": "应用已保存级别",
+        "Remove saved preference": "移除已保存的偏好",
+        "Reasoning statistics…": "推理统计…",
+        "Reasoning statistics": "推理统计",
+        "Close": "关闭",
+        "Done": "完成",
+        "Loading statistics…": "正在加载统计…",
+        "Statistics are unavailable.": "统计不可用。",
+        "Statistics reset could not be confirmed.": "无法确认统计重置。",
+        "Reload statistics": "重新加载统计",
+        "Messages": "消息",
+        "Total": "总计",
+        "Session effort": "会话推理级别",
+        "Requests by effort": "按推理级别统计请求",
+        "Effort": "推理级别",
+        "Requests": "请求",
+        "Input tokens": "输入令牌数",
+        "Reasoning tokens": "推理令牌数",
+        "Average time": "平均时间",
+        " (subagents)": "（子代理）",
+        " ({reported} of {total})": "（{reported}/{total}）",
+        "Not reported": "未报告",
+        "{time} s": "{time} 秒",
+        "No requests yet.": "暂无请求。",
+        "Requests by provider and model": "按提供商和模型统计请求",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "时间为此计算机上从流式传输开始到保存回复的时长。仅在提供商报告时显示推理令牌。不估算节省量。",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "自 {date} 起的汇总计数保存在此配置文件中。不会发送到任何地方。",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "自 {date} 起的汇总计数保存在内存中，直至 Harness 重启。不会发送到任何地方。",
+        "Reset statistics": "重置统计",
+        "Effort recommendation…": "推理级别建议…",
+        "Effort recommendation": "推理级别建议",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "建议使用 Harness 主机上的本地分类器。会话的推理级别保持原选择。",
+        "Mode": "模式",
+        "Manual": "手动",
+        "Automatic recommendation preview": "自动建议预览",
+        "Text to analyze": "待分析文本",
+        "Analyze": "分析",
+        "Analyzing…": "正在分析…",
+        "No recommendation is available for this Session and model.": "此会话和模型没有可用建议。",
+        "Selected effort": "选定级别",
+        "Suggested effort": "建议级别",
+        "simple": "简单",
+        "standard": "标准",
+        "complex": "复杂",
+        "advanced": "高级",
+        "Retry or empty input": "重试或空输入",
+        "Continuation": "继续",
+        "Greeting": "问候",
+        "Request length": "请求长度",
+        "Advanced topic": "高级主题",
+        "Complex topic": "复杂主题",
+        "Standard topic": "标准主题",
+        "Code block": "代码块",
+        "Error trace": "错误跟踪",
+        "Multiple steps": "多个步骤",
+        "Math": "数学",
+        "Attachment": "附件",
+        "Request for deeper analysis": "要求深入分析",
+        "Request for a shorter answer": "要求简短回答",
+        "Reload preferences": "重新加载偏好",
+        "Provider default": "提供商默认值",
+        "No saved preference": "无已保存偏好",
+        "Saved preferences unavailable": "已保存偏好不可用",
+        "Preference saved.": "偏好已保存。",
+        "Preference removed.": "偏好已移除。",
+        "Preference could not be updated.": "无法更新偏好。",
+        "Harness could not change the effort.": "Harness 无法更改推理级别。",
+        "Effort changed.": "推理级别已更改。",
+        "Effort applied.": "推理级别已应用。",
+        "Start or resume this chat before changing its effort.": "请先开始或恢复此聊天，再更改推理级别。",
+        "Start or resume this chat before applying the saved effort.": "请先开始或恢复此聊天，再应用已保存级别。",
+        "Output tokens": "输出令牌数",
+        "Adaptive Reasoning: {effort}": "自适应推理：{effort}",
+        "Saved preference: {effort}{availability}": "已保存偏好：{effort}{availability}",
+        " (unavailable)": "（不可用）"
+      },
+      "es": {
+        "Current session": "Sesión actual",
+        "Save current effort": "Guardar nivel de razonamiento actual",
+        "Apply saved effort": "Aplicar nivel guardado",
+        "Remove saved preference": "Eliminar preferencia guardada",
+        "Reasoning statistics…": "Estadísticas de razonamiento…",
+        "Reasoning statistics": "Estadísticas de razonamiento",
+        "Close": "Cerrar",
+        "Done": "Listo",
+        "Loading statistics…": "Cargando estadísticas…",
+        "Statistics are unavailable.": "Las estadísticas no están disponibles.",
+        "Statistics reset could not be confirmed.": "No se pudo confirmar el restablecimiento de las estadísticas.",
+        "Reload statistics": "Recargar estadísticas",
+        "Messages": "Mensajes",
+        "Total": "Total",
+        "Session effort": "Nivel de razonamiento de la sesión",
+        "Requests by effort": "Solicitudes por nivel de razonamiento",
+        "Effort": "Nivel",
+        "Requests": "Solicitudes",
+        "Input tokens": "Tokens de entrada",
+        "Reasoning tokens": "Tokens de razonamiento",
+        "Average time": "Tiempo medio",
+        " (subagents)": " (subagentes)",
+        " ({reported} of {total})": " ({reported} de {total})",
+        "Not reported": "No informado",
+        "{time} s": "{time} s",
+        "No requests yet.": "Todavía no hay solicitudes.",
+        "Requests by provider and model": "Solicitudes por proveedor y modelo",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "Los tiempos se miden en este equipo desde el inicio de la transmisión hasta guardar la respuesta. Los tokens de razonamiento solo se muestran si el proveedor los informa. No se estiman ahorros.",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "Recuentos agregados guardados en este perfil desde {date}. No se envía nada a ningún destino.",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "Recuentos agregados conservados en memoria desde {date} hasta reiniciar Harness. No se envía nada a ningún destino.",
+        "Reset statistics": "Restablecer estadísticas",
+        "Effort recommendation…": "Recomendación de nivel…",
+        "Effort recommendation": "Recomendación de nivel",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "Las recomendaciones usan un clasificador local en el host de Harness. Se mantiene el nivel de razonamiento seleccionado para la conversación.",
+        "Mode": "Modo",
+        "Manual": "Manual",
+        "Automatic recommendation preview": "Vista previa de recomendación automática",
+        "Text to analyze": "Texto para analizar",
+        "Analyze": "Analizar",
+        "Analyzing…": "Analizando…",
+        "No recommendation is available for this Session and model.": "No hay recomendación disponible para esta sesión y modelo.",
+        "Selected effort": "Nivel seleccionado",
+        "Suggested effort": "Nivel sugerido",
+        "simple": "sencillo",
+        "standard": "estándar",
+        "complex": "complejo",
+        "advanced": "avanzado",
+        "Retry or empty input": "Reintento o entrada vacía",
+        "Continuation": "Continuación",
+        "Greeting": "Saludo",
+        "Request length": "Longitud de la solicitud",
+        "Advanced topic": "Tema avanzado",
+        "Complex topic": "Tema complejo",
+        "Standard topic": "Tema estándar",
+        "Code block": "Bloque de código",
+        "Error trace": "Traza de error",
+        "Multiple steps": "Varios pasos",
+        "Math": "Matemáticas",
+        "Attachment": "Adjunto",
+        "Request for deeper analysis": "Solicitud de análisis más profundo",
+        "Request for a shorter answer": "Solicitud de respuesta más breve",
+        "Reload preferences": "Recargar preferencias",
+        "Provider default": "Valor predeterminado del proveedor",
+        "No saved preference": "Sin preferencia guardada",
+        "Saved preferences unavailable": "Preferencias guardadas no disponibles",
+        "Preference saved.": "Preferencia guardada.",
+        "Preference removed.": "Preferencia eliminada.",
+        "Preference could not be updated.": "No se pudo actualizar la preferencia.",
+        "Harness could not change the effort.": "Harness no pudo cambiar el nivel de razonamiento.",
+        "Effort changed.": "Nivel cambiado.",
+        "Effort applied.": "Nivel aplicado.",
+        "Start or resume this chat before changing its effort.": "Inicia o reanuda este chat antes de cambiar el nivel.",
+        "Start or resume this chat before applying the saved effort.": "Inicia o reanuda este chat antes de aplicar el nivel guardado.",
+        "Output tokens": "Tokens de salida",
+        "Adaptive Reasoning: {effort}": "Razonamiento adaptativo: {effort}",
+        "Saved preference: {effort}{availability}": "Preferencia guardada: {effort}{availability}",
+        " (unavailable)": " (no disponible)"
+      },
+      "fr": {
+        "Current session": "Session actuelle",
+        "Save current effort": "Enregistrer le niveau de raisonnement actuel",
+        "Apply saved effort": "Appliquer le niveau enregistré",
+        "Remove saved preference": "Supprimer la préférence enregistrée",
+        "Reasoning statistics…": "Statistiques de raisonnement…",
+        "Reasoning statistics": "Statistiques de raisonnement",
+        "Close": "Fermer",
+        "Done": "Terminé",
+        "Loading statistics…": "Chargement des statistiques…",
+        "Statistics are unavailable.": "Les statistiques sont indisponibles.",
+        "Statistics reset could not be confirmed.": "Impossible de confirmer la réinitialisation des statistiques.",
+        "Reload statistics": "Recharger les statistiques",
+        "Messages": "Messages",
+        "Total": "Total",
+        "Session effort": "Niveau de raisonnement de la session",
+        "Requests by effort": "Requêtes par niveau de raisonnement",
+        "Effort": "Niveau",
+        "Requests": "Requêtes",
+        "Input tokens": "Jetons d’entrée",
+        "Reasoning tokens": "Jetons de raisonnement",
+        "Average time": "Durée moyenne",
+        " (subagents)": " (sous-agents)",
+        " ({reported} of {total})": " ({reported} sur {total})",
+        "Not reported": "Non communiqué",
+        "{time} s": "{time} s",
+        "No requests yet.": "Aucune requête pour le moment.",
+        "Requests by provider and model": "Requêtes par fournisseur et modèle",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "Les durées sont mesurées sur cet ordinateur du début du flux à l’enregistrement de la réponse. Les jetons de raisonnement ne sont affichés que si le fournisseur les communique. Aucune économie n’est estimée.",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "Comptages agrégés enregistrés dans ce profil depuis le {date}. Rien n’est envoyé.",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "Comptages agrégés conservés en mémoire depuis le {date} jusqu’au redémarrage de Harness. Rien n’est envoyé.",
+        "Reset statistics": "Réinitialiser les statistiques",
+        "Effort recommendation…": "Recommandation de niveau…",
+        "Effort recommendation": "Recommandation de niveau",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "Les recommandations utilisent un classificateur local sur l’hôte Harness. Le niveau de raisonnement choisi pour la conversation reste inchangé.",
+        "Mode": "Mode",
+        "Manual": "Manuel",
+        "Automatic recommendation preview": "Aperçu de la recommandation automatique",
+        "Text to analyze": "Texte à analyser",
+        "Analyze": "Analyser",
+        "Analyzing…": "Analyse en cours…",
+        "No recommendation is available for this Session and model.": "Aucune recommandation disponible pour cette session et ce modèle.",
+        "Selected effort": "Niveau sélectionné",
+        "Suggested effort": "Niveau suggéré",
+        "simple": "simple",
+        "standard": "standard",
+        "complex": "complexe",
+        "advanced": "avancé",
+        "Retry or empty input": "Nouvelle tentative ou saisie vide",
+        "Continuation": "Continuation",
+        "Greeting": "Salutation",
+        "Request length": "Longueur de la requête",
+        "Advanced topic": "Sujet avancé",
+        "Complex topic": "Sujet complexe",
+        "Standard topic": "Sujet standard",
+        "Code block": "Bloc de code",
+        "Error trace": "Trace d’erreur",
+        "Multiple steps": "Plusieurs étapes",
+        "Math": "Mathématiques",
+        "Attachment": "Pièce jointe",
+        "Request for deeper analysis": "Demande d’analyse approfondie",
+        "Request for a shorter answer": "Demande de réponse plus courte",
+        "Reload preferences": "Recharger les préférences",
+        "Provider default": "Valeur par défaut du fournisseur",
+        "No saved preference": "Aucune préférence enregistrée",
+        "Saved preferences unavailable": "Préférences enregistrées indisponibles",
+        "Preference saved.": "Préférence enregistrée.",
+        "Preference removed.": "Préférence supprimée.",
+        "Preference could not be updated.": "Impossible de mettre à jour la préférence.",
+        "Harness could not change the effort.": "Harness n’a pas pu changer le niveau de raisonnement.",
+        "Effort changed.": "Niveau modifié.",
+        "Effort applied.": "Niveau appliqué.",
+        "Start or resume this chat before changing its effort.": "Démarrez ou reprenez cette conversation avant de modifier son niveau.",
+        "Start or resume this chat before applying the saved effort.": "Démarrez ou reprenez cette conversation avant d’appliquer le niveau enregistré.",
+        "Output tokens": "Jetons de sortie",
+        "Adaptive Reasoning: {effort}": "Raisonnement adaptatif : {effort}",
+        "Saved preference: {effort}{availability}": "Préférence enregistrée : {effort}{availability}",
+        " (unavailable)": " (indisponible)"
+      },
+      "de": {
+        "Current session": "Aktuelle Sitzung",
+        "Save current effort": "Aktuelle Denkstufe speichern",
+        "Apply saved effort": "Gespeicherte Denkstufe anwenden",
+        "Remove saved preference": "Gespeicherte Einstellung entfernen",
+        "Reasoning statistics…": "Denkstatistiken…",
+        "Reasoning statistics": "Denkstatistiken",
+        "Close": "Schließen",
+        "Done": "Fertig",
+        "Loading statistics…": "Statistiken werden geladen…",
+        "Statistics are unavailable.": "Statistiken sind nicht verfügbar.",
+        "Statistics reset could not be confirmed.": "Das Zurücksetzen der Statistiken konnte nicht bestätigt werden.",
+        "Reload statistics": "Statistiken neu laden",
+        "Messages": "Nachrichten",
+        "Total": "Gesamt",
+        "Session effort": "Denkstufe der Sitzung",
+        "Requests by effort": "Anfragen nach Denkstufe",
+        "Effort": "Denkstufe",
+        "Requests": "Anfragen",
+        "Input tokens": "Eingabetokens",
+        "Reasoning tokens": "Denktokens",
+        "Average time": "Durchschnittliche Dauer",
+        " (subagents)": " (Unteragenten)",
+        " ({reported} of {total})": " ({reported} von {total})",
+        "Not reported": "Nicht gemeldet",
+        "{time} s": "{time} s",
+        "No requests yet.": "Noch keine Anfragen.",
+        "Requests by provider and model": "Anfragen nach Anbieter und Modell",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "Die Dauer wird auf diesem Computer vom Beginn des Streams bis zur gespeicherten Antwort gemessen. Denktokens werden nur bei Meldung durch den Anbieter angezeigt. Es werden keine Einsparungen geschätzt.",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "Aggregierte Zähler seit {date} in diesem Profil gespeichert. Es werden keine Daten gesendet.",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "Aggregierte Zähler seit {date} bis zum Neustart von Harness im Speicher gehalten. Es werden keine Daten gesendet.",
+        "Reset statistics": "Statistiken zurücksetzen",
+        "Effort recommendation…": "Empfehlung zur Denkstufe…",
+        "Effort recommendation": "Empfehlung zur Denkstufe",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "Empfehlungen verwenden einen lokalen Klassifikator auf dem Harness-Host. Die gewählte Denkstufe der Unterhaltung bleibt unverändert.",
+        "Mode": "Modus",
+        "Manual": "Manuell",
+        "Automatic recommendation preview": "Vorschau der automatischen Empfehlung",
+        "Text to analyze": "Zu analysierender Text",
+        "Analyze": "Analysieren",
+        "Analyzing…": "Analyse läuft…",
+        "No recommendation is available for this Session and model.": "Für diese Sitzung und dieses Modell ist keine Empfehlung verfügbar.",
+        "Selected effort": "Ausgewählte Denkstufe",
+        "Suggested effort": "Empfohlene Denkstufe",
+        "simple": "einfach",
+        "standard": "Standard",
+        "complex": "komplex",
+        "advanced": "fortgeschritten",
+        "Retry or empty input": "Erneuter Versuch oder leere Eingabe",
+        "Continuation": "Fortsetzung",
+        "Greeting": "Begrüßung",
+        "Request length": "Anfragelänge",
+        "Advanced topic": "Fortgeschrittenes Thema",
+        "Complex topic": "Komplexes Thema",
+        "Standard topic": "Standardthema",
+        "Code block": "Codeblock",
+        "Error trace": "Fehlertrace",
+        "Multiple steps": "Mehrere Schritte",
+        "Math": "Mathematik",
+        "Attachment": "Anhang",
+        "Request for deeper analysis": "Anfrage nach vertiefter Analyse",
+        "Request for a shorter answer": "Anfrage nach kürzerer Antwort",
+        "Reload preferences": "Einstellungen neu laden",
+        "Provider default": "Anbieterstandard",
+        "No saved preference": "Keine gespeicherte Einstellung",
+        "Saved preferences unavailable": "Gespeicherte Einstellungen nicht verfügbar",
+        "Preference saved.": "Einstellung gespeichert.",
+        "Preference removed.": "Einstellung entfernt.",
+        "Preference could not be updated.": "Einstellung konnte nicht aktualisiert werden.",
+        "Harness could not change the effort.": "Harness konnte die Denkstufe nicht ändern.",
+        "Effort changed.": "Denkstufe geändert.",
+        "Effort applied.": "Denkstufe angewendet.",
+        "Start or resume this chat before changing its effort.": "Starten oder setzen Sie diese Unterhaltung fort, bevor Sie die Denkstufe ändern.",
+        "Start or resume this chat before applying the saved effort.": "Starten oder setzen Sie diese Unterhaltung fort, bevor Sie die gespeicherte Denkstufe anwenden.",
+        "Output tokens": "Ausgabetokens",
+        "Adaptive Reasoning: {effort}": "Adaptives Denken: {effort}",
+        "Saved preference: {effort}{availability}": "Gespeicherte Einstellung: {effort}{availability}",
+        " (unavailable)": " (nicht verfügbar)"
+      },
+      "ja": {
+        "Current session": "現在のセッション",
+        "Save current effort": "現在の推論レベルを保存",
+        "Apply saved effort": "保存済みレベルを適用",
+        "Remove saved preference": "保存済み設定を削除",
+        "Reasoning statistics…": "推論統計…",
+        "Reasoning statistics": "推論統計",
+        "Close": "閉じる",
+        "Done": "完了",
+        "Loading statistics…": "統計を読み込み中…",
+        "Statistics are unavailable.": "統計は利用できません。",
+        "Statistics reset could not be confirmed.": "統計のリセットを確認できませんでした。",
+        "Reload statistics": "統計を再読み込み",
+        "Messages": "メッセージ",
+        "Total": "合計",
+        "Session effort": "セッションの推論レベル",
+        "Requests by effort": "推論レベル別リクエスト数",
+        "Effort": "推論レベル",
+        "Requests": "リクエスト",
+        "Input tokens": "入力トークン",
+        "Reasoning tokens": "推論トークン",
+        "Average time": "平均時間",
+        " (subagents)": "（サブエージェント）",
+        " ({reported} of {total})": "（{total} 件中 {reported} 件）",
+        "Not reported": "報告なし",
+        "{time} s": "{time} 秒",
+        "No requests yet.": "リクエストはまだありません。",
+        "Requests by provider and model": "プロバイダーとモデル別リクエスト数",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "時間はこのコンピューターでストリーム開始から返信の保存までを計測します。推論トークンはプロバイダーが報告した場合のみ表示されます。削減量は推定しません。",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "{date} 以降の集計値をこのプロファイルに保存しています。外部には送信しません。",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "{date} 以降の集計値を Harness の再起動までメモリに保持します。外部には送信しません。",
+        "Reset statistics": "統計をリセット",
+        "Effort recommendation…": "推論レベルの推奨…",
+        "Effort recommendation": "推論レベルの推奨",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "推奨には Harness ホストのローカル分類器を使用します。会話で選択した推論レベルは変更されません。",
+        "Mode": "モード",
+        "Manual": "手動",
+        "Automatic recommendation preview": "自動推奨のプレビュー",
+        "Text to analyze": "分析対象のテキスト",
+        "Analyze": "分析",
+        "Analyzing…": "分析中…",
+        "No recommendation is available for this Session and model.": "このセッションとモデルに利用可能な推奨はありません。",
+        "Selected effort": "選択したレベル",
+        "Suggested effort": "推奨レベル",
+        "simple": "簡単",
+        "standard": "標準",
+        "complex": "複雑",
+        "advanced": "高度",
+        "Retry or empty input": "再試行または空の入力",
+        "Continuation": "続行",
+        "Greeting": "挨拶",
+        "Request length": "リクエストの長さ",
+        "Advanced topic": "高度なトピック",
+        "Complex topic": "複雑なトピック",
+        "Standard topic": "標準的なトピック",
+        "Code block": "コードブロック",
+        "Error trace": "エラートレース",
+        "Multiple steps": "複数の手順",
+        "Math": "数学",
+        "Attachment": "添付ファイル",
+        "Request for deeper analysis": "より詳細な分析の要求",
+        "Request for a shorter answer": "より短い回答の要求",
+        "Reload preferences": "設定を再読み込み",
+        "Provider default": "プロバイダーの既定値",
+        "No saved preference": "保存済み設定なし",
+        "Saved preferences unavailable": "保存済み設定は利用できません",
+        "Preference saved.": "設定を保存しました。",
+        "Preference removed.": "設定を削除しました。",
+        "Preference could not be updated.": "設定を更新できませんでした。",
+        "Harness could not change the effort.": "Harness は推論レベルを変更できませんでした。",
+        "Effort changed.": "推論レベルを変更しました。",
+        "Effort applied.": "推論レベルを適用しました。",
+        "Start or resume this chat before changing its effort.": "推論レベルを変更する前に、このチャットを開始または再開してください。",
+        "Start or resume this chat before applying the saved effort.": "保存済みレベルを適用する前に、このチャットを開始または再開してください。",
+        "Output tokens": "出力トークン",
+        "Adaptive Reasoning: {effort}": "適応型推論：{effort}",
+        "Saved preference: {effort}{availability}": "保存済み設定：{effort}{availability}",
+        " (unavailable)": "（利用不可）"
+      },
+      "ru": {
+        "Current session": "Текущая сессия",
+        "Save current effort": "Сохранить текущий уровень рассуждения",
+        "Apply saved effort": "Применить сохранённый уровень",
+        "Remove saved preference": "Удалить сохранённую настройку",
+        "Reasoning statistics…": "Статистика рассуждений…",
+        "Reasoning statistics": "Статистика рассуждений",
+        "Close": "Закрыть",
+        "Done": "Готово",
+        "Loading statistics…": "Загрузка статистики…",
+        "Statistics are unavailable.": "Статистика недоступна.",
+        "Statistics reset could not be confirmed.": "Не удалось подтвердить сброс статистики.",
+        "Reload statistics": "Перезагрузить статистику",
+        "Messages": "Сообщения",
+        "Total": "Всего",
+        "Session effort": "Уровень рассуждения сессии",
+        "Requests by effort": "Запросы по уровню рассуждения",
+        "Effort": "Уровень",
+        "Requests": "Запросы",
+        "Input tokens": "Входные токены",
+        "Reasoning tokens": "Токены рассуждения",
+        "Average time": "Среднее время",
+        " (subagents)": " (субагенты)",
+        " ({reported} of {total})": " ({reported} из {total})",
+        "Not reported": "Не сообщено",
+        "{time} s": "{time} с",
+        "No requests yet.": "Запросов пока нет.",
+        "Requests by provider and model": "Запросы по поставщику и модели",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "Время измеряется на этом компьютере от начала потока до сохранения ответа. Токены рассуждения отображаются только при наличии отчёта поставщика. Экономия не оценивается.",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "Сводные счётчики сохранены в этом профиле с {date}. Никуда не отправляются.",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "Сводные счётчики хранятся в памяти с {date} до перезапуска Harness. Никуда не отправляются.",
+        "Reset statistics": "Сбросить статистику",
+        "Effort recommendation…": "Рекомендация уровня…",
+        "Effort recommendation": "Рекомендация уровня",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "Рекомендации используют локальный классификатор на хосте Harness. Выбранный уровень рассуждения беседы не изменяется.",
+        "Mode": "Режим",
+        "Manual": "Вручную",
+        "Automatic recommendation preview": "Предпросмотр автоматической рекомендации",
+        "Text to analyze": "Текст для анализа",
+        "Analyze": "Анализировать",
+        "Analyzing…": "Анализ…",
+        "No recommendation is available for this Session and model.": "Для этой сессии и модели нет рекомендации.",
+        "Selected effort": "Выбранный уровень",
+        "Suggested effort": "Предлагаемый уровень",
+        "simple": "простой",
+        "standard": "стандартный",
+        "complex": "сложный",
+        "advanced": "продвинутый",
+        "Retry or empty input": "Повтор или пустой ввод",
+        "Continuation": "Продолжение",
+        "Greeting": "Приветствие",
+        "Request length": "Длина запроса",
+        "Advanced topic": "Продвинутая тема",
+        "Complex topic": "Сложная тема",
+        "Standard topic": "Стандартная тема",
+        "Code block": "Блок кода",
+        "Error trace": "Трассировка ошибки",
+        "Multiple steps": "Несколько шагов",
+        "Math": "Математика",
+        "Attachment": "Вложение",
+        "Request for deeper analysis": "Запрос более глубокого анализа",
+        "Request for a shorter answer": "Запрос более краткого ответа",
+        "Reload preferences": "Перезагрузить настройки",
+        "Provider default": "По умолчанию у поставщика",
+        "No saved preference": "Нет сохранённой настройки",
+        "Saved preferences unavailable": "Сохранённые настройки недоступны",
+        "Preference saved.": "Настройка сохранена.",
+        "Preference removed.": "Настройка удалена.",
+        "Preference could not be updated.": "Не удалось обновить настройку.",
+        "Harness could not change the effort.": "Harness не смог изменить уровень рассуждения.",
+        "Effort changed.": "Уровень изменён.",
+        "Effort applied.": "Уровень применён.",
+        "Start or resume this chat before changing its effort.": "Начните или возобновите беседу перед изменением уровня.",
+        "Start or resume this chat before applying the saved effort.": "Начните или возобновите беседу перед применением сохранённого уровня.",
+        "Output tokens": "Выходные токены",
+        "Adaptive Reasoning: {effort}": "Адаптивное рассуждение: {effort}",
+        "Saved preference: {effort}{availability}": "Сохранённая настройка: {effort}{availability}",
+        " (unavailable)": " (недоступно)"
+      },
+      "pt": {
+        "Current session": "Sessão atual",
+        "Save current effort": "Salvar nível de raciocínio atual",
+        "Apply saved effort": "Aplicar nível salvo",
+        "Remove saved preference": "Remover preferência salva",
+        "Reasoning statistics…": "Estatísticas de raciocínio…",
+        "Reasoning statistics": "Estatísticas de raciocínio",
+        "Close": "Fechar",
+        "Done": "Concluído",
+        "Loading statistics…": "Carregando estatísticas…",
+        "Statistics are unavailable.": "Estatísticas indisponíveis.",
+        "Statistics reset could not be confirmed.": "Não foi possível confirmar a redefinição das estatísticas.",
+        "Reload statistics": "Recarregar estatísticas",
+        "Messages": "Mensagens",
+        "Total": "Total",
+        "Session effort": "Nível de raciocínio da sessão",
+        "Requests by effort": "Solicitações por nível de raciocínio",
+        "Effort": "Nível",
+        "Requests": "Solicitações",
+        "Input tokens": "Tokens de entrada",
+        "Reasoning tokens": "Tokens de raciocínio",
+        "Average time": "Tempo médio",
+        " (subagents)": " (subagentes)",
+        " ({reported} of {total})": " ({reported} de {total})",
+        "Not reported": "Não informado",
+        "{time} s": "{time} s",
+        "No requests yet.": "Ainda não há solicitações.",
+        "Requests by provider and model": "Solicitações por provedor e modelo",
+        "Times run on this computer from stream start to the saved reply. Reasoning tokens appear only when the provider reports them. No savings are estimated.": "Os tempos são medidos neste computador desde o início da transmissão até a resposta salva. Os tokens de raciocínio aparecem apenas quando informados pelo provedor. Não são estimadas economias.",
+        "Aggregate counts saved in this Profile since {date}. Nothing is sent anywhere.": "Contagens agregadas salvas neste perfil desde {date}. Nada é enviado a nenhum destino.",
+        "Aggregate counts kept in memory until Harness restarts since {date}. Nothing is sent anywhere.": "Contagens agregadas mantidas na memória desde {date} até a reinicialização do Harness. Nada é enviado a nenhum destino.",
+        "Reset statistics": "Redefinir estatísticas",
+        "Effort recommendation…": "Recomendação de nível…",
+        "Effort recommendation": "Recomendação de nível",
+        "Recommendations use a local classifier on the Harness Host. The conversation’s reasoning effort stays as selected.": "As recomendações usam um classificador local no host do Harness. O nível de raciocínio selecionado para a conversa permanece inalterado.",
+        "Mode": "Modo",
+        "Manual": "Manual",
+        "Automatic recommendation preview": "Prévia da recomendação automática",
+        "Text to analyze": "Texto para analisar",
+        "Analyze": "Analisar",
+        "Analyzing…": "Analisando…",
+        "No recommendation is available for this Session and model.": "Não há recomendação para esta sessão e modelo.",
+        "Selected effort": "Nível selecionado",
+        "Suggested effort": "Nível sugerido",
+        "simple": "simples",
+        "standard": "padrão",
+        "complex": "complexo",
+        "advanced": "avançado",
+        "Retry or empty input": "Nova tentativa ou entrada vazia",
+        "Continuation": "Continuação",
+        "Greeting": "Saudação",
+        "Request length": "Comprimento da solicitação",
+        "Advanced topic": "Tópico avançado",
+        "Complex topic": "Tópico complexo",
+        "Standard topic": "Tópico padrão",
+        "Code block": "Bloco de código",
+        "Error trace": "Rastreamento de erro",
+        "Multiple steps": "Várias etapas",
+        "Math": "Matemática",
+        "Attachment": "Anexo",
+        "Request for deeper analysis": "Pedido de análise mais profunda",
+        "Request for a shorter answer": "Pedido de resposta mais curta",
+        "Reload preferences": "Recarregar preferências",
+        "Provider default": "Padrão do provedor",
+        "No saved preference": "Nenhuma preferência salva",
+        "Saved preferences unavailable": "Preferências salvas indisponíveis",
+        "Preference saved.": "Preferência salva.",
+        "Preference removed.": "Preferência removida.",
+        "Preference could not be updated.": "Não foi possível atualizar a preferência.",
+        "Harness could not change the effort.": "O Harness não conseguiu alterar o nível de raciocínio.",
+        "Effort changed.": "Nível alterado.",
+        "Effort applied.": "Nível aplicado.",
+        "Start or resume this chat before changing its effort.": "Inicie ou retome esta conversa antes de alterar o nível.",
+        "Start or resume this chat before applying the saved effort.": "Inicie ou retome esta conversa antes de aplicar o nível salvo.",
+        "Output tokens": "Tokens de saída",
+        "Adaptive Reasoning: {effort}": "Raciocínio adaptativo: {effort}",
+        "Saved preference: {effort}{availability}": "Preferência salva: {effort}{availability}",
+        " (unavailable)": " (indisponível)"
+      }
+    }
+    const uiCopy = (value, language) => language === 'ar' ? uiArabicLabels[value] ?? value : suiteSettingsTranslations[language]?.[value] ?? suiteReasoningTranslations[language]?.[value] ?? value
+    // Only migrated components use the seven-language resolver until their catalogs are complete.
+    const suiteNativeUiLanguage = (snapshot, additionalLocales = []) => {
+      const current = snapshot?.active ?? globalThis.document?.documentElement.lang
+      const id = typeof current === 'string' ? current.toLowerCase().split('-')[0] : 'en'
+      return ['en','ar','zh','es','fr','de','ja',...additionalLocales].includes(id) ? id : 'en'
+    }
+    const useSuiteNativeUiLanguage = (source, additionalLocales = []) => suiteNativeUiLanguage(React.useSyncExternalStore(
+      notify => source?.subscribe?.(notify) ?? (() => {}),
+      () => source?.getSnapshot?.(), () => source?.getSnapshot?.()), additionalLocales)
     const uiLanguage = snapshot => {
       const current = snapshot?.active ?? globalThis.document?.documentElement.lang
       return typeof current === 'string' && current.toLowerCase().startsWith('ar') ? 'ar' : 'en'
@@ -2763,6 +4820,335 @@ window.__ModuleLoader__.load({
         prompt: 'تبي تستعيد هالمحادثة لقائمة المحادثات في DSH؟', working: 'جارٍ استعادة المحادثة…',
         restored: 'تمت استعادة المحادثة.', failed: 'تعذّرت استعادة المحادثة.',
         changed: 'تغيّرت المحادثة أو صلاحيتك. راجع القائمة وحاول مرة ثانية.',
+      },
+      zh: {
+        title: "已归档的会话",
+        navigation: "归档",
+        protect: "保护",
+        protectWorkspace: "保护工作区",
+        manageProtection: "管理已保存的保护设置",
+        protectionScope: "保护仅适用于归档管理器的恢复和直接聊天支持的重命名操作，不适用于 DSH 原生操作。",
+        inherited: "由工作区保护",
+        protectedCount: n => "受保护：{n}".replace('{n}', n.toLocaleString('zh')),
+        sidebar: "在 DSH 侧边栏中，使用显示选项 → 隐藏已归档。",
+        history: "请先恢复会话，再在 DSH 中打开。",
+        count: n => "已归档会话：{n}".replace('{n}', n.toLocaleString('zh')),
+        loading: "正在加载已归档会话…",
+        empty: "没有已归档的会话。",
+        noResults: "没有匹配的已归档会话。",
+        unauthorized: "您无权访问已归档会话。",
+        disconnected: "主机已断开连接。",
+        unavailable: "归档目录不可用。",
+        error: "无法加载归档目录。",
+        search: "搜索已归档会话",
+        workspace: "工作区",
+        workspaces: "所有工作区",
+        sort: "排序依据",
+        newest: "最新",
+        oldest: "最早",
+        name: "名称",
+        protection: "保护",
+        pinned: "置顶",
+        any: "不限",
+        yes: "是",
+        no: "否",
+        after: "更新日期不早于",
+        updated: "最后更新",
+        protected: "受保护",
+        untitled: "无标题会话",
+        close: "关闭",
+        more: "显示更多",
+        refresh: "刷新归档",
+        restore: "恢复",
+        confirm: "确认恢复",
+        cancel: "取消",
+        prompt: "将此会话恢复到 DSH 会话列表？",
+        working: "正在恢复会话…",
+        restored: "会话已恢复。",
+        failed: "无法恢复会话。",
+        changed: "会话或访问权限已变更。请检查列表后重试。",
+      },
+      es: {
+        title: "Conversaciones archivadas",
+        navigation: "Archivo",
+        protect: "Proteger",
+        protectWorkspace: "Proteger espacio de trabajo",
+        manageProtection: "Gestionar protección guardada",
+        protectionScope: "La protección solo se aplica a la restauración del gestor de archivos y al cambio de nombre compatible del chat directo, no a las acciones nativas de DSH.",
+        inherited: "Protegida por el espacio de trabajo",
+        protectedCount: n => "Protegidas: {n}".replace('{n}', n.toLocaleString('es')),
+        sidebar: "En la barra lateral de DSH, usa Opciones de vista → Ocultar archivadas.",
+        history: "Restaura la conversación antes de abrirla en DSH.",
+        count: n => "Conversaciones archivadas: {n}".replace('{n}', n.toLocaleString('es')),
+        loading: "Cargando conversaciones archivadas…",
+        empty: "No hay conversaciones archivadas.",
+        noResults: "No hay conversaciones archivadas que coincidan.",
+        unauthorized: "No tienes acceso a las conversaciones archivadas.",
+        disconnected: "Host desconectado.",
+        unavailable: "El catálogo de archivos no está disponible.",
+        error: "No se pudo cargar el catálogo de archivos.",
+        search: "Buscar conversaciones archivadas",
+        workspace: "Espacio de trabajo",
+        workspaces: "Todos los espacios de trabajo",
+        sort: "Ordenar por",
+        newest: "Más recientes",
+        oldest: "Más antiguas",
+        name: "Nombre",
+        protection: "Protección",
+        pinned: "Fijadas",
+        any: "Cualquiera",
+        yes: "Sí",
+        no: "No",
+        after: "Actualizadas desde",
+        updated: "Última actualización",
+        protected: "Protegida",
+        untitled: "Conversación sin título",
+        close: "Cerrar",
+        more: "Mostrar más",
+        refresh: "Actualizar archivo",
+        restore: "Restaurar",
+        confirm: "Confirmar restauración",
+        cancel: "Cancelar",
+        prompt: "¿Restaurar esta conversación a la lista de conversaciones de DSH?",
+        working: "Restaurando conversación…",
+        restored: "Conversación restaurada.",
+        failed: "No se pudo restaurar la conversación.",
+        changed: "La conversación o tu acceso han cambiado. Revisa la lista y vuelve a intentarlo.",
+      },
+      fr: {
+        title: "Conversations archivées",
+        navigation: "Archives",
+        protect: "Protéger",
+        protectWorkspace: "Protéger l’espace de travail",
+        manageProtection: "Gérer la protection enregistrée",
+        protectionScope: "La protection concerne uniquement la restauration dans le gestionnaire d’archives et le renommage pris en charge dans le chat direct, pas les actions natives de DSH.",
+        inherited: "Protégée par l’espace de travail",
+        protectedCount: n => "Protégées : {n}".replace('{n}', n.toLocaleString('fr')),
+        sidebar: "Dans la barre latérale de DSH, utilisez Options d’affichage → Masquer les archives.",
+        history: "Restaurez la conversation avant de l’ouvrir dans DSH.",
+        count: n => "Conversations archivées : {n}".replace('{n}', n.toLocaleString('fr')),
+        loading: "Chargement des conversations archivées…",
+        empty: "Aucune conversation archivée.",
+        noResults: "Aucune conversation archivée correspondante.",
+        unauthorized: "Vous n’avez pas accès aux conversations archivées.",
+        disconnected: "Hôte déconnecté.",
+        unavailable: "Catalogue des archives indisponible.",
+        error: "Impossible de charger le catalogue des archives.",
+        search: "Rechercher les conversations archivées",
+        workspace: "Espace de travail",
+        workspaces: "Tous les espaces de travail",
+        sort: "Trier par",
+        newest: "Plus récentes",
+        oldest: "Plus anciennes",
+        name: "Nom",
+        protection: "Protection",
+        pinned: "Épinglées",
+        any: "Tous",
+        yes: "Oui",
+        no: "Non",
+        after: "Mises à jour depuis",
+        updated: "Dernière mise à jour",
+        protected: "Protégée",
+        untitled: "Conversation sans titre",
+        close: "Fermer",
+        more: "Afficher plus",
+        refresh: "Actualiser les archives",
+        restore: "Restaurer",
+        confirm: "Confirmer la restauration",
+        cancel: "Annuler",
+        prompt: "Restaurer cette conversation dans la liste des conversations DSH ?",
+        working: "Restauration de la conversation…",
+        restored: "Conversation restaurée.",
+        failed: "Impossible de restaurer la conversation.",
+        changed: "La conversation ou vos droits d’accès ont changé. Vérifiez la liste et réessayez.",
+      },
+      de: {
+        title: "Archivierte Unterhaltungen",
+        navigation: "Archiv",
+        protect: "Schützen",
+        protectWorkspace: "Arbeitsbereich schützen",
+        manageProtection: "Gespeicherten Schutz verwalten",
+        protectionScope: "Der Schutz gilt nur für Wiederherstellungen im Archivmanager und unterstützte Umbenennungen im Direktchat, nicht für native DSH-Aktionen.",
+        inherited: "Durch Arbeitsbereich geschützt",
+        protectedCount: n => "Geschützt: {n}".replace('{n}', n.toLocaleString('de')),
+        sidebar: "In der DSH-Seitenleiste: Ansichtsoptionen → Archivierte ausblenden.",
+        history: "Stellen Sie die Unterhaltung vor dem Öffnen in DSH wieder her.",
+        count: n => "Archivierte Unterhaltungen: {n}".replace('{n}', n.toLocaleString('de')),
+        loading: "Archivierte Unterhaltungen werden geladen…",
+        empty: "Keine archivierten Unterhaltungen.",
+        noResults: "Keine passenden archivierten Unterhaltungen.",
+        unauthorized: "Sie haben keinen Zugriff auf archivierte Unterhaltungen.",
+        disconnected: "Host getrennt.",
+        unavailable: "Archivkatalog nicht verfügbar.",
+        error: "Archivkatalog konnte nicht geladen werden.",
+        search: "Archivierte Unterhaltungen durchsuchen",
+        workspace: "Arbeitsbereich",
+        workspaces: "Alle Arbeitsbereiche",
+        sort: "Sortieren nach",
+        newest: "Neueste",
+        oldest: "Älteste",
+        name: "Name",
+        protection: "Schutz",
+        pinned: "Angeheftet",
+        any: "Beliebig",
+        yes: "Ja",
+        no: "Nein",
+        after: "Aktualisiert ab",
+        updated: "Zuletzt aktualisiert",
+        protected: "Geschützt",
+        untitled: "Unterhaltung ohne Titel",
+        close: "Schließen",
+        more: "Mehr anzeigen",
+        refresh: "Archiv aktualisieren",
+        restore: "Wiederherstellen",
+        confirm: "Wiederherstellung bestätigen",
+        cancel: "Abbrechen",
+        prompt: "Diese Unterhaltung in der DSH-Unterhaltungsliste wiederherstellen?",
+        working: "Unterhaltung wird wiederhergestellt…",
+        restored: "Unterhaltung wiederhergestellt.",
+        failed: "Unterhaltung konnte nicht wiederhergestellt werden.",
+        changed: "Die Unterhaltung oder Ihre Zugriffsrechte haben sich geändert. Prüfen Sie die Liste und versuchen Sie es erneut.",
+      },
+      ja: {
+        title: "アーカイブ済みの会話",
+        navigation: "アーカイブ",
+        protect: "保護",
+        protectWorkspace: "ワークスペースを保護",
+        manageProtection: "保存済みの保護設定を管理",
+        protectionScope: "保護はアーカイブ管理の復元とダイレクトチャットで対応する名前変更のみに適用され、DSH の標準操作には適用されません。",
+        inherited: "ワークスペースによって保護済み",
+        protectedCount: n => "保護済み：{n}".replace('{n}', n.toLocaleString('ja')),
+        sidebar: "DSH のサイドバーでは表示オプション → アーカイブ済みを非表示にしてください。",
+        history: "DSH で開く前に会話を復元してください。",
+        count: n => "アーカイブ済みの会話：{n}".replace('{n}', n.toLocaleString('ja')),
+        loading: "アーカイブ済みの会話を読み込み中…",
+        empty: "アーカイブ済みの会話はありません。",
+        noResults: "一致するアーカイブ済みの会話がありません。",
+        unauthorized: "アーカイブ済みの会話へのアクセス権がありません。",
+        disconnected: "ホストとの接続が切れました。",
+        unavailable: "アーカイブカタログは利用できません。",
+        error: "アーカイブカタログを読み込めませんでした。",
+        search: "アーカイブ済みの会話を検索",
+        workspace: "ワークスペース",
+        workspaces: "すべてのワークスペース",
+        sort: "並べ替え",
+        newest: "新しい順",
+        oldest: "古い順",
+        name: "名前",
+        protection: "保護",
+        pinned: "ピン留め",
+        any: "すべて",
+        yes: "はい",
+        no: "いいえ",
+        after: "指定日以降に更新",
+        updated: "最終更新",
+        protected: "保護済み",
+        untitled: "無題の会話",
+        close: "閉じる",
+        more: "さらに表示",
+        refresh: "アーカイブを更新",
+        restore: "復元",
+        confirm: "復元を確認",
+        cancel: "キャンセル",
+        prompt: "この会話を DSH の会話一覧に復元しますか？",
+        working: "会話を復元中…",
+        restored: "会話を復元しました。",
+        failed: "会話を復元できませんでした。",
+        changed: "会話またはアクセス権が変更されました。一覧を確認して再試行してください。",
+      },
+      ru: {
+        title: "Архивированные беседы",
+        navigation: "Архив",
+        protect: "Защитить",
+        protectWorkspace: "Защитить рабочую область",
+        manageProtection: "Управление сохранённой защитой",
+        protectionScope: "Защита применяется только к восстановлению в менеджере архива и поддерживаемому переименованию в прямом чате, а не к стандартным действиям DSH.",
+        inherited: "Защищено рабочей областью",
+        protectedCount: n => "Защищено: {n}".replace('{n}', n.toLocaleString('ru')),
+        sidebar: "В боковой панели DSH выберите параметры отображения → скрыть архивированные.",
+        history: "Восстановите беседу перед открытием в DSH.",
+        count: n => "Архивированные беседы: {n}".replace('{n}', n.toLocaleString('ru')),
+        loading: "Загрузка архивированных бесед…",
+        empty: "Нет архивированных бесед.",
+        noResults: "Нет подходящих архивированных бесед.",
+        unauthorized: "У вас нет доступа к архивированным беседам.",
+        disconnected: "Хост отключён.",
+        unavailable: "Каталог архива недоступен.",
+        error: "Не удалось загрузить каталог архива.",
+        search: "Поиск архивированных бесед",
+        workspace: "Рабочая область",
+        workspaces: "Все рабочие области",
+        sort: "Сортировка",
+        newest: "Сначала новые",
+        oldest: "Сначала старые",
+        name: "Название",
+        protection: "Защита",
+        pinned: "Закреплено",
+        any: "Любые",
+        yes: "Да",
+        no: "Нет",
+        after: "Обновлено не ранее",
+        updated: "Последнее обновление",
+        protected: "Защищено",
+        untitled: "Беседа без названия",
+        close: "Закрыть",
+        more: "Показать ещё",
+        refresh: "Обновить архив",
+        restore: "Восстановить",
+        confirm: "Подтвердить восстановление",
+        cancel: "Отмена",
+        prompt: "Восстановить эту беседу в списке бесед DSH?",
+        working: "Восстановление беседы…",
+        restored: "Беседа восстановлена.",
+        failed: "Не удалось восстановить беседу.",
+        changed: "Беседа или права доступа изменились. Проверьте список и повторите попытку.",
+      },
+      pt: {
+        title: "Conversas arquivadas",
+        navigation: "Arquivos",
+        protect: "Proteger",
+        protectWorkspace: "Proteger espaço de trabalho",
+        manageProtection: "Gerenciar proteção salva",
+        protectionScope: "A proteção se aplica apenas à restauração pelo gerenciador de arquivos e à renomeação compatível no chat direto, não às ações nativas do DSH.",
+        inherited: "Protegida pelo espaço de trabalho",
+        protectedCount: n => "Protegidas: {n}".replace('{n}', n.toLocaleString('pt')),
+        sidebar: "Na barra lateral do DSH, use Opções de exibição → Ocultar arquivadas.",
+        history: "Restaure a conversa antes de abri-la no DSH.",
+        count: n => "Conversas arquivadas: {n}".replace('{n}', n.toLocaleString('pt')),
+        loading: "Carregando conversas arquivadas…",
+        empty: "Não há conversas arquivadas.",
+        noResults: "Nenhuma conversa arquivada corresponde à pesquisa.",
+        unauthorized: "Você não tem acesso às conversas arquivadas.",
+        disconnected: "Host desconectado.",
+        unavailable: "Catálogo do arquivo indisponível.",
+        error: "Não foi possível carregar o catálogo do arquivo.",
+        search: "Pesquisar conversas arquivadas",
+        workspace: "Espaço de trabalho",
+        workspaces: "Todos os espaços de trabalho",
+        sort: "Ordenar por",
+        newest: "Mais recentes",
+        oldest: "Mais antigas",
+        name: "Nome",
+        protection: "Proteção",
+        pinned: "Fixadas",
+        any: "Qualquer",
+        yes: "Sim",
+        no: "Não",
+        after: "Atualizadas a partir de",
+        updated: "Última atualização",
+        protected: "Protegida",
+        untitled: "Conversa sem título",
+        close: "Fechar",
+        more: "Mostrar mais",
+        refresh: "Atualizar arquivo",
+        restore: "Restaurar",
+        confirm: "Confirmar restauração",
+        cancel: "Cancelar",
+        prompt: "Restaurar esta conversa à lista de conversas do DSH?",
+        working: "Restaurando conversa…",
+        restored: "Conversa restaurada.",
+        failed: "Não foi possível restaurar a conversa.",
+        changed: "A conversa ou seu acesso mudou. Revise a lista e tente novamente.",
       },
     }
 
@@ -2869,7 +5255,7 @@ window.__ModuleLoader__.load({
         reload: () => { revision.current++; setAttempt(value => value + 1) } }
     }
 
-    function archiveInventory(workspaces, sessions, record) {
+    function archiveInventory(workspaces, sessions, record, admittedRows = conversationInventory(workspaces, sessions, null).rows) {
       const archived = new Set(workspaces.archivedSessionIds)
       const pinned = new Set(workspaces.pinnedSessionIds)
       const protectedIds = new Set(record.protectedIds)
@@ -2880,7 +5266,7 @@ window.__ModuleLoader__.load({
         if (keys.has(workspaceId)) duplicateWorkspaces.add(workspaceId)
         keys.add(workspaceId)
       }
-      return conversationInventory(workspaces, sessions, null).rows
+      return admittedRows
         .filter(({ id, owner, legacyDirectChat }) => archived.has(id) && !legacyDirectChat && !duplicateWorkspaces.has(owner.workspaceId))
         .map(item => {
           const { id, row, owner, searchTitle } = item
@@ -3114,8 +5500,28 @@ window.__ModuleLoader__.load({
             message ? h('p', { role: message === 'failed' ? 'alert' : 'status' }, copy[message]) : null)))
     }
 
+    // Both lists derive from one authorized inventory snapshot; action-time validation stays independent.
+    function archivePageInventory(workspace, sessions, record) {
+      const admittedRows = conversationInventory(workspace, sessions, null).rows
+      const rows = archiveInventory(workspace, sessions, record, admittedRows)
+      const archivedIds = new Set(rows.map(row => row.id))
+      const flags = new Set(record.protectedIds)
+      const workspaceFlags = new Set(record.protectedWorkspaces)
+      const archivedWorkspaces = new Set(rows.map(row => row.owner.workspaceId))
+      const multiplicity = new Map()
+      for (const item of workspace.items) multiplicity.set(item.workspaceId, (multiplicity.get(item.workspaceId) ?? 0) + 1)
+      const unique = workspace.items.filter(item => multiplicity.get(item.workspaceId) === 1)
+      const uniqueIds = new Set(unique.map(item => item.workspaceId))
+      // Keep previous protection flags manageable even for non-archived
+      // sessions, but only with current authorized unique catalog membership.
+      const savedRows = admittedRows.filter(row =>
+        flags.has(row.id) && !archivedIds.has(row.id) && uniqueIds.has(row.owner.workspaceId))
+      const protectionWorkspaces = unique.filter(item => workspaceFlags.has(item.workspaceId) || archivedWorkspaces.has(item.workspaceId))
+      return { rows, savedRows, protectionWorkspaces }
+    }
+
     function ArchivePage({ services, useRemoteAccess }) {
-      const language = useUiLanguage(services.locale)
+      const language = useSuiteNativeUiLanguage(services.locale, ['ru', 'pt'])
       const settings = useSuiteRecord(services.settings, 'conversation-lifecycle', useRemoteAccess, services.connection)
       const generation = suiteWatch(services.host)
       const authorized = useRemoteAccess?.('settings/describe') === true
@@ -3124,22 +5530,7 @@ window.__ModuleLoader__.load({
       const ready = authorized && Boolean(settings.source) && Boolean(generation) && catalog.status === 'ready'
       const inventory = React.useMemo(() => {
         if (!ready || !validArchiveProtectionRecord(settings.record)) return { rows: [], savedRows: [], protectionWorkspaces: [] }
-        const record = settings.record
-        const rows = archiveInventory(workspace, sessions, record)
-        const archivedIds = new Set(rows.map(row => row.id))
-        const flags = new Set(record.protectedIds)
-        const workspaceFlags = new Set(record.protectedWorkspaces)
-        const archivedWorkspaces = new Set(rows.map(row => row.owner.workspaceId))
-        const multiplicity = new Map()
-        for (const item of workspace.items) multiplicity.set(item.workspaceId, (multiplicity.get(item.workspaceId) ?? 0) + 1)
-        const unique = workspace.items.filter(item => multiplicity.get(item.workspaceId) === 1)
-        const uniqueIds = new Set(unique.map(item => item.workspaceId))
-        // Keep previous protection flags manageable even for non-archived
-        // sessions, but only with current authorized unique catalog membership.
-        const savedRows = conversationInventory(workspace, sessions, null).rows.filter(row =>
-          flags.has(row.id) && !archivedIds.has(row.id) && uniqueIds.has(row.owner.workspaceId))
-        const protectionWorkspaces = unique.filter(item => workspaceFlags.has(item.workspaceId) || archivedWorkspaces.has(item.workspaceId))
-        return { rows, savedRows, protectionWorkspaces }
+        return archivePageInventory(workspace, sessions, settings.record)
       }, [ready, workspace, sessions, settings.record])
       return h(ArchiveHub, { key: generation?.id ?? 'disconnected', services, generation, authorized, settings,
         catalog: { status: catalog.status, ...inventory, isCurrent: catalog.isCurrent, reload: catalog.reload }, language })
@@ -3189,7 +5580,7 @@ window.__ModuleLoader__.load({
         return () => { pending.current?.abort(); pending.current = null }
       }, [open, generation])
       const stats = state.stats
-      const formatLocale = language === 'ar' ? 'ar' : 'en-US'
+      const formatLocale = language === 'en' ? 'en-US' : language
       const count = value => Number(value || 0).toLocaleString(formatLocale)
       const effortLabel = (effort, scope) => (effort === 'default' ? t('Provider default') : nameOf(effort)) +
         (scope === 'subagent' ? t(' (subagents)') : '')
@@ -3313,7 +5704,7 @@ window.__ModuleLoader__.load({
     }
 
     function ReasoningComposer({ directory, sessionId, settingsService, connection, useRemoteAccess, useAccess, localeSource }) {
-      const language = useUiLanguage(localeSource)
+      const language = useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
       const t = value => uiCopy(value, language)
       const settings = useSuiteRecord(settingsService, 'adaptive-reasoning', useRemoteAccess, connection)
       const directoryState = suiteWatch(directory.store)
@@ -3346,8 +5737,8 @@ window.__ModuleLoader__.load({
           .find(model => model.id === current.model)?.reasoning
       }
 
-      function show(text, success = false) {
-        if (mounted.current) setNotice({ id: ++noticeId.current, text, success })
+      function show(messageKey, success = false) {
+        if (mounted.current) setNotice({ id: ++noticeId.current, messageKey, success })
       }
 
       const reasoning = capability(directoryState)
@@ -3362,7 +5753,7 @@ window.__ModuleLoader__.load({
       const saved = preferences.find(isCurrentRoute)
       const currentLabel = level(effort)?.name || effort || t('Provider default')
       const savedLabel = saved
-        ? language === 'ar' ? `التفضيل المحفوظ: ${nameOf(saved.effort)}${level(saved.effort) ? '' : ' (غير متاح)'}` : `Saved preference: ${nameOf(saved.effort)}${level(saved.effort) ? '' : ' (unavailable)'}`
+        ? t('Saved preference: {effort}{availability}').replace('{availability}', level(saved.effort) ? '' : t(' (unavailable)')).replace('{effort}', () => nameOf(saved.effort))
         : record ? t('No saved preference') : t('Saved preferences unavailable')
 
       async function changeEffort(current, value, manual, stillCurrent) {
@@ -3370,15 +5761,15 @@ window.__ModuleLoader__.load({
         const result = await reasoningPost('effort', { sessionId, ...expected, ...(manual ? { mode: 'manual' } : {}) })
         if (!stillCurrent()) return
         if (result.status === 409 && result.body?.error === 'session-unavailable') {
-          show(manual ? t('Start or resume this chat before changing its effort.') :
-            t('Start or resume this chat before applying the saved effort.'))
+          show(manual ? 'Start or resume this chat before changing its effort.' :
+            'Start or resume this chat before applying the saved effort.')
           return
         }
         if (result.status === 409 && result.body?.error === 'preference-changed') settings.reload()
         const confirmed = result.body?.selected
         if (!result.ok || confirmed?.provider !== expected.provider || confirmed?.model !== expected.model ||
             confirmed?.reasoningEffort !== value) throw new Error('Effort selection was not accepted')
-        show(manual ? t('Effort changed.') : t('Effort applied.'), true)
+        show(manual ? 'Effort changed.' : 'Effort applied.', true)
       }
 
       async function selectItem(id) {
@@ -3410,15 +5801,15 @@ window.__ModuleLoader__.load({
             const next = id === 'save' ? [...remaining, { provider: current.provider,
               model: current.model, effort: currentEffort }] : remaining
             const savedOk = await settings.save({ ...record, preferences: next })
-            if (stillCurrent()) show(savedOk ? (id === 'save' ? t('Preference saved.') : t('Preference removed.')) :
-              t('Preference could not be updated.'), savedOk)
+            if (stillCurrent()) show(savedOk ? (id === 'save' ? 'Preference saved.' : 'Preference removed.') :
+              'Preference could not be updated.', savedOk)
           } else {
             const manual = id !== 'apply'
             const value = manual ? available.efforts.find(option => `effort:${option.id}` === id)?.id : saved?.effort
             if (value && value !== current.reasoningEffort && offered(value)) await changeEffort(current, value, manual, stillCurrent)
           }
         } catch {
-          if (stillCurrent()) show(t('Harness could not change the effort.'))
+          if (stillCurrent()) show('Harness could not change the effort.')
         } finally {
           busy.current = false
           setWorking(false)
@@ -3442,7 +5833,7 @@ window.__ModuleLoader__.load({
           ? [{ id: 'reload', label: t('Reload preferences') }] : []),
       ]
       const selectedIds = level(effort) ? ['effort:' + effort] : []
-      const description = (language === 'ar' ? 'الاستدلال التكيفي: ' : 'Adaptive Reasoning: ') + currentLabel
+      const description = t('Adaptive Reasoning: {effort}').replace('{effort}', () => currentLabel)
       const trigger = h(Button, { variant: 'toolbar', size: 'sm', icon: suiteGlyph('adaptive-reasoning', 14),
         lang: language, dir: language === 'ar' ? 'rtl' : 'ltr', title: description, 'aria-label': description,
         'aria-haspopup': 'menu', 'aria-expanded': open, disabled: working || directoryState.pending != null,
@@ -3454,7 +5845,7 @@ window.__ModuleLoader__.load({
         Modal && statsOpen && canViewStats ? h(ReasoningStatistics, { open: statsOpen, onClose: () => setStatsOpen(false), nameOf, language, connection }) : null,
         Modal && recommendOpen ? h(ReasoningRecommendation, { key: JSON.stringify([sessionId, selection.provider, selection.model,
           selection.reasoningEffort]), sessionId, selection, settings, connection, language, onClose: () => setRecommendOpen(false), nameOf }) : null,
-        notice ? h(Toast, { key: notice.id, text: notice.text, tone: notice.success ? 'success' : undefined,
+        notice ? h(Toast, { key: notice.id, text: t(notice.messageKey), tone: notice.success ? 'success' : undefined,
           holdMs: 2400, onDone: () => setNotice(null) }) : null)
     }
 
@@ -3520,6 +5911,13 @@ window.__ModuleLoader__.load({
         renameFailed: 'تعذّر حفظ الاسم.',
         incompleteTitles: 'بعض المحادثات لا تتوفر عناوينها في فهرس المضيف. قد لا يشملها البحث بالعنوان؛ جرّب معرّف الجلسة.',
       },
+      zh: {"open":"直接聊天","opening":"正在打开直接聊天","retryOpen":"重试打开直接聊天","openFailed":"无法打开直接聊天。请检查连接后重试。","history":"直接聊天记录","search":"搜索直接聊天","recent":"最后活动","creation":"创建时间","order":"排序依据","loading":"正在加载会话…","error":"直接聊天记录不可用。","empty":"暂无直接聊天会话。","noMatches":"没有匹配的会话。","previous":"上一页","next":"下一页","close":"关闭","retry":"重试","archived":"已归档","protected":"受保护","creationUnavailable":"无法获取完整的创建时间。按创建时间排序最多支持 100 个已注册会话，现按最后活动排序。","rename":"重命名","title":"会话标题","save":"保存","cancel":"取消","renameFailed":"无法保存名称。","incompleteTitles":"主机目录中部分会话缺少标题元数据。按标题搜索的结果可能不完整，请尝试使用会话 ID。"},
+      es: {"open":"Chat directo","opening":"Abriendo chat directo","retryOpen":"Reintentar abrir chat directo","openFailed":"No se pudo abrir el chat directo. Comprueba la conexión y vuelve a intentarlo.","history":"Historial del chat directo","search":"Buscar en chat directo","recent":"Última actividad","creation":"Fecha de creación","order":"Ordenar por","loading":"Cargando conversaciones…","error":"El historial del chat directo no está disponible.","empty":"Todavía no hay conversaciones directas.","noMatches":"Ninguna conversación coincide con la búsqueda.","previous":"Anterior","next":"Siguiente","close":"Cerrar","retry":"Reintentar","archived":"Archivada","protected":"Protegida","creationUnavailable":"No están disponibles todas las fechas de creación. Este orden admite hasta 100 conversaciones registradas. Se muestra el orden por última actividad.","rename":"Cambiar nombre","title":"Título de la conversación","save":"Guardar","cancel":"Cancelar","renameFailed":"No se pudo guardar el nombre.","incompleteTitles":"Algunas conversaciones no tienen metadatos de título en el catálogo del host. La búsqueda por título puede ser incompleta; prueba con un ID de sesión."},
+      fr: {"open":"Chat direct","opening":"Ouverture du chat direct","retryOpen":"Réessayer d’ouvrir le chat direct","openFailed":"Impossible d’ouvrir le chat direct. Vérifiez la connexion et réessayez.","history":"Historique du chat direct","search":"Rechercher dans le chat direct","recent":"Dernière activité","creation":"Date de création","order":"Trier par","loading":"Chargement des conversations…","error":"L’historique du chat direct est indisponible.","empty":"Aucune conversation directe pour le moment.","noMatches":"Aucune conversation ne correspond à la recherche.","previous":"Précédent","next":"Suivant","close":"Fermer","retry":"Réessayer","archived":"Archivée","protected":"Protégée","creationUnavailable":"Les dates de création complètes sont indisponibles. Ce tri prend en charge jusqu’à 100 conversations enregistrées. Tri par dernière activité affiché.","rename":"Renommer","title":"Titre de la conversation","save":"Enregistrer","cancel":"Annuler","renameFailed":"Impossible d’enregistrer le nom.","incompleteTitles":"Certaines conversations n’ont pas de métadonnées de titre dans le catalogue de l’hôte. La recherche par titre peut être incomplète ; essayez un ID de session."},
+      de: {"open":"Direktchat","opening":"Direktchat wird geöffnet","retryOpen":"Direktchat erneut öffnen","openFailed":"Der Direktchat konnte nicht geöffnet werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.","history":"Direktchat-Verlauf","search":"Direktchat durchsuchen","recent":"Letzte Aktivität","creation":"Erstellungszeit","order":"Sortieren nach","loading":"Unterhaltungen werden geladen…","error":"Der Direktchat-Verlauf ist nicht verfügbar.","empty":"Noch keine Direktchat-Unterhaltungen.","noMatches":"Keine Unterhaltung entspricht der Suche.","previous":"Zurück","next":"Weiter","close":"Schließen","retry":"Erneut versuchen","archived":"Archiviert","protected":"Geschützt","creationUnavailable":"Vollständige Erstellungszeiten sind nicht verfügbar. Diese Sortierung unterstützt bis zu 100 registrierte Unterhaltungen. Sortierung nach letzter Aktivität wird angezeigt.","rename":"Umbenennen","title":"Unterhaltungstitel","save":"Speichern","cancel":"Abbrechen","renameFailed":"Der Name konnte nicht gespeichert werden.","incompleteTitles":"Für einige Unterhaltungen fehlen Titelmetadaten im Host-Katalog. Die Titelsuche kann unvollständig sein; versuchen Sie eine Sitzungs-ID."},
+      ja: {"open":"ダイレクトチャット","opening":"ダイレクトチャットを開いています","retryOpen":"ダイレクトチャットを再試行","openFailed":"ダイレクトチャットを開けませんでした。接続を確認して再試行してください。","history":"ダイレクトチャット履歴","search":"ダイレクトチャットを検索","recent":"最終アクティビティ","creation":"作成日時","order":"並べ替え","loading":"会話を読み込み中…","error":"ダイレクトチャット履歴は利用できません。","empty":"ダイレクトチャットの会話はまだありません。","noMatches":"検索条件に一致する会話がありません。","previous":"前へ","next":"次へ","close":"閉じる","retry":"再試行","archived":"アーカイブ済み","protected":"保護済み","creationUnavailable":"すべての作成日時を取得できません。作成日時順は登録済み会話100件まで対応します。最終アクティビティ順で表示しています。","rename":"名前を変更","title":"会話タイトル","save":"保存","cancel":"キャンセル","renameFailed":"名前を保存できませんでした。","incompleteTitles":"ホストカタログにタイトル情報がない会話があります。タイトル検索は不完全な場合があります。セッションIDで検索してください。"},
+      ru: {"open":"Прямой чат","opening":"Открытие прямого чата","retryOpen":"Повторить открытие прямого чата","openFailed":"Не удалось открыть прямой чат. Проверьте подключение и повторите попытку.","history":"История прямого чата","search":"Поиск в прямом чате","recent":"Последняя активность","creation":"Дата создания","order":"Сортировка","loading":"Загрузка бесед…","error":"История прямого чата недоступна.","empty":"Пока нет бесед в прямом чате.","noMatches":"Нет бесед, соответствующих поиску.","previous":"Назад","next":"Далее","close":"Закрыть","retry":"Повторить","archived":"В архиве","protected":"Защищено","creationUnavailable":"Полные данные о времени создания недоступны. Сортировка по времени создания поддерживает до 100 зарегистрированных бесед. Показан порядок по последней активности.","rename":"Переименовать","title":"Название беседы","save":"Сохранить","cancel":"Отмена","renameFailed":"Не удалось сохранить название.","incompleteTitles":"У некоторых бесед нет метаданных названия в каталоге хоста. Поиск по названию может быть неполным; попробуйте идентификатор сессии."},
+      pt: {"open":"Chat direto","opening":"Abrindo chat direto","retryOpen":"Tentar abrir o chat direto novamente","openFailed":"Não foi possível concluir a abertura do chat direto. Verifique a conexão e tente novamente.","history":"Histórico do chat direto","search":"Pesquisar no chat direto","recent":"Última atividade","creation":"Data de criação","order":"Ordenar","loading":"Carregando conversas…","error":"O histórico do chat direto está indisponível.","empty":"Ainda não há conversas no chat direto.","noMatches":"Nenhuma conversa corresponde à pesquisa.","previous":"Anterior","next":"Próxima","close":"Fechar","retry":"Tentar novamente","archived":"Arquivado","protected":"Protegido","creationUnavailable":"Os horários de criação completos estão indisponíveis. A ordenação por criação aceita até 100 conversas registradas. Exibindo a ordem pela última atividade.","rename":"Renomear","title":"Título da conversa","save":"Salvar","cancel":"Cancelar","renameFailed":"Não foi possível salvar o título.","incompleteTitles":"Algumas conversas não têm metadados de título no catálogo do host. A pesquisa por título pode estar incompleta; tente um ID de sessão."},
     }
 
     // Sort only authorized Session metadata. Never load transcripts or fabricate
@@ -3629,7 +6027,7 @@ window.__ModuleLoader__.load({
           })) : h('p', { role: 'status' }, inventory.length ? copy.noMatches : copy.empty),
           rows.length > limit ? h('div', { style: lifecycleActions },
             h(Button, { size: 'sm', disabled: activePage === 0, onClick: () => setPage(activePage - 1) }, copy.previous),
-            h('span', { 'aria-live': 'polite' }, `${activePage + 1} / ${Math.ceil(rows.length / limit)}`),
+            h('span', { 'aria-live': 'polite' }, `${(activePage + 1).toLocaleString(language)} / ${Math.ceil(rows.length / limit).toLocaleString(language)}`),
             h(Button, { size: 'sm', disabled: (activePage + 1) * limit >= rows.length, onClick: () => setPage(activePage + 1) }, copy.next)) : null,
           editing ? h('form', { onSubmit: rename },
             h('label', { style: lifecycleLabel }, copy.title, h('input', { style: lifecycleSelect, dir: 'auto', value: editing.title,
@@ -3653,7 +6051,7 @@ window.__ModuleLoader__.load({
     // Official DSH New Session HOC: mounts immediately beneath the native
     // New Session control, above global Plugins and Workspace/Projects rows.
     function DirectChatTopAction({ children, wide, useRemoteAccess, startChat, services }) {
-      const language = useUiLanguage(services?.locale)
+      const language = useSuiteNativeUiLanguage(services?.locale, ['ru', 'pt'])
       return h('div', { 'data-abinadwan-direct-chat-top': '',
         style: { display: 'flex', flexDirection: 'column', gap: 4, width: '100%' } },
         children,
@@ -3794,7 +6192,7 @@ window.__ModuleLoader__.load({
           props => h(ArchivePage, { ...props, services })))
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist',
           id: archivePanel, order: 100,
-          label: () => archiveCopy[uiLanguage(services.locale?.getSnapshot?.())].navigation },
+          label: () => archiveCopy[suiteNativeUiLanguage(services.locale?.getSnapshot?.(), ['ru', 'pt'])].navigation },
           ({ size }) => h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none',
             stroke: 'currentColor', strokeWidth: pluginGlyphStrokeWidth, strokeLinecap: 'round',
             strokeLinejoin: 'round', 'aria-hidden': true },
@@ -3811,8 +6209,612 @@ window.__ModuleLoader__.load({
       ['grammar','Grammar','تصحيح لغوي'],['shorten','Shorten','اختصار'],
       ['expand','Expand','توسعة'],['translate','Translate','ترجمة'],['custom','Custom','مخصص'],
     ]
+    const studioTranslations = {
+      "ar": {
+        "Saved changes.": "تم حفظ التغييرات.",
+        "Saved items loaded.": "تم تحميل العناصر المحفوظة.",
+        "Storage unavailable or changed. Reopen saved items before another write.": "التخزين غير متاح أو تغير. افتح العناصر المحفوظة مجددًا قبل أي تعديل.",
+        "Saved text restored. Nothing was sent to a model.": "تمت استعادة النص المحفوظ دون إرساله إلى موديل.",
+        "Result copied.": "تم نسخ النتيجة.",
+        "Source copied.": "تم نسخ النص الأصلي.",
+        "Clipboard unavailable. Select the text and copy manually.": "الحافظة غير متاحة. حدد النص وانسخه يدويًا.",
+        "Completed. Review the result.": "اكتملت المعالجة. راجع النتيجة.",
+        "Processing failed or was cancelled. No automatic retry.": "تعذرت المعالجة أو أُلغيت. لن تتم إعادة المحاولة تلقائيًا.",
+        "Copy result": "نسخ النتيجة",
+        "Copy source": "نسخ النص الأصلي",
+        "Humanizer Studio": "استوديو Humanizer",
+        "Independent text editing. Results depend on the selected model. Review facts and citations.": "تحرير نصوص مستقل. تعتمد النتائج على النموذج المختار. راجع الحقائق والاستشهادات.",
+        "Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.": "لا تُحفظ النصوص تلقائيًا. تُرسل المعالجة عبر المزوّد المختار ووسائط Host التي قد تحتفظ بها. تجنب النصوص الحساسة.",
+        "Checking Studio availability…": "جارٍ التحقق من توفر الاستوديو…",
+        "Processing unavailable or access denied. Saved items can be managed separately.": "المعالجة غير متاحة أو الوصول مرفوض. يمكن إدارة المحفوظات بشكل مستقل.",
+        "Retry": "إعادة المحاولة",
+        "Model": "الموديل",
+        "Select model": "اختر الموديل",
+        "Reasoning effort": "جهد التفكير",
+        "Model default": "افتراضي الموديل",
+        "Input language": "لغة المصدر",
+        "Auto detect": "اكتشاف تلقائي",
+        "Output language": "لغة النتيجة",
+        "Preserve source": "لغة المصدر",
+        "Editing services": "خدمات التحرير",
+        "Editing brief": "تعليمات التحرير",
+        "Source text": "النص الأصلي",
+        "Result": "النتيجة",
+        "Choose a valid language; translation requires an output language.": "اختر لغة صالحة؛ الترجمة تتطلب لغة للنتيجة.",
+        "Process text": "معالجة النص",
+        "Cancelled.": "أُلغيت المعالجة.",
+        "Cancel": "إلغاء",
+        "Clear text": "مسح النصوص",
+        "Refresh models": "تحديث الموديلات",
+        "Waiting for Host response…": "بانتظار استجابة المضيف…",
+        "Last processing attempt": "آخر محاولة معالجة",
+        "Model: ": "الموديل: ",
+        "Requested effort: ": "الجهد المطلوب: ",
+        "In progress": "قيد المعالجة",
+        "Completed": "مكتملة",
+        "Cancelled locally": "أُلغيت محليًا",
+        "Failed": "فشلت",
+        "Processing in progress": "المعالجة جارية",
+        "Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time.": "المدة مقاسة في هذه النافذة وتشمل وقت المضيف والمزوّد؛ ليست سرعة التوكنات أو تقديرًا لوقت الانتهاء.",
+        "Optional local storage": "التخزين المحلي الاختياري",
+        "Draft and history": "المسودة والسجل",
+        "Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.": "حفظ يدوي اختياري لحالة المحرر الحالية داخل Profile لهذا المضيف، وليس سجلًا موثقًا لتنفيذ الموديل. النص المحفوظ غير مشفر. مسودة واحدة وحتى 10 عناصر بالسجل؛ الحذف هنا لا يمحو النسخ الاحتياطية أو نسخ المزوّد.",
+        "Reload saved items": "تحديث المحفوظات",
+        "Open saved items (opt in)": "فتح المحفوظات (اختياري)",
+        "Close saved items": "إغلاق المحفوظات",
+        "Save / replace draft": "حفظ / استبدال المسودة",
+        "Save to history": "حفظ في السجل",
+        "Restore draft": "استعادة المسودة",
+        "Delete draft": "حذف المسودة",
+        "Saved history: ": "عناصر السجل: ",
+        "Restore": "استعادة",
+        "Delete": "حذف",
+        "Confirm deletion": "تأكيد الحذف",
+        "Delete the saved draft and all history from this Host?": "حذف المسودة وكل السجل المحفوظ من هذا المضيف؟",
+        "Confirm delete": "تأكيد الحذف",
+        "Delete all saved items": "حذف كل المحفوظات",
+        "Working…": "جارٍ التنفيذ…",
+        "Humanize": "تحسين طبيعية النص",
+        "Rewrite": "إعادة الصياغة",
+        "Polish": "تحسين الأسلوب",
+        "Professional": "صياغة مهنية",
+        "Grammar": "تصحيح لغوي",
+        "Shorten": "اختصار",
+        "Expand": "توسعة",
+        "Translate": "ترجمة",
+        "Custom": "مخصص",
+        "{time} s": "{time} ث"
+      },
+      "zh": {
+        "Saved changes.": "更改已保存。",
+        "Saved items loaded.": "已加载保存的项目。",
+        "Storage unavailable or changed. Reopen saved items before another write.": "存储不可用或已更改。请重新打开保存的项目后再写入。",
+        "Saved text restored. Nothing was sent to a model.": "已恢复保存的文本。未发送给模型。",
+        "Result copied.": "结果已复制。",
+        "Source copied.": "源文本已复制。",
+        "Clipboard unavailable. Select the text and copy manually.": "剪贴板不可用。请选择文本并手动复制。",
+        "Completed. Review the result.": "处理完成。请检查结果。",
+        "Processing failed or was cancelled. No automatic retry.": "处理失败或已取消。不会自动重试。",
+        "Copy result": "复制结果",
+        "Copy source": "复制源文本",
+        "Humanizer Studio": "Humanizer 文本编辑工作室",
+        "Independent text editing. Results depend on the selected model. Review facts and citations.": "独立文本编辑。结果取决于所选模型。请核对事实和引用。",
+        "Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.": "文本不会自动保存。处理时会通过所选提供商和主机中间件发送文本，它们可能保留文本。请避免输入敏感文本。",
+        "Checking Studio availability…": "正在检查工作室是否可用…",
+        "Processing unavailable or access denied. Saved items can be managed separately.": "处理不可用或访问被拒绝。可单独管理保存的项目。",
+        "Retry": "重试",
+        "Model": "模型",
+        "Select model": "选择模型",
+        "Reasoning effort": "推理级别",
+        "Model default": "模型默认值",
+        "Input language": "输入语言",
+        "Auto detect": "自动检测",
+        "Output language": "输出语言",
+        "Preserve source": "保留源语言",
+        "Editing services": "编辑服务",
+        "Editing brief": "编辑要求",
+        "Source text": "源文本",
+        "Result": "结果",
+        "Choose a valid language; translation requires an output language.": "请选择有效语言；翻译需要指定输出语言。",
+        "Process text": "处理文本",
+        "Cancelled.": "已取消。",
+        "Cancel": "取消",
+        "Clear text": "清空文本",
+        "Refresh models": "刷新模型",
+        "Waiting for Host response…": "正在等待主机响应…",
+        "Last processing attempt": "最近一次处理",
+        "Model: ": "模型：",
+        "Requested effort: ": "请求的推理级别：",
+        "In progress": "处理中",
+        "Completed": "已完成",
+        "Cancelled locally": "已在本地取消",
+        "Failed": "失败",
+        "Processing in progress": "正在处理",
+        "Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time.": "时长在此窗口测量，包括主机和提供商开销。不是令牌速度或预计完成时间。",
+        "Optional local storage": "可选本地存储",
+        "Draft and history": "草稿与历史记录",
+        "Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.": "可选择手动将当前编辑器快照保存到此主机配置文件。这不是经过验证的模型执行记录。保存的文本未加密。可保存一份草稿和最多10条历史记录；此处删除不会清除备份或提供商副本。",
+        "Reload saved items": "重新加载保存的项目",
+        "Open saved items (opt in)": "打开保存的项目（可选）",
+        "Close saved items": "关闭保存的项目",
+        "Save / replace draft": "保存或替换草稿",
+        "Save to history": "保存到历史记录",
+        "Restore draft": "恢复草稿",
+        "Delete draft": "删除草稿",
+        "Saved history: ": "已保存历史记录：",
+        "Restore": "恢复",
+        "Delete": "删除",
+        "Confirm deletion": "确认删除",
+        "Delete the saved draft and all history from this Host?": "删除此主机上保存的草稿及所有历史记录？",
+        "Confirm delete": "确认删除",
+        "Delete all saved items": "删除所有保存的项目",
+        "Working…": "正在执行…",
+        "Humanize": "自然化",
+        "Rewrite": "改写",
+        "Polish": "润色",
+        "Professional": "专业化",
+        "Grammar": "语法纠正",
+        "Shorten": "缩写",
+        "Expand": "扩写",
+        "Translate": "翻译",
+        "Custom": "自定义",
+        "{time} s": "{time} 秒"
+      },
+      "es": {
+        "Saved changes.": "Cambios guardados.",
+        "Saved items loaded.": "Elementos guardados cargados.",
+        "Storage unavailable or changed. Reopen saved items before another write.": "Almacenamiento no disponible o modificado. Vuelve a abrir los elementos guardados antes de escribir.",
+        "Saved text restored. Nothing was sent to a model.": "Texto guardado restaurado. No se envió nada al modelo.",
+        "Result copied.": "Resultado copiado.",
+        "Source copied.": "Texto original copiado.",
+        "Clipboard unavailable. Select the text and copy manually.": "Portapapeles no disponible. Selecciona el texto y cópialo manualmente.",
+        "Completed. Review the result.": "Proceso completado. Revisa el resultado.",
+        "Processing failed or was cancelled. No automatic retry.": "El procesamiento falló o se canceló. No hay reintento automático.",
+        "Copy result": "Copiar resultado",
+        "Copy source": "Copiar texto original",
+        "Humanizer Studio": "Estudio Humanizer",
+        "Independent text editing. Results depend on the selected model. Review facts and citations.": "Edición de texto independiente. Los resultados dependen del modelo elegido. Revisa los hechos y las citas.",
+        "Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.": "El texto no se guarda automáticamente. El procesamiento lo envía mediante el proveedor seleccionado y el middleware del host, que pueden conservarlo. Evita textos sensibles.",
+        "Checking Studio availability…": "Comprobando la disponibilidad del estudio…",
+        "Processing unavailable or access denied. Saved items can be managed separately.": "Procesamiento no disponible o acceso denegado. Los elementos guardados se pueden gestionar por separado.",
+        "Retry": "Reintentar",
+        "Model": "Modelo",
+        "Select model": "Seleccionar modelo",
+        "Reasoning effort": "Nivel de razonamiento",
+        "Model default": "Valor predeterminado del modelo",
+        "Input language": "Idioma de entrada",
+        "Auto detect": "Detección automática",
+        "Output language": "Idioma de salida",
+        "Preserve source": "Conservar idioma original",
+        "Editing services": "Servicios de edición",
+        "Editing brief": "Instrucciones de edición",
+        "Source text": "Texto original",
+        "Result": "Resultado",
+        "Choose a valid language; translation requires an output language.": "Elige un idioma válido; la traducción requiere un idioma de salida.",
+        "Process text": "Procesar texto",
+        "Cancelled.": "Cancelado.",
+        "Cancel": "Cancelar",
+        "Clear text": "Borrar texto",
+        "Refresh models": "Actualizar modelos",
+        "Waiting for Host response…": "Esperando respuesta del host…",
+        "Last processing attempt": "Último intento de procesamiento",
+        "Model: ": "Modelo: ",
+        "Requested effort: ": "Nivel solicitado: ",
+        "In progress": "En curso",
+        "Completed": "Completado",
+        "Cancelled locally": "Cancelado localmente",
+        "Failed": "Fallido",
+        "Processing in progress": "Procesamiento en curso",
+        "Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time.": "Tiempo medido en esta ventana, incluidos los costes del host y del proveedor. No es la velocidad de tokens ni una estimación de finalización.",
+        "Optional local storage": "Almacenamiento local opcional",
+        "Draft and history": "Borrador e historial",
+        "Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.": "Guardado manual opcional del estado actual del editor en este perfil del host; no es un registro verificado de ejecución del modelo. El texto guardado no está cifrado. Un borrador y hasta 10 elementos del historial; borrar aquí no elimina copias de seguridad ni del proveedor.",
+        "Reload saved items": "Recargar elementos guardados",
+        "Open saved items (opt in)": "Abrir elementos guardados (opcional)",
+        "Close saved items": "Cerrar elementos guardados",
+        "Save / replace draft": "Guardar o reemplazar borrador",
+        "Save to history": "Guardar en historial",
+        "Restore draft": "Restaurar borrador",
+        "Delete draft": "Eliminar borrador",
+        "Saved history: ": "Historial guardado: ",
+        "Restore": "Restaurar",
+        "Delete": "Eliminar",
+        "Confirm deletion": "Confirmar eliminación",
+        "Delete the saved draft and all history from this Host?": "¿Eliminar el borrador guardado y todo el historial de este host?",
+        "Confirm delete": "Confirmar eliminación",
+        "Delete all saved items": "Eliminar todos los elementos guardados",
+        "Working…": "En curso…",
+        "Humanize": "Humanizar",
+        "Rewrite": "Reescribir",
+        "Polish": "Pulir",
+        "Professional": "Profesionalizar",
+        "Grammar": "Corregir gramática",
+        "Shorten": "Acortar",
+        "Expand": "Ampliar",
+        "Translate": "Traducir",
+        "Custom": "Personalizado",
+        "{time} s": "{time} s"
+      },
+      "fr": {
+        "Saved changes.": "Modifications enregistrées.",
+        "Saved items loaded.": "Éléments enregistrés chargés.",
+        "Storage unavailable or changed. Reopen saved items before another write.": "Stockage indisponible ou modifié. Rouvrez les éléments enregistrés avant toute nouvelle écriture.",
+        "Saved text restored. Nothing was sent to a model.": "Texte enregistré restauré. Rien n’a été envoyé à un modèle.",
+        "Result copied.": "Résultat copié.",
+        "Source copied.": "Texte source copié.",
+        "Clipboard unavailable. Select the text and copy manually.": "Presse-papiers indisponible. Sélectionnez le texte et copiez-le manuellement.",
+        "Completed. Review the result.": "Traitement terminé. Vérifiez le résultat.",
+        "Processing failed or was cancelled. No automatic retry.": "Le traitement a échoué ou a été annulé. Aucune nouvelle tentative automatique.",
+        "Copy result": "Copier le résultat",
+        "Copy source": "Copier le texte source",
+        "Humanizer Studio": "Studio Humanizer",
+        "Independent text editing. Results depend on the selected model. Review facts and citations.": "Édition de texte indépendante. Les résultats dépendent du modèle choisi. Vérifiez les faits et les citations.",
+        "Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.": "Le texte n’est pas enregistré automatiquement. Le traitement l’envoie via le fournisseur sélectionné et les intergiciels de l’hôte, qui peuvent le conserver. Évitez les textes sensibles.",
+        "Checking Studio availability…": "Vérification de la disponibilité du studio…",
+        "Processing unavailable or access denied. Saved items can be managed separately.": "Traitement indisponible ou accès refusé. Les éléments enregistrés peuvent être gérés séparément.",
+        "Retry": "Réessayer",
+        "Model": "Modèle",
+        "Select model": "Sélectionner un modèle",
+        "Reasoning effort": "Niveau de raisonnement",
+        "Model default": "Valeur par défaut du modèle",
+        "Input language": "Langue source",
+        "Auto detect": "Détection automatique",
+        "Output language": "Langue de sortie",
+        "Preserve source": "Conserver la langue source",
+        "Editing services": "Services d’édition",
+        "Editing brief": "Consignes d’édition",
+        "Source text": "Texte source",
+        "Result": "Résultat",
+        "Choose a valid language; translation requires an output language.": "Choisissez une langue valide ; la traduction exige une langue de sortie.",
+        "Process text": "Traiter le texte",
+        "Cancelled.": "Annulé.",
+        "Cancel": "Annuler",
+        "Clear text": "Effacer le texte",
+        "Refresh models": "Actualiser les modèles",
+        "Waiting for Host response…": "En attente de la réponse de l’hôte…",
+        "Last processing attempt": "Dernière tentative de traitement",
+        "Model: ": "Modèle : ",
+        "Requested effort: ": "Niveau demandé : ",
+        "In progress": "En cours",
+        "Completed": "Terminé",
+        "Cancelled locally": "Annulé localement",
+        "Failed": "Échec",
+        "Processing in progress": "Traitement en cours",
+        "Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time.": "Durée mesurée dans cette fenêtre, incluant les délais de l’hôte et du fournisseur. Ce n’est ni une vitesse de jetons ni une estimation de fin.",
+        "Optional local storage": "Stockage local facultatif",
+        "Draft and history": "Brouillon et historique",
+        "Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.": "Enregistrement manuel facultatif de l’état de l’éditeur dans ce profil de l’hôte, et non un journal vérifié d’exécution du modèle. Le texte enregistré n’est pas chiffré. Un brouillon et jusqu’à 10 éléments d’historique ; la suppression ici n’efface pas les sauvegardes ni les copies du fournisseur.",
+        "Reload saved items": "Recharger les éléments enregistrés",
+        "Open saved items (opt in)": "Ouvrir les éléments enregistrés (facultatif)",
+        "Close saved items": "Fermer les éléments enregistrés",
+        "Save / replace draft": "Enregistrer ou remplacer le brouillon",
+        "Save to history": "Enregistrer dans l’historique",
+        "Restore draft": "Restaurer le brouillon",
+        "Delete draft": "Supprimer le brouillon",
+        "Saved history: ": "Historique enregistré : ",
+        "Restore": "Restaurer",
+        "Delete": "Supprimer",
+        "Confirm deletion": "Confirmer la suppression",
+        "Delete the saved draft and all history from this Host?": "Supprimer le brouillon enregistré et tout l’historique de cet hôte ?",
+        "Confirm delete": "Confirmer la suppression",
+        "Delete all saved items": "Supprimer tous les éléments enregistrés",
+        "Working…": "Traitement…",
+        "Humanize": "Humaniser",
+        "Rewrite": "Reformuler",
+        "Polish": "Améliorer le style",
+        "Professional": "Professionnaliser",
+        "Grammar": "Corriger la grammaire",
+        "Shorten": "Raccourcir",
+        "Expand": "Développer",
+        "Translate": "Traduire",
+        "Custom": "Personnalisé",
+        "{time} s": "{time} s"
+      },
+      "de": {
+        "Saved changes.": "Änderungen gespeichert.",
+        "Saved items loaded.": "Gespeicherte Elemente geladen.",
+        "Storage unavailable or changed. Reopen saved items before another write.": "Speicher nicht verfügbar oder geändert. Öffnen Sie gespeicherte Elemente vor einem weiteren Schreibvorgang erneut.",
+        "Saved text restored. Nothing was sent to a model.": "Gespeicherter Text wiederhergestellt. Es wurde nichts an ein Modell gesendet.",
+        "Result copied.": "Ergebnis kopiert.",
+        "Source copied.": "Quelltext kopiert.",
+        "Clipboard unavailable. Select the text and copy manually.": "Zwischenablage nicht verfügbar. Markieren und kopieren Sie den Text manuell.",
+        "Completed. Review the result.": "Verarbeitung abgeschlossen. Prüfen Sie das Ergebnis.",
+        "Processing failed or was cancelled. No automatic retry.": "Verarbeitung fehlgeschlagen oder abgebrochen. Keine automatische Wiederholung.",
+        "Copy result": "Ergebnis kopieren",
+        "Copy source": "Quelltext kopieren",
+        "Humanizer Studio": "Humanizer-Studio",
+        "Independent text editing. Results depend on the selected model. Review facts and citations.": "Unabhängige Textbearbeitung. Ergebnisse hängen vom gewählten Modell ab. Prüfen Sie Fakten und Quellenangaben.",
+        "Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.": "Text wird nicht automatisch gespeichert. Bei der Verarbeitung wird er über den gewählten Anbieter und die Host-Middleware gesendet, die ihn aufbewahren können. Vermeiden Sie sensible Texte.",
+        "Checking Studio availability…": "Studio-Verfügbarkeit wird geprüft…",
+        "Processing unavailable or access denied. Saved items can be managed separately.": "Verarbeitung nicht verfügbar oder Zugriff verweigert. Gespeicherte Elemente können separat verwaltet werden.",
+        "Retry": "Erneut versuchen",
+        "Model": "Modell",
+        "Select model": "Modell auswählen",
+        "Reasoning effort": "Denkstufe",
+        "Model default": "Modellstandard",
+        "Input language": "Eingabesprache",
+        "Auto detect": "Automatisch erkennen",
+        "Output language": "Ausgabesprache",
+        "Preserve source": "Quellsprache beibehalten",
+        "Editing services": "Bearbeitungsdienste",
+        "Editing brief": "Bearbeitungsanweisung",
+        "Source text": "Quelltext",
+        "Result": "Ergebnis",
+        "Choose a valid language; translation requires an output language.": "Wählen Sie eine gültige Sprache; für die Übersetzung ist eine Ausgabesprache erforderlich.",
+        "Process text": "Text verarbeiten",
+        "Cancelled.": "Abgebrochen.",
+        "Cancel": "Abbrechen",
+        "Clear text": "Text löschen",
+        "Refresh models": "Modelle aktualisieren",
+        "Waiting for Host response…": "Warten auf Host-Antwort…",
+        "Last processing attempt": "Letzter Verarbeitungsversuch",
+        "Model: ": "Modell: ",
+        "Requested effort: ": "Angeforderte Denkstufe: ",
+        "In progress": "In Bearbeitung",
+        "Completed": "Abgeschlossen",
+        "Cancelled locally": "Lokal abgebrochen",
+        "Failed": "Fehlgeschlagen",
+        "Processing in progress": "Verarbeitung läuft",
+        "Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time.": "In diesem Fenster gemessene Zeit einschließlich Host- und Anbieteraufwand. Keine Tokengeschwindigkeit oder geschätzte Abschlusszeit.",
+        "Optional local storage": "Optionaler lokaler Speicher",
+        "Draft and history": "Entwurf und Verlauf",
+        "Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.": "Optionales manuelles Speichern des aktuellen Editorzustands in diesem Host-Profil, kein verifizierter Nachweis der Modellausführung. Gespeicherter Text ist unverschlüsselt. Ein Entwurf und bis zu 10 Verlaufseinträge; das Löschen hier entfernt keine Sicherungen oder Anbieterkopien.",
+        "Reload saved items": "Gespeicherte Elemente neu laden",
+        "Open saved items (opt in)": "Gespeicherte Elemente öffnen (optional)",
+        "Close saved items": "Gespeicherte Elemente schließen",
+        "Save / replace draft": "Entwurf speichern oder ersetzen",
+        "Save to history": "Im Verlauf speichern",
+        "Restore draft": "Entwurf wiederherstellen",
+        "Delete draft": "Entwurf löschen",
+        "Saved history: ": "Gespeicherter Verlauf: ",
+        "Restore": "Wiederherstellen",
+        "Delete": "Löschen",
+        "Confirm deletion": "Löschen bestätigen",
+        "Delete the saved draft and all history from this Host?": "Gespeicherten Entwurf und gesamten Verlauf auf diesem Host löschen?",
+        "Confirm delete": "Löschen bestätigen",
+        "Delete all saved items": "Alle gespeicherten Elemente löschen",
+        "Working…": "Wird ausgeführt…",
+        "Humanize": "Natürlich formulieren",
+        "Rewrite": "Umformulieren",
+        "Polish": "Stil verbessern",
+        "Professional": "Professionell formulieren",
+        "Grammar": "Grammatik korrigieren",
+        "Shorten": "Kürzen",
+        "Expand": "Erweitern",
+        "Translate": "Übersetzen",
+        "Custom": "Benutzerdefiniert",
+        "{time} s": "{time} s"
+      },
+      "ja": {
+        "Saved changes.": "変更を保存しました。",
+        "Saved items loaded.": "保存済み項目を読み込みました。",
+        "Storage unavailable or changed. Reopen saved items before another write.": "ストレージを利用できないか、変更されています。書き込む前に保存済み項目を開き直してください。",
+        "Saved text restored. Nothing was sent to a model.": "保存済みテキストを復元しました。モデルには送信していません。",
+        "Result copied.": "結果をコピーしました。",
+        "Source copied.": "元のテキストをコピーしました。",
+        "Clipboard unavailable. Select the text and copy manually.": "クリップボードを利用できません。テキストを選択して手動でコピーしてください。",
+        "Completed. Review the result.": "処理が完了しました。結果を確認してください。",
+        "Processing failed or was cancelled. No automatic retry.": "処理に失敗したか、キャンセルされました。自動再試行は行いません。",
+        "Copy result": "結果をコピー",
+        "Copy source": "元のテキストをコピー",
+        "Humanizer Studio": "Humanizer スタジオ",
+        "Independent text editing. Results depend on the selected model. Review facts and citations.": "独立したテキスト編集。結果は選択したモデルに依存します。事実と引用を確認してください。",
+        "Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.": "テキストは自動保存されません。処理では選択したプロバイダーとホストのミドルウェアを経由して送信され、保持される場合があります。機密テキストは避けてください。",
+        "Checking Studio availability…": "スタジオの利用可否を確認中…",
+        "Processing unavailable or access denied. Saved items can be managed separately.": "処理を利用できないか、アクセスが拒否されました。保存済み項目は別途管理できます。",
+        "Retry": "再試行",
+        "Model": "モデル",
+        "Select model": "モデルを選択",
+        "Reasoning effort": "推論レベル",
+        "Model default": "モデルの既定値",
+        "Input language": "入力言語",
+        "Auto detect": "自動検出",
+        "Output language": "出力言語",
+        "Preserve source": "元の言語を維持",
+        "Editing services": "編集サービス",
+        "Editing brief": "編集指示",
+        "Source text": "元のテキスト",
+        "Result": "結果",
+        "Choose a valid language; translation requires an output language.": "有効な言語を選択してください。翻訳には出力言語が必要です。",
+        "Process text": "テキストを処理",
+        "Cancelled.": "キャンセルしました。",
+        "Cancel": "キャンセル",
+        "Clear text": "テキストを消去",
+        "Refresh models": "モデルを更新",
+        "Waiting for Host response…": "ホストの応答を待機中…",
+        "Last processing attempt": "最後の処理",
+        "Model: ": "モデル：",
+        "Requested effort: ": "要求した推論レベル：",
+        "In progress": "処理中",
+        "Completed": "完了",
+        "Cancelled locally": "ローカルでキャンセル",
+        "Failed": "失敗",
+        "Processing in progress": "処理中",
+        "Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time.": "このウィンドウで計測した時間にはホストとプロバイダーの処理時間が含まれます。トークン速度や完了予定時間ではありません。",
+        "Optional local storage": "任意のローカルストレージ",
+        "Draft and history": "下書きと履歴",
+        "Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.": "現在のエディターの状態をこのホストのプロファイルに手動で保存できます。モデル実行の検証済み記録ではありません。保存テキストは暗号化されません。下書き1件、履歴最大10件。ここで削除してもバックアップやプロバイダーのコピーは消去されません。",
+        "Reload saved items": "保存済み項目を再読み込み",
+        "Open saved items (opt in)": "保存済み項目を開く（任意）",
+        "Close saved items": "保存済み項目を閉じる",
+        "Save / replace draft": "下書きを保存・置換",
+        "Save to history": "履歴に保存",
+        "Restore draft": "下書きを復元",
+        "Delete draft": "下書きを削除",
+        "Saved history: ": "保存済み履歴：",
+        "Restore": "復元",
+        "Delete": "削除",
+        "Confirm deletion": "削除の確認",
+        "Delete the saved draft and all history from this Host?": "このホストの保存済み下書きとすべての履歴を削除しますか？",
+        "Confirm delete": "削除を確認",
+        "Delete all saved items": "保存済み項目をすべて削除",
+        "Working…": "実行中…",
+        "Humanize": "自然な文章にする",
+        "Rewrite": "書き換え",
+        "Polish": "文体を改善",
+        "Professional": "専門的な表現にする",
+        "Grammar": "文法修正",
+        "Shorten": "短縮",
+        "Expand": "拡張",
+        "Translate": "翻訳",
+        "Custom": "カスタム",
+        "{time} s": "{time} 秒"
+      },
+      "ru": {
+        "Saved changes.": "Изменения сохранены.",
+        "Saved items loaded.": "Сохранённые элементы загружены.",
+        "Storage unavailable or changed. Reopen saved items before another write.": "Хранилище недоступно или изменилось. Откройте сохранённые элементы заново перед записью.",
+        "Saved text restored. Nothing was sent to a model.": "Сохранённый текст восстановлен. Модели ничего не отправлено.",
+        "Result copied.": "Результат скопирован.",
+        "Source copied.": "Исходный текст скопирован.",
+        "Clipboard unavailable. Select the text and copy manually.": "Буфер обмена недоступен. Выделите и скопируйте текст вручную.",
+        "Completed. Review the result.": "Обработка завершена. Проверьте результат.",
+        "Processing failed or was cancelled. No automatic retry.": "Обработка не удалась или отменена. Автоматического повтора нет.",
+        "Copy result": "Копировать результат",
+        "Copy source": "Копировать исходный текст",
+        "Humanizer Studio": "Студия Humanizer",
+        "Independent text editing. Results depend on the selected model. Review facts and citations.": "Независимое редактирование текста. Результат зависит от выбранной модели. Проверяйте факты и ссылки.",
+        "Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.": "Текст не сохраняется автоматически. При обработке он передаётся выбранному поставщику и промежуточным компонентам хоста, которые могут сохранить его. Не вводите конфиденциальный текст.",
+        "Checking Studio availability…": "Проверка доступности студии…",
+        "Processing unavailable or access denied. Saved items can be managed separately.": "Обработка недоступна или доступ запрещён. Сохранённые элементы можно управлять отдельно.",
+        "Retry": "Повторить",
+        "Model": "Модель",
+        "Select model": "Выбрать модель",
+        "Reasoning effort": "Уровень рассуждения",
+        "Model default": "По умолчанию для модели",
+        "Input language": "Язык исходного текста",
+        "Auto detect": "Автоопределение",
+        "Output language": "Язык результата",
+        "Preserve source": "Сохранить исходный язык",
+        "Editing services": "Сервисы редактирования",
+        "Editing brief": "Инструкция по редактированию",
+        "Source text": "Исходный текст",
+        "Result": "Результат",
+        "Choose a valid language; translation requires an output language.": "Выберите допустимый язык; для перевода требуется язык результата.",
+        "Process text": "Обработать текст",
+        "Cancelled.": "Отменено.",
+        "Cancel": "Отмена",
+        "Clear text": "Очистить текст",
+        "Refresh models": "Обновить модели",
+        "Waiting for Host response…": "Ожидание ответа хоста…",
+        "Last processing attempt": "Последняя попытка обработки",
+        "Model: ": "Модель: ",
+        "Requested effort: ": "Запрошенный уровень: ",
+        "In progress": "Выполняется",
+        "Completed": "Завершено",
+        "Cancelled locally": "Отменено локально",
+        "Failed": "Ошибка",
+        "Processing in progress": "Идёт обработка",
+        "Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time.": "Время измеряется в этом окне, включая затраты хоста и поставщика. Это не скорость токенов и не оценка времени завершения.",
+        "Optional local storage": "Необязательное локальное хранилище",
+        "Draft and history": "Черновик и история",
+        "Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.": "Необязательное ручное сохранение текущего состояния редактора в профиле этого хоста, а не подтверждённая запись выполнения модели. Сохранённый текст не зашифрован. Один черновик и до 10 записей истории; удаление здесь не стирает резервные копии и копии поставщика.",
+        "Reload saved items": "Перезагрузить сохранённые элементы",
+        "Open saved items (opt in)": "Открыть сохранённые элементы (необязательно)",
+        "Close saved items": "Закрыть сохранённые элементы",
+        "Save / replace draft": "Сохранить или заменить черновик",
+        "Save to history": "Сохранить в историю",
+        "Restore draft": "Восстановить черновик",
+        "Delete draft": "Удалить черновик",
+        "Saved history: ": "Сохранённая история: ",
+        "Restore": "Восстановить",
+        "Delete": "Удалить",
+        "Confirm deletion": "Подтверждение удаления",
+        "Delete the saved draft and all history from this Host?": "Удалить сохранённый черновик и всю историю с этого хоста?",
+        "Confirm delete": "Подтвердить удаление",
+        "Delete all saved items": "Удалить все сохранённые элементы",
+        "Working…": "Выполняется…",
+        "Humanize": "Сделать текст естественнее",
+        "Rewrite": "Переформулировать",
+        "Polish": "Улучшить стиль",
+        "Professional": "Профессиональный стиль",
+        "Grammar": "Исправить грамматику",
+        "Shorten": "Сократить",
+        "Expand": "Расширить",
+        "Translate": "Перевести",
+        "Custom": "Своя инструкция",
+        "{time} s": "{time} с"
+      },
+      "pt": {
+        "Saved changes.": "Alterações salvas.",
+        "Saved items loaded.": "Itens salvos carregados.",
+        "Storage unavailable or changed. Reopen saved items before another write.": "Armazenamento indisponível ou alterado. Reabra os itens salvos antes de gravar novamente.",
+        "Saved text restored. Nothing was sent to a model.": "Texto salvo restaurado. Nada foi enviado a um modelo.",
+        "Result copied.": "Resultado copiado.",
+        "Source copied.": "Texto original copiado.",
+        "Clipboard unavailable. Select the text and copy manually.": "Área de transferência indisponível. Selecione e copie o texto manualmente.",
+        "Completed. Review the result.": "Processamento concluído. Revise o resultado.",
+        "Processing failed or was cancelled. No automatic retry.": "O processamento falhou ou foi cancelado. Não haverá nova tentativa automática.",
+        "Copy result": "Copiar resultado",
+        "Copy source": "Copiar texto original",
+        "Humanizer Studio": "Estúdio Humanizer",
+        "Independent text editing. Results depend on the selected model. Review facts and citations.": "Edição de texto independente. Os resultados dependem do modelo escolhido. Revise os fatos e as citações.",
+        "Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.": "O texto não é salvo automaticamente. O processamento o envia pelo provedor escolhido e pelo middleware do host, que podem retê-lo. Evite textos sensíveis.",
+        "Checking Studio availability…": "Verificando a disponibilidade do estúdio…",
+        "Processing unavailable or access denied. Saved items can be managed separately.": "Processamento indisponível ou acesso negado. Os itens salvos podem ser gerenciados separadamente.",
+        "Retry": "Tentar novamente",
+        "Model": "Modelo",
+        "Select model": "Selecionar modelo",
+        "Reasoning effort": "Nível de raciocínio",
+        "Model default": "Padrão do modelo",
+        "Input language": "Idioma de entrada",
+        "Auto detect": "Detectar automaticamente",
+        "Output language": "Idioma de saída",
+        "Preserve source": "Manter idioma original",
+        "Editing services": "Serviços de edição",
+        "Editing brief": "Instruções de edição",
+        "Source text": "Texto original",
+        "Result": "Resultado",
+        "Choose a valid language; translation requires an output language.": "Escolha um idioma válido; a tradução exige um idioma de saída.",
+        "Process text": "Processar texto",
+        "Cancelled.": "Cancelado.",
+        "Cancel": "Cancelar",
+        "Clear text": "Limpar texto",
+        "Refresh models": "Atualizar modelos",
+        "Waiting for Host response…": "Aguardando resposta do host…",
+        "Last processing attempt": "Última tentativa de processamento",
+        "Model: ": "Modelo: ",
+        "Requested effort: ": "Nível solicitado: ",
+        "In progress": "Em andamento",
+        "Completed": "Concluído",
+        "Cancelled locally": "Cancelado localmente",
+        "Failed": "Falhou",
+        "Processing in progress": "Processamento em andamento",
+        "Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time.": "Tempo medido nesta janela, incluindo a sobrecarga do host e do provedor. Não é velocidade de tokens nem previsão de conclusão.",
+        "Optional local storage": "Armazenamento local opcional",
+        "Draft and history": "Rascunho e histórico",
+        "Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.": "Salvamento manual e opcional do estado atual do editor neste perfil do host, não um registro verificado da execução do modelo. O texto salvo não é criptografado. Um rascunho e até 10 itens no histórico; excluir aqui não apaga backups nem cópias do provedor.",
+        "Reload saved items": "Recarregar itens salvos",
+        "Open saved items (opt in)": "Abrir itens salvos (opcional)",
+        "Close saved items": "Fechar itens salvos",
+        "Save / replace draft": "Salvar ou substituir rascunho",
+        "Save to history": "Salvar no histórico",
+        "Restore draft": "Restaurar rascunho",
+        "Delete draft": "Excluir rascunho",
+        "Saved history: ": "Histórico salvo: ",
+        "Restore": "Restaurar",
+        "Delete": "Excluir",
+        "Confirm deletion": "Confirmar exclusão",
+        "Delete the saved draft and all history from this Host?": "Excluir o rascunho salvo e todo o histórico deste host?",
+        "Confirm delete": "Confirmar exclusão",
+        "Delete all saved items": "Excluir todos os itens salvos",
+        "Working…": "Em execução…",
+        "Humanize": "Humanizar",
+        "Rewrite": "Reescrever",
+        "Polish": "Aprimorar estilo",
+        "Professional": "Profissionalizar",
+        "Grammar": "Corrigir gramática",
+        "Shorten": "Encurtar",
+        "Expand": "Expandir",
+        "Translate": "Traduzir",
+        "Custom": "Personalizado",
+        "{time} s": "{time} s"
+      }
+    }
+    const studioCopy = (key, language) => studioTranslations[language]?.[key] ?? key
+    const studioUiLanguage = snapshot => suiteNativeUiLanguage(snapshot, ['ru', 'pt'])
     const studioEmpty = Object.freeze([])
-    const studioTextStyle = { font:'inherit', color:'inherit', background:'transparent', border:'1px solid var(--dsw-alias-border, #8886)', borderRadius:8, padding:9, minWidth:0 }
+    const studioTextStyle = { font:'inherit', color:'inherit', background:'transparent', border:'1px solid var(--dsw-alias-border-l3, CanvasText)', borderRadius:8, padding:9, minWidth:0 }
     const studioSelectStyle = { ...studioTextStyle, colorScheme:'inherit', backgroundColor:'var(--dsw-alias-bg-layer-2, Canvas)', color:'var(--dsw-alias-label-primary, CanvasText)' }
     const studioOptionStyle = { backgroundColor:studioSelectStyle.backgroundColor, color:studioSelectStyle.color, colorScheme:'inherit' }
     function studioClock(){return performance.now()}
@@ -3862,8 +6864,10 @@ window.__ModuleLoader__.load({
     }
     function StudioSeat({services,generation}) {
       const locale = suiteWatch(services.locale)
-      const language = uiLanguage(locale)
-      const tr = (en,ar) => language === 'ar' ? ar : en
+      const language = studioUiLanguage(locale)
+      const tr = key => studioCopy(key, language)
+      const number = value => value.toLocaleString(language)
+      const elapsed = value => tr('{time} s').replace('{time}', (value / 1000).toLocaleString(language, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }))
       const locales = studioLocales(locale)
       const revision = suiteWatch(services.catalogRevision)
       const [refresh,setRefresh] = React.useState(0)
@@ -3926,10 +6930,10 @@ window.__ModuleLoader__.load({
           if(state?.version!==1||typeof state.revision!=='string'||!Array.isArray(state.history)||state.history.length>10||
             (state.draft!==null&&typeof state.draft!=='object'))throw Error('STUDIO_STORAGE_UNAVAILABLE')
           setSaved(state)
-          setStorageNotice(command?tr('Saved changes.','تم حفظ التغييرات.'):tr('Saved items loaded.','تم تحميل العناصر المحفوظة.'))
+          setStorageNotice(command?"Saved changes.":"Saved items loaded.")
         }catch{
           // A write might have committed before a lost reply. Do not retry it.
-          if(valid()){setSaved(null);setStorageNotice(tr('Storage unavailable or changed. Reopen saved items before another write.','التخزين غير متاح أو تغير. افتح العناصر المحفوظة مجددًا قبل أي تعديل.'))}
+          if(valid()){setSaved(null);setStorageNotice("Storage unavailable or changed. Reopen saved items before another write.")}
         }finally{if(valid()){storagePending.current=null;setStorageBusy(false)}}
       }
       function snapshot(){
@@ -3946,7 +6950,7 @@ window.__ModuleLoader__.load({
         const key=JSON.stringify([entry.provider,entry.model])
         setSelection(models.some(model=>model.key===key)?key:'');setEffort('');setCopyNotice('');copyRevision.current++
         setTiming(null)
-        setNotice(tr('Saved text restored. Nothing was sent to a model.','تمت استعادة النص المحفوظ دون إرساله إلى موديل.'))
+        setNotice("Saved text restored. Nothing was sent to a model.")
       }
       function stop() {
         pending.current?.abort()
@@ -3979,7 +6983,9 @@ window.__ModuleLoader__.load({
         })()
         return () => { controller.abort(); pending.current?.abort(); pending.current = null }
       },[services,generation,revision,refresh])
-      const models = catalog.groups.flatMap(group=>group.models.map(model=>({provider:group.id,model:model.id,key:JSON.stringify([group.id,model.id]),efforts:studioEfforts(model.reasoning)})))
+      // The native catalog is replaced on refresh, revision change and remount.
+      // Typing and elapsed-time ticks must not re-normalize every model capability.
+      const models = React.useMemo(() => catalog.groups.flatMap(group=>group.models.map(model=>({provider:group.id,model:model.id,key:JSON.stringify([group.id,model.id]),efforts:studioEfforts(model.reasoning)}))), [catalog.groups])
       const chosen = models.find(model=>model.key === selection)
       const efforts=catalog.phase==='ready'&&services.catalogRevision.getSnapshot()===revision?(chosen?.efforts??studioEmpty):studioEmpty
       const requestedEffort=efforts.find(row=>row.id===effort)
@@ -3993,9 +6999,9 @@ window.__ModuleLoader__.load({
         try{
           if(typeof navigator?.clipboard?.writeText!=='function')throw Error('clipboard unavailable')
           await navigator.clipboard.writeText(value)
-          if(valid())setCopyNotice(id==='result'?tr('Result copied.','تم نسخ النتيجة.'):tr('Source copied.','تم نسخ النص الأصلي.'))
+          if(valid())setCopyNotice(id==='result'?"Result copied.":"Source copied.")
         }catch{
-          if(valid())setCopyNotice(tr('Clipboard unavailable. Select the text and copy manually.','الحافظة غير متاحة. حدد النص وانسخه يدويًا.'))
+          if(valid())setCopyNotice("Clipboard unavailable. Select the text and copy manually.")
         }
       }
       const known = id => locales.some(item=>item.id === id)
@@ -4019,11 +7025,11 @@ window.__ModuleLoader__.load({
           if(typeof reply?.text!=='string'||!reply.text.trim()||reply.text.length>24000)throw Error('STUDIO_UNAVAILABLE')
           setResult(reply.text)
           finishTiming('completed')
-          setNotice(tr('Completed. Review the result.','اكتملت المعالجة. راجع النتيجة.'))
+          setNotice("Completed. Review the result.")
         }catch{
           if(valid()){
             finishTiming(signal.aborted?'cancelled':'failed')
-            if(!controller.signal.aborted)setNotice(tr('Processing failed or was cancelled. No automatic retry.','تعذرت المعالجة أو أُلغيت. لن تتم إعادة المحاولة تلقائيًا.'))
+            if(!controller.signal.aborted)setNotice("Processing failed or was cancelled. No automatic retry.")
           }
         }finally{
           if(valid()){pending.current=null;setBusy(false)}
@@ -4038,72 +7044,72 @@ window.__ModuleLoader__.load({
             value,maxLength,dir,readOnly:id==='result',disabled:id!=='result'&&(busy||storageBusy),spellCheck:false,autoComplete:'off',
             ...(onChange?{onChange:event=>{copyRevision.current++;setCopyNotice('');onChange(event.target.value)}}:{})})),
         h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'}},
-          h('span',{style:lifecycleMuted,dir:'ltr'},value.length+' / '+maxLength),
+          h('span',{style:lifecycleMuted,dir:'ltr'},number(value.length)+' / '+number(maxLength)),
           h('button',{type:'button','data-studio-copy':id,disabled:busy||storageBusy||!value.trim(),style:studioButton,onClick:()=>copyText(value,id)},
-            id==='result'?tr('Copy result','نسخ النتيجة'):tr('Copy source','نسخ النص الأصلي'))))
-      return h('main',{'data-humanizer-studio':'',dir:language==='ar'?'rtl':'ltr',style:{padding:20,display:'grid',gap:14,overflow:'auto',alignContent:'start',height:'100%'}},
-        h('h2',{style:{margin:0,fontSize:20}},tr('Humanizer Studio','استوديو Humanizer')),
-        h('p',{style:{...lifecycleMuted,margin:0}},tr('Independent text editing. Results depend on the selected model. Review facts and citations.','تحرير نصوص مستقل. تعتمد جودة النتائج على الموديل المختار؛ راجع الحقائق والمصادر.')),
-        h('p',{role:'note',style:{...lifecycleMuted,margin:0}},tr('Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.','لا تُحفظ النصوص تلقائيًا. تُرسل المعالجة عبر المزوّد المختار ووسائط Host التي قد تحتفظ بها. تجنب النصوص الحساسة.')),
-        catalog.phase!=='ready'?h('div',{role:'status'},catalog.phase==='loading'?tr('Checking Studio availability…','جارٍ التحقق من توفر الاستوديو…'):tr('Processing unavailable or access denied. Saved items can be managed separately.','المعالجة غير متاحة أو الوصول مرفوض. يمكن إدارة المحفوظات بشكل مستقل.'),
-          h('button',{type:'button',style:studioButton,onClick:()=>setRefresh(value=>value+1)},tr('Retry','إعادة المحاولة'))):null,
+            id==='result'?tr("Copy result"):tr("Copy source"))))
+      return h('main',{'data-humanizer-studio':'',lang:language,dir:language==='ar'?'rtl':'ltr',style:{padding:20,display:'grid',gap:14,overflow:'auto',alignContent:'start',height:'100%'}},
+        h('h2',{style:{margin:0,fontSize:20}},tr("Humanizer Studio")),
+        h('p',{style:{...lifecycleMuted,margin:0}},tr("Independent text editing. Results depend on the selected model. Review facts and citations.")),
+        h('p',{role:'note',style:{...lifecycleMuted,margin:0}},tr("Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.")),
+        catalog.phase!=='ready'?h('div',{role:'status'},catalog.phase==='loading'?tr("Checking Studio availability…"):tr("Processing unavailable or access denied. Saved items can be managed separately."),
+          h('button',{type:'button',style:studioButton,onClick:()=>setRefresh(value=>value+1)},tr("Retry"))):null,
         h('div',{style:{display:'grid',gap:12}},
           h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,180px),1fr))',gap:10}},
-            choice(tr('Model','الموديل'),selection,selectModel,[h('option',{style:studioOptionStyle,key:'none',value:''},tr('Select model','اختر الموديل')),
+            choice(tr("Model"),selection,selectModel,[h('option',{style:studioOptionStyle,key:'none',value:''},tr("Select model")),
               ...catalog.groups.map(group=>h('optgroup',{style:studioOptionStyle,key:group.id,label:group.name},group.models.map(model=>h('option',{style:studioOptionStyle,key:model.id,value:JSON.stringify([group.id,model.id])},model.name))))],{'data-studio-model':''}),
-            efforts.length?choice(tr('Reasoning effort','جهد التفكير'),effort,setEffort,[
-              h('option',{style:studioOptionStyle,key:'default',value:''},tr('Model default','افتراضي الموديل')),
+            efforts.length?choice(tr("Reasoning effort"),effort,setEffort,[
+              h('option',{style:studioOptionStyle,key:'default',value:''},tr("Model default")),
               ...efforts.map(row=>h('option',{style:studioOptionStyle,key:'effort:'+row.id,value:row.id},row.name))
             ],{'data-studio-effort':''}):null,
-            choice(tr('Input language','لغة المصدر'),from,setFrom,[h('option',{style:studioOptionStyle,key:'auto',value:'auto'},tr('Auto detect','اكتشاف تلقائي')),...locales.map(item=>h('option',{style:studioOptionStyle,key:item.id,value:item.id},item.label))],{'data-studio-input-language':''}),
-            choice(tr('Output language','لغة النتيجة'),to,setTo,[h('option',{style:studioOptionStyle,key:'preserve',value:'preserve'},tr('Preserve source','لغة المصدر')),...locales.map(item=>h('option',{style:studioOptionStyle,key:item.id,value:item.id},item.label))],{'data-studio-output-language':''})),
+            choice(tr("Input language"),from,setFrom,[h('option',{style:studioOptionStyle,key:'auto',value:'auto'},tr("Auto detect")),...locales.map(item=>h('option',{style:studioOptionStyle,key:item.id,value:item.id},item.label))],{'data-studio-input-language':''}),
+            choice(tr("Output language"),to,setTo,[h('option',{style:studioOptionStyle,key:'preserve',value:'preserve'},tr("Preserve source")),...locales.map(item=>h('option',{style:studioOptionStyle,key:item.id,value:item.id},item.label))],{'data-studio-output-language':''})),
           h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,260px),1fr))',gap:12}},
-            h('nav',{'aria-label':tr('Editing services','خدمات التحرير'),style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(112px,1fr))',gap:6,alignContent:'start'}},
-              studioTools.map(([id,en,ar])=>h('button',{key:id,type:'button',disabled:busy||storageBusy,'aria-pressed':service===id,'data-studio-service':id,style:{...studioButton,background:service===id?'#8060c526':'transparent'},onClick:()=>setService(id)},tr(en,ar)))),
+            h('nav',{'aria-label':tr("Editing services"),style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(112px,1fr))',gap:6,alignContent:'start'}},
+              studioTools.map(([id,en,ar])=>h('button',{key:id,type:'button',disabled:busy||storageBusy,'aria-pressed':service===id,'data-studio-service':id,style:{...studioButton,background:service===id?'var(--dsw-alias-appearance-selected-fill, Canvas)':'transparent',borderColor:service===id?'var(--dsw-alias-appearance-selected-border, CanvasText)':undefined,fontWeight:service===id?600:400},onClick:()=>setService(id)},tr(en)))),
             h('div',{style:{display:'grid',gap:8}},
-              service==='custom'?h('label',{style:studioLabel},tr('Editing brief','تعليمات التحرير'),h('textarea',{style:studioTextStyle,value:brief,maxLength:2000,disabled:busy||storageBusy,dir:'auto','data-studio-brief':'',onChange:event=>setBrief(event.target.value)})):null,
-              editor(tr('Source text','النص الأصلي'),source,setSource,12000,studioDirection(from),'source')),
-            editor(tr('Result','النتيجة'),result,null,24000,studioDirection(to==='preserve'?from:to),'result')),
-          copyNotice?h('p',{role:'status','data-studio-copy-notice':'',style:lifecycleMuted},copyNotice):null,
-          !languageValid?h('p',{role:'status',style:lifecycleMuted},tr('Choose a valid language; translation requires an output language.','اختر لغة صالحة؛ الترجمة تتطلب لغة للنتيجة.')):null,
+              service==='custom'?h('label',{style:studioLabel},tr("Editing brief"),h('textarea',{style:studioTextStyle,value:brief,maxLength:2000,disabled:busy||storageBusy,dir:'auto','data-studio-brief':'',onChange:event=>setBrief(event.target.value)})):null,
+              editor(tr("Source text"),source,setSource,12000,studioDirection(from),'source')),
+            editor(tr("Result"),result,null,24000,studioDirection(to==='preserve'?from:to),'result')),
+          copyNotice?h('p',{role:'status','data-studio-copy-notice':'',style:lifecycleMuted},tr(copyNotice)):null,
+          !languageValid?h('p',{role:'status',style:lifecycleMuted},tr("Choose a valid language; translation requires an output language.")):null,
           h('div',{style:{display:'flex',gap:8,flexWrap:'wrap'}},
-            h('button',{type:'button','data-studio-process':'',disabled:!ready||busy||storageBusy,style:studioButton,onClick:processText},tr('Process text','معالجة النص')),
-            busy?h('button',{type:'button','data-studio-cancel':'',style:studioButton,onClick:()=>{stop();setNotice(tr('Cancelled.','أُلغيت المعالجة.'))}},tr('Cancel','إلغاء')):null,
-            h('button',{type:'button','data-studio-clear':'',style:studioButton,onClick:clear},tr('Clear text','مسح النصوص')),
-            h('button',{type:'button',disabled:busy||storageBusy,style:studioButton,onClick:()=>setRefresh(value=>value+1)},tr('Refresh models','تحديث الموديلات'))),
-          h('p',{role:'status','aria-live':'polite',style:lifecycleMuted},busy?tr('Waiting for Host response…','بانتظار استجابة المضيف…'):notice),
-          timing?h('section',{'data-studio-timing':'','aria-label':tr('Last processing attempt','آخر محاولة معالجة'),style:{...studioTextStyle,display:'grid',gap:7}},
+            h('button',{type:'button','data-studio-process':'',disabled:!ready||busy||storageBusy,style:studioButton,onClick:processText},tr("Process text")),
+            busy?h('button',{type:'button','data-studio-cancel':'',style:studioButton,onClick:()=>{stop();setNotice("Cancelled.")}},tr("Cancel")):null,
+            h('button',{type:'button','data-studio-clear':'',style:studioButton,onClick:clear},tr("Clear text")),
+            h('button',{type:'button',disabled:busy||storageBusy,style:studioButton,onClick:()=>setRefresh(value=>value+1)},tr("Refresh models"))),
+          h('p',{role:'status','aria-live':'polite',style:lifecycleMuted},busy?tr("Waiting for Host response…"):tr(notice)),
+          timing?h('section',{'data-studio-timing':'','aria-label':tr("Last processing attempt"),style:{...studioTextStyle,display:'grid',gap:7}},
             h('div',{style:{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}},
-              h('strong',null,tr('Model: ','الموديل: ')+timing.model),
-              h('span',null,studioTools.find(row=>row[0]===timing.service)?.[language==='ar'?2:1]??timing.service),
-              timing.effortSupported?h('span',{'data-studio-run-effort':''},tr('Requested effort: ','الجهد المطلوب: ')+(timing.effort??tr('Model default','افتراضي الموديل'))):null,
-              h('span',{'data-studio-elapsed':'',dir:'ltr',style:{fontVariantNumeric:'tabular-nums'}},(timing.elapsed/1000).toFixed(2)+' s'),
-              h('span',{'data-studio-timing-phase':timing.phase},timing.phase==='waiting'?tr('In progress','قيد المعالجة'):timing.phase==='completed'?tr('Completed','مكتملة'):timing.phase==='cancelled'?tr('Cancelled locally','أُلغيت محليًا'):tr('Failed','فشلت'))),
-            timing.phase==='waiting'?h('progress',{'aria-label':tr('Processing in progress','المعالجة جارية'),style:{width:'100%',accentColor:'var(--dsw-alias-label-primary, CanvasText)'}}):null,
-            h('span',{style:lifecycleMuted},tr('Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time.','المدة مقاسة في هذه النافذة وتشمل وقت المضيف والمزوّد؛ ليست سرعة التوكنات أو تقديرًا لوقت الانتهاء.'))):null),
-        h('section',{'aria-label':tr('Optional local storage','التخزين المحلي الاختياري'),style:{...studioTextStyle,display:'grid',gap:9}},
-          h('h3',{style:{margin:0,fontSize:15}},tr('Draft and history','المسودة والسجل')),
-          h('p',{style:lifecycleMuted},tr('Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.','حفظ يدوي اختياري لحالة المحرر الحالية داخل Profile لهذا المضيف، وليس سجلًا موثقًا لتنفيذ الموديل. النص المحفوظ غير مشفر. مسودة واحدة وحتى 10 عناصر بالسجل؛ الحذف هنا لا يمحو النسخ الاحتياطية أو نسخ المزوّد.')),
+              h('strong',null,tr("Model: ")+timing.model),
+              h('span',null,tr(studioTools.find(row=>row[0]===timing.service)?.[1]??timing.service)),
+              timing.effortSupported?h('span',{'data-studio-run-effort':''},tr("Requested effort: ")+(timing.effort??tr("Model default"))):null,
+              h('span',{'data-studio-elapsed':'',dir:'ltr',style:{fontVariantNumeric:'tabular-nums'}},elapsed(timing.elapsed)),
+              h('span',{'data-studio-timing-phase':timing.phase},timing.phase==='waiting'?tr("In progress"):timing.phase==='completed'?tr("Completed"):timing.phase==='cancelled'?tr("Cancelled locally"):tr("Failed"))),
+            timing.phase==='waiting'?h('progress',{'aria-label':tr("Processing in progress"),style:{width:'100%',accentColor:'var(--dsw-alias-label-primary, CanvasText)'}}):null,
+            h('span',{style:lifecycleMuted},tr("Elapsed time measured in this window, including Host and provider overhead. Not token speed or an estimated completion time."))):null),
+        h('section',{'aria-label':tr("Optional local storage"),style:{...studioTextStyle,display:'grid',gap:9}},
+          h('h3',{style:{margin:0,fontSize:15}},tr("Draft and history")),
+          h('p',{style:lifecycleMuted},tr("Optional, manual saving of the current editor snapshot in this Host Profile, not a verified record of model execution. Saved text is not encrypted. One draft, up to 10 history items; deleting here does not erase backups or provider copies.")),
           h('div',{style:{display:'flex',flexWrap:'wrap',gap:8}},
-            h('button',{type:'button','data-studio-storage-open':'',style:studioButton,disabled:busy||storageBusy,onClick:()=>storageOperation()},saved?tr('Reload saved items','تحديث المحفوظات'):tr('Open saved items (opt in)','فتح المحفوظات (اختياري)')),
-            saved||storageBusy?h('button',{type:'button','data-studio-storage-close':'',style:studioButton,onClick:closeStorage},tr('Close saved items','إغلاق المحفوظات')):null),
+            h('button',{type:'button','data-studio-storage-open':'',style:studioButton,disabled:busy||storageBusy,onClick:()=>storageOperation()},saved?tr("Reload saved items"):tr("Open saved items (opt in)")),
+            saved||storageBusy?h('button',{type:'button','data-studio-storage-close':'',style:studioButton,onClick:closeStorage},tr("Close saved items")):null),
           saved?h('div',{style:{display:'grid',gap:8}},
             h('div',{style:{display:'flex',flexWrap:'wrap',gap:8}},
-              h('button',{type:'button','data-studio-save-draft':'',style:studioButton,disabled:busy||storageBusy||![source,result,service==='custom'?brief:''].some(value=>value.trim()),onClick:()=>storageOperation({action:'save-draft',revision:saved.revision,entry:snapshot()})},tr('Save / replace draft','حفظ / استبدال المسودة')),
-              h('button',{type:'button','data-studio-save-history':'',style:studioButton,disabled:busy||storageBusy||!source.trim()||!result.trim()||saved.history.length>=10,onClick:()=>storageOperation({action:'save-history',revision:saved.revision,entry:snapshot()})},tr('Save to history','حفظ في السجل')),
-              saved.draft?h('button',{type:'button','data-studio-restore-draft':'',style:studioButton,disabled:busy||storageBusy,onClick:()=>restore(saved.draft)},tr('Restore draft','استعادة المسودة')):null,
-              saved.draft?h('button',{type:'button','data-studio-delete-draft':'',style:studioButton,disabled:busy||storageBusy,onClick:()=>storageOperation({action:'clear-draft',revision:saved.revision})},tr('Delete draft','حذف المسودة')):null),
-            h('p',{style:lifecycleMuted},tr('Saved history: ','عناصر السجل: ')+saved.history.length+' / 10'),
+              h('button',{type:'button','data-studio-save-draft':'',style:studioButton,disabled:busy||storageBusy||![source,result,service==='custom'?brief:''].some(value=>value.trim()),onClick:()=>storageOperation({action:'save-draft',revision:saved.revision,entry:snapshot()})},tr("Save / replace draft")),
+              h('button',{type:'button','data-studio-save-history':'',style:studioButton,disabled:busy||storageBusy||!source.trim()||!result.trim()||saved.history.length>=10,onClick:()=>storageOperation({action:'save-history',revision:saved.revision,entry:snapshot()})},tr("Save to history")),
+              saved.draft?h('button',{type:'button','data-studio-restore-draft':'',style:studioButton,disabled:busy||storageBusy,onClick:()=>restore(saved.draft)},tr("Restore draft")):null,
+              saved.draft?h('button',{type:'button','data-studio-delete-draft':'',style:studioButton,disabled:busy||storageBusy,onClick:()=>storageOperation({action:'clear-draft',revision:saved.revision})},tr("Delete draft")):null),
+            h('p',{style:lifecycleMuted},tr("Saved history: ")+number(saved.history.length)+' / '+number(10)),
             ...saved.history.map(row=>h('div',{key:row.id,style:{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}},
               h('span',{dir:'auto',style:{flex:1,overflowWrap:'anywhere'}},String(row.entry?.sourceText??'').slice(0,80)),
-              h('button',{type:'button','data-studio-restore-history':row.id,style:studioButton,disabled:busy||storageBusy,onClick:()=>restore(row.entry)},tr('Restore','استعادة')),
-              h('button',{type:'button','data-studio-delete-history':row.id,style:studioButton,disabled:busy||storageBusy,onClick:()=>storageOperation({action:'delete-history',revision:saved.revision,id:row.id})},tr('Delete','حذف')))),
-            confirmClear?h('div',{role:'group','aria-label':tr('Confirm deletion','تأكيد الحذف')},
-              h('p',null,tr('Delete the saved draft and all history from this Host?','حذف المسودة وكل السجل المحفوظ من هذا المضيف؟')),
-              h('button',{type:'button','data-studio-confirm-clear':'',style:studioButton,disabled:busy||storageBusy,onClick:()=>storageOperation({action:'clear-all',revision:saved.revision})},tr('Confirm delete','تأكيد الحذف')),
-              h('button',{type:'button',style:studioButton,onClick:()=>setConfirmClear(false)},tr('Cancel','إلغاء'))):
-              h('button',{type:'button','data-studio-clear-saved':'',style:studioButton,disabled:busy||storageBusy||(!saved.draft&&!saved.history.length),onClick:()=>setConfirmClear(true)},tr('Delete all saved items','حذف كل المحفوظات'))):null,
-          h('p',{role:'status','aria-live':'polite',style:lifecycleMuted},storageBusy?tr('Working…','جارٍ التنفيذ…'):storageNotice)))
+              h('button',{type:'button','data-studio-restore-history':row.id,style:studioButton,disabled:busy||storageBusy,onClick:()=>restore(row.entry)},tr("Restore")),
+              h('button',{type:'button','data-studio-delete-history':row.id,style:studioButton,disabled:busy||storageBusy,onClick:()=>storageOperation({action:'delete-history',revision:saved.revision,id:row.id})},tr("Delete")))),
+            confirmClear?h('div',{role:'group','aria-label':tr("Confirm deletion")},
+              h('p',null,tr("Delete the saved draft and all history from this Host?")),
+              h('button',{type:'button','data-studio-confirm-clear':'',style:studioButton,disabled:busy||storageBusy,onClick:()=>storageOperation({action:'clear-all',revision:saved.revision})},tr("Confirm delete")),
+              h('button',{type:'button',style:studioButton,onClick:()=>setConfirmClear(false)},tr("Cancel"))):
+              h('button',{type:'button','data-studio-clear-saved':'',style:studioButton,disabled:busy||storageBusy||(!saved.draft&&!saved.history.length),onClick:()=>setConfirmClear(true)},tr("Delete all saved items"))):null,
+          h('p',{role:'status','aria-live':'polite',style:lifecycleMuted},storageBusy?tr("Working…"):tr(storageNotice))))
     }
     const humanizerStudioPlugin = {
       inject:['slots','locale','remote','remote.session','connection'],
@@ -4127,7 +7133,7 @@ window.__ModuleLoader__.load({
           catalogRevision:{getSnapshot:()=>revision,subscribe:notify=>{catalogListeners.add(notify);return()=>catalogListeners.delete(notify)}}}
         ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:studioPanelId},()=>h(StudioPage,{services})))
         ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id:studioPanelId,order:11,
-          label:()=>uiLanguage(services.locale.getSnapshot())==='ar'?'استوديو Humanizer':'Humanizer Studio'},
+          label:()=>studioCopy('Humanizer Studio',studioUiLanguage(services.locale.getSnapshot()))},
           ({size})=>h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
             h('path',{d:'M4 20h5l11-11-5-5L4 15v5zM13 6l5 5'}))))
       },
@@ -4223,7 +7229,7 @@ window.__ModuleLoader__.load({
         function VersionSlot({ subject, useRemoteAccess }) {
           const generation = suiteWatch(updateSeat)
           if (subject?.kind !== 'bundle' || subject.pkg?.name !== TYPE) return null
-          return h(VersionUpdates, { key:generation, installedVersion: subject.pkg.version, pluginManager, useRemoteAccess, seat:updateSeat, generation })
+          return h(VersionUpdates, { key:generation, installedVersion: subject.pkg.version, pluginManager, useRemoteAccess, seat:updateSeat, generation, localeSource:ctx.get?.('locale') })
         }
         ctx.slots.inject('plugins.detail.section', () => ctx.slots.register({
           name: 'plugins.detail.section',

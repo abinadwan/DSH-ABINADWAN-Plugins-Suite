@@ -39,7 +39,7 @@ const subject = (version = pkg.version) => ({
 })
 
 async function mount(t, options = {}, props = {}) {
-  const app = await clientHarness({ React, console: quiet, ...options })
+  const app = await clientHarness({ React, console: quiet, hostLocale:'en', ...options })
   const before = { document: globalThis.document, window: globalThis.window, act: globalThis.IS_REACT_ACT_ENVIRONMENT }
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' })
   globalThis.document = dom.window.document
@@ -137,6 +137,28 @@ test('pinned Git install: Update now verifies, asks for confirmation, then deleg
   assert.ok(view.text().includes('Host applied the update to ' + newerTag + '; restart Harness to finish.'))
 })
 
+
+test('update confirmation moves focus to Cancel and restores the trigger on cancel or Escape', async t => {
+  const seen = [], installed = []
+  const view = await mount(t, { fetch: releaseFetch({ seen }),
+    listBundles: () => [bundle(PINNED_SOURCE)], updateBundle: (...args) => installed.push(args) })
+  const active = () => view.dom.window.document.activeElement
+  for (const dismiss of ['click', 'Escape']) {
+    view.q('[data-update-now]').focus()
+    await view.click('[data-update-now]')
+    const cancel = view.q('[data-cancel-update]')
+    assert.equal(active(), cancel, 'focus moves to the non-destructive action')
+    const requests = seen.length
+    if (dismiss === 'click') await view.click('[data-cancel-update]')
+    else await act(async () => cancel.dispatchEvent(new view.dom.window.KeyboardEvent('keydown',
+      { key: 'Escape', bubbles: true, cancelable: true })))
+    assert.equal(view.q('[role="dialog"]'), null)
+    assert.equal(active(), view.q('[data-update-now]'), 'focus returns to Update now')
+    assert.equal(seen.length, requests)
+    assert.deepEqual(installed, [])
+  }
+})
+
 test('unpinned Git install (the real Windows case) shows an actionable migration and never updates', async t => {
   const updates = []
   const view = await mount(t, {
@@ -149,6 +171,11 @@ test('unpinned Git install (the real Windows case) shows an actionable migration
   assert.ok(view.q('[data-update-migration]'))
   assert.match(view.text(), /Nothing was changed/)
   assert.match(view.text(), /Uninstall this bundle from this page, then use Add plugin/)
+  await act(async () => view.app.hostLocale.set({ active: 'ar', revision: 1 }))
+  const migration = view.q('[data-update-migration]').textContent
+  assert.ok(migration.includes('إعدادات الملف الشخصي (My Profile)'))
+  assert.ok(migration.includes('قد تؤدي الإزالة إلى حذفها'))
+  assert.ok(migration.includes('تشمل المسودة الحالية وغير مشفرة'))
   assert.equal(view.q('[data-pinned-spec]').textContent, 'github:abinadwan/DSH-ABINADWAN-Plugins-Suite#' + SHA)
   assert.equal(view.q('[data-confirm-update]'), null)
   assert.deepEqual(updates, [])
@@ -333,4 +360,181 @@ test('duplicate installed bundle identities fail closed at confirmation',async t
   await view.click('[data-confirm-update]')
   assert.match(view.q('[role="alert"]').textContent,/Installed bundle changed/)
   assert.deepEqual(updates,[])
+})
+
+
+test('suite updates follow nine known UI locales during confirmation without replaying checks or installing',async t=>{
+  const seen=[],updates=[]
+  const view=await mount(t,{fetch:releaseFetch({seen}),listBundles:()=>[bundle(PINNED_SOURCE)],updateBundle:(...args)=>updates.push(args)})
+  await view.click('[data-update-now]')
+  const section=view.q('[data-environment-update-section]'),dialog=view.q('[role="dialog"]'),confirm=view.q('[data-confirm-update]')
+  const requests=seen.length
+  const cases=[
+    ['ar','تحديثات الحزمة','تأكيد تحديث الحزمة','تأكيد التحديث'],
+    ['zh','套件更新','确认套件更新','确认更新'],
+    ['es','Actualizaciones de la suite','Confirmar actualización de la suite','Confirmar actualización'],
+    ['fr','Mises à jour de la suite','Confirmer la mise à jour de la suite','Confirmer la mise à jour'],
+    ['de','Suite-Updates','Suite-Update bestätigen','Update bestätigen'],
+    ['ja','スイートの更新','スイートの更新を確認','更新を確認'],
+    ['ru','Обновления набора','Подтвердить обновление набора','Подтвердить обновление'],
+    ['pt','Atualizações da suíte','Confirmar atualização da suíte','Confirmar atualização'],
+    ['en','Suite updates','Confirm suite update','Confirm update'],
+  ]
+  for(const [i,[language,name,title,action]] of cases.entries()){
+    await act(async()=>view.app.hostLocale.set({active:language,revision:i+1}))
+    assert.equal(view.q('[data-environment-update-section]'),section)
+    assert.equal(section.lang,language)
+    assert.equal(section.dir,language==='ar'?'rtl':'ltr')
+    assert.equal(section.getAttribute('aria-label'),name)
+    assert.equal(view.q('[role="dialog"]'),dialog)
+    assert.equal(dialog.getAttribute('aria-label'),title)
+    assert.equal(view.q('[data-confirm-update]'),confirm)
+    assert.equal(confirm.textContent,action)
+    assert.equal(view.dom.window.document.activeElement,view.q('[data-cancel-update]'),'locale switching preserves confirmation focus')
+    assert.ok(dialog.textContent.includes(SHA))
+    assert.equal(seen.length,requests)
+    assert.deepEqual(updates,[])
+  }
+  await view.click('[data-cancel-update]')
+  assert.equal(view.q('[role="dialog"]'),null)
+  assert.deepEqual(updates,[])
+})
+
+test('existing release error is translated after locale switch without another network request',async t=>{
+  const seen=[]
+  const view=await mount(t,{fetch:async url=>{seen.push(url);return reply({},429)}})
+  assert.match(view.text(),/HTTP 429, possibly rate limited/)
+  await act(async()=>view.app.hostLocale.set({active:'ar',revision:1}))
+  assert.match(view.text(),/رفض GitHub الطلب/)
+  assert.match(view.text(),/HTTP 429/)
+  await act(async()=>view.app.hostLocale.set({active:'pt',revision:2}))
+  assert.match(view.text(),/O GitHub recusou a solicitação/)
+  assert.deepEqual(seen,[RELEASE])
+  assert.equal(view.q('[data-update-now]'),null)
+})
+
+test('Host outcome localizes known state and step tokens at render time without retrying an update', async t => {
+  const words = {
+    "en": [
+      "failed",
+      "cancelled",
+      "check",
+      "remove",
+      "install",
+      "update"
+    ],
+    "ar": [
+      "فشل",
+      "إلغاء العملية",
+      "التحقق",
+      "الإزالة",
+      "التثبيت",
+      "التحديث"
+    ],
+    "zh": [
+      "失败",
+      "已取消",
+      "检查",
+      "移除",
+      "安装",
+      "更新"
+    ],
+    "es": [
+      "un fallo",
+      "una cancelación",
+      "comprobación",
+      "eliminación",
+      "instalación",
+      "actualización"
+    ],
+    "fr": [
+      "un échec",
+      "une annulation",
+      "vérification",
+      "suppression",
+      "installation",
+      "mise à jour"
+    ],
+    "de": [
+      "fehlgeschlagen",
+      "abgebrochen",
+      "Prüfung",
+      "Entfernung",
+      "Installation",
+      "Aktualisierung"
+    ],
+    "ja": [
+      "失敗",
+      "キャンセル済み",
+      "確認",
+      "削除",
+      "インストール",
+      "更新"
+    ],
+    "ru": [
+      "сбое",
+      "отмене операции",
+      "проверки",
+      "удаления",
+      "установки",
+      "обновления"
+    ],
+    "pt": [
+      "falha",
+      "cancelado",
+      "verificação",
+      "remoção",
+      "instalação",
+      "atualização"
+    ]
+  }
+  const scenarios = [
+    ['failed', undefined, 0, 5],
+    ['cancelled', undefined, 1, 5],
+    ['failed', 'remove', 0, 3],
+    ['cancelled', 'remove', 1, 3],
+    ['failed', 'check', 0, 2],
+    ['cancelled', 'check', 1, 2],
+    ['failed', 'install', 0, 4],
+    ['cancelled', 'install', 1, 4],
+    ['failed', 'future-host-step', 0, null],
+  ]
+  for (const [state, step, stateIndex, stepIndex] of scenarios) {
+    await t.test(state + '/' + (step ?? 'default'), async t => {
+      const seen = [], updates = []
+      const view = await mount(t, {
+        fetch: releaseFetch({ seen }), listBundles: () => [bundle(PINNED_SOURCE)],
+        updateBundle: (...args) => {
+          updates.push(args)
+          return { step, result: { application: state, error: { code: 'E_NATIVE_42' } } }
+        },
+      })
+      await view.click('[data-update-now]')
+      await view.click('[data-confirm-update]')
+      const requests = seen.length
+      assert.equal(updates.length, 1)
+      for (const [index, [language, terms]] of Object.entries(words).entries()) {
+        await act(async () => view.app.hostLocale.set({ active: language, revision: index + 1 }))
+        const alert = view.q('[role="alert"]')
+        assert.ok(alert, language)
+        assert.ok(alert.textContent.includes(terms[stateIndex]), language + ' state: ' + alert.textContent)
+        assert.ok(alert.textContent.includes(stepIndex === null ? step : terms[stepIndex]), language + ' step: ' + alert.textContent)
+        assert.ok(alert.textContent.includes('E_NATIVE_42'), 'native error code is preserved')
+        const status = terms[stateIndex], stage = stepIndex === null ? step : terms[stepIndex]
+        const expectedCopy = {
+          ar: `أبلغ المضيف عن ${status} (E_NATIVE_42) في خطوة ${stage}`,
+          es: `El host informó de ${status} (E_NATIVE_42) en la etapa de ${stage}.`,
+          fr: `L’hôte a signalé ${status} (E_NATIVE_42) à l’étape de ${stage}.`,
+          ru: `Хост сообщил о ${status} (E_NATIVE_42) на этапе ${stage}.`,
+        }
+        if (Object.hasOwn(expectedCopy, language)) assert.equal(alert.textContent, expectedCopy[language], language)
+        if (language !== 'en') {
+          assert.doesNotMatch(alert.textContent, /\b(?:failed|cancelled)\b/)
+          if (stepIndex !== null) assert.doesNotMatch(alert.textContent, /\b(?:check|remove|install|update)\b/i)
+        }
+        assert.equal(seen.length, requests)
+        assert.equal(updates.length, 1)
+      }
+    })
+  }
 })
