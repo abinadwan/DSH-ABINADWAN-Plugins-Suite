@@ -36,6 +36,8 @@ test('all six components ship distinct, transparent badges at the five supported
 })
 
 test('native control colors follow DSH aliases without changing component artwork', () => {
+  // Runs in both the checkout and extracted npm package. Source fragments are
+  // deliberately not shipped; check:client separately verifies exact reconstruction.
   const carrier = read('client.js').toString('utf8')
   const checks = [
     [
@@ -70,11 +72,8 @@ test('native control colors follow DSH aliases without changing component artwor
     ]
   ]
   for (const [path, required, obsolete] of checks) {
-    const source = read(path).toString('utf8')
-    assert.ok(source.includes(required), path + ': expected native theme style')
     assert.ok(carrier.includes(required), path + ': expected style in generated carrier')
     if (obsolete) {
-      assert.ok(!source.includes(obsolete), path + ': obsolete fixed style')
       assert.ok(!carrier.includes(obsolete), path + ': obsolete generated style')
     }
   }
