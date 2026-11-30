@@ -912,6 +912,22 @@ window.__ModuleLoader__.load({
       const [mode, setMode] = React.useState({kind:'unknown'})
       const mounted = useMounted()
       const updateInFlight = React.useRef(false)
+      const updateTrigger = React.useRef(null)
+      const checkTrigger = React.useRef(null)
+      const cancelTrigger = React.useRef(null)
+      const restoreFocus = React.useRef(false)
+      React.useLayoutEffect(() => {
+        if (action.phase === 'confirm') cancelTrigger.current?.focus()
+        else if (action.phase === 'idle' && restoreFocus.current) {
+          restoreFocus.current = false
+          const target = updateTrigger.current ?? checkTrigger.current
+          if (!target?.disabled) target?.focus()
+        }
+      }, [action.phase])
+      function cancelConfirmation() {
+        restoreFocus.current = true
+        setAction({phase:'idle'})
+      }
       const seatCurrent = () => mounted.current && !versionDisposed && !seat.lifetime.aborted && seat.getSnapshot() === generation
       const permission = React.useRef(null)
       const canList = useAccess(useRemoteAccess, 'pluginManager/listBundles')
@@ -1048,7 +1064,7 @@ window.__ModuleLoader__.load({
         h('header',{style:{display:'flex',alignItems:'center',gap:12,
           justifyContent:'space-between',marginBottom:14}},
           h('h3',{style:{fontSize:16,margin:0,fontWeight:650}},t('heading')),
-          h('button',{type:'button','data-check-updates':'',
+          h('button',{type:'button',ref:checkTrigger,'data-check-updates':'',
             'aria-label':t('checkAria'),disabled:phase==='checking' || busy,
             onClick:()=>{void checkRelease(true)},style:buttonStyle},t('checkAgain'))),
         h('div',{style:{border:'1px solid rgba(127,127,127,.29)',borderRadius:12,
@@ -1065,7 +1081,7 @@ window.__ModuleLoader__.load({
               t('mismatch',{host:hostVersion,browser:INSTALLED_VERSION})) : null,
           phase==='error' ? h('p',{style:{...muted,marginTop:10}},message(update.message)) : null,
           phase==='available' && action.phase !== 'confirm' && action.phase !== 'done' ? h('div',{style:{marginTop:12}},
-            h('button',{type:'button','data-update-now':'',disabled:busy,
+            h('button',{type:'button',ref:updateTrigger,'data-update-now':'',disabled:busy,
               style:buttonStyle,onClick:prepare},t('updateNow'))) : null,
           action.phase==='checking'
             ? h('p',{role:'status',style:{...muted,marginTop:12}},t('verifying')) : null,
@@ -1076,14 +1092,15 @@ window.__ModuleLoader__.load({
             h('p',{style:{...muted,marginTop:8}},t('pinnedFor',{version:action.latest})),
             h('code',{'data-pinned-spec':'',style:{display:'block',fontSize:12,overflowWrap:'anywhere',
               userSelect:'all',padding:'6px 8px',border:'1px solid ' + soft,borderRadius:6,marginTop:4}},action.spec)) : null,
-          action.phase==='confirm' ? h('div',{role:'dialog','aria-label':t('confirmTitle'),style:{marginTop:13}},
+          action.phase==='confirm' ? h('div',{role:'dialog','aria-label':t('confirmTitle'),style:{marginTop:13},
+            onKeyDown:event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();cancelConfirmation()}}},
             h('p',{style:{fontSize:13,margin:'0 0 8px'}},t('confirmPrompt',{latest:action.latest,current:currentVersion})),
             h('p',{style:muted},t('rollbackHint')),
             h('p',{style:{...muted,overflowWrap:'anywhere',marginTop:8}},t('pinnedSpec',{spec:action.spec})),
             h('div',{style:{display:'flex',gap:8,marginTop:10}},
               h('button',{type:'button','data-confirm-update':'',style:buttonStyle,onClick:applyUpdate},
                 t('confirm')),
-              h('button',{type:'button','data-cancel-update':'',style:buttonStyle,onClick:()=>setAction({phase:'idle'})},
+              h('button',{type:'button',ref:cancelTrigger,'data-cancel-update':'',style:buttonStyle,onClick:cancelConfirmation},
                 t('cancel')))) : null,
           action.phase==='installing'
             ? h('p',{role:'status',style:{...muted,marginTop:12}},t('installing')) : null,

@@ -137,6 +137,28 @@ test('pinned Git install: Update now verifies, asks for confirmation, then deleg
   assert.ok(view.text().includes('Host applied the update to ' + newerTag + '; restart Harness to finish.'))
 })
 
+
+test('update confirmation moves focus to Cancel and restores the trigger on cancel or Escape', async t => {
+  const seen = [], installed = []
+  const view = await mount(t, { fetch: releaseFetch({ seen }),
+    listBundles: () => [bundle(PINNED_SOURCE)], updateBundle: (...args) => installed.push(args) })
+  const active = () => view.dom.window.document.activeElement
+  for (const dismiss of ['click', 'Escape']) {
+    view.q('[data-update-now]').focus()
+    await view.click('[data-update-now]')
+    const cancel = view.q('[data-cancel-update]')
+    assert.equal(active(), cancel, 'focus moves to the non-destructive action')
+    const requests = seen.length
+    if (dismiss === 'click') await view.click('[data-cancel-update]')
+    else await act(async () => cancel.dispatchEvent(new view.dom.window.KeyboardEvent('keydown',
+      { key: 'Escape', bubbles: true, cancelable: true })))
+    assert.equal(view.q('[role="dialog"]'), null)
+    assert.equal(active(), view.q('[data-update-now]'), 'focus returns to Update now')
+    assert.equal(seen.length, requests)
+    assert.deepEqual(installed, [])
+  }
+})
+
 test('unpinned Git install (the real Windows case) shows an actionable migration and never updates', async t => {
   const updates = []
   const view = await mount(t, {
@@ -363,6 +385,7 @@ test('suite updates follow nine known UI locales during confirmation without rep
     assert.equal(dialog.getAttribute('aria-label'),title)
     assert.equal(view.q('[data-confirm-update]'),confirm)
     assert.equal(confirm.textContent,action)
+    assert.equal(view.dom.window.document.activeElement,view.q('[data-cancel-update]'),'locale switching preserves confirmation focus')
     assert.ok(dialog.textContent.includes(SHA))
     assert.equal(seen.length,requests)
     assert.deepEqual(updates,[])
