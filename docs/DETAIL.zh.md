@@ -1,10 +1,12 @@
 # ABINADWAN Plugins Suite — 组件详情
 
-**发布版本源码：[v1.2.0](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases/tag/v1.2.0)。** 这是一个由社区维护的 DSH 捆绑包，提供六个可独立启停的组件。软件包的公开标识仍为 `@abinadwan/dsh-plugins-suite`。
+**[已发布版本](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases)** 这是一个由社区维护的 DSH 捆绑包，提供六个可独立启停的组件。软件包的公开标识仍为 `@abinadwan/dsh-plugins-suite`。
 
-> **源码版本：** `1.2.0`。各版本的变更见[变更日志](../CHANGELOG.md)。
+> **源码版本：** `1.2.2`。各版本的变更见[变更日志](../CHANGELOG.md)。
 >
 > **发布边界：** 提升版本号、合并开发分支或 CI 成功，均不等于发布 GitHub Release，也不代表所有 Desktop 安全路径均已验证。实际发布的制品请参阅[发布页面](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases)。
+
+**界面语言：** 套件自身的界面随 DSH 当前界面语言切换，支持九种语言。DSH 原生 Markdown 详情仍可能以 LTR 显示阿拉伯语。模型回复语言与 Studio 内容语言相互独立。
 
 ## 组件概览
 
@@ -112,7 +114,7 @@
 github:abinadwan/DSH-ABINADWAN-Plugins-Suite#RELEASE_COMMIT_SHA
 ~~~
 
-CLI 安装时，在运行该 Profile 的环境中使用对应的 DSH `plugin --profile <name> add` 流程。替换或迁移前备份 My Profile 和 Profile 配置。使用完整发布 commit SHA 安装已发布的 **v1.2.0**。更新器通过已发布版本发现变更。
+CLI 安装时，在运行该 Profile 的环境中使用对应的 DSH `plugin --profile <name> add` 流程。替换或迁移前备份 My Profile 和 Profile 配置。使用完整发布 commit SHA 安装已发布的稳定版本。更新器通过已发布版本发现变更。
 
 **套件更新（GitHub Releases）** 位于套件插件详情页。启动时及加载期间每 24 小时检查已发布且非预发布的 GitHub Release，也可手动**再次检查**。如存在更新版本，**立即更新**验证标签、不可变目标 SHA 和远程软件包清单；要求用户确认，再交由 DSH 的 `pluginManager.updateBundle` 执行。没有无人值守安装。应用内更新要求当前 Git 安装固定到完整 commit SHA；未固定的 Git 安装将获得手动迁移指引。更新可能需要重启；Host 会尝试回滚，但无法保证所有故障情况下均成功。
 

@@ -29,7 +29,7 @@ test('development source metadata, lockfile, client version and documentation ag
   }
   assert.equal(client.match(/const INSTALLED_VERSION = '([^']+)'/)?.[1], packageJson.version)
   for (const document of ['README.md', 'docs/DETAIL.md']) {
-    assert.ok(read(document).includes('releases/tag/v' + packageJson.version), 'release reference mismatch: ' + document)
+    assert.ok(read(document).includes('https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases'), 'published release reference missing: ' + document)
   }
   assert.match(read('docs/DETAIL.md'), /GitHub Release/i)
   assert.ok(read('CHANGELOG.md').includes(`## [${packageJson.version}]`), 'versioned changelog entry missing')
@@ -110,6 +110,7 @@ test('README technology badges match the source stack and distinguish published 
   assert.equal(packageJson.type, 'module')
   assert.match(packageJson.devDependencies.react, /^19\./)
   if (sourceCheckout) assert.match(read('.github/workflows/test.yml'), /node: \['22', '24'\]/)
-  assert.ok(readme.includes('shields.io/badge/release-v' + packageJson.version + '-'), 'release badge version mismatch')
+  assert.ok(readme.includes('shields.io/badge/source-v' + packageJson.version + '-'), 'source badge version mismatch')
+  assert.ok(readme.includes('shields.io/github/v/release/abinadwan/DSH-ABINADWAN-Plugins-Suite'), 'published badge must follow actual GitHub Releases')
   assert.doesNotMatch(readme, /shields\.io\/badge\/release-v1\.0\.1/)
 })

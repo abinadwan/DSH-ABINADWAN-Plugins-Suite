@@ -1,10 +1,12 @@
 # ABINADWAN Plugins Suite — détails des composants
 
-**Sources de la version [v1.2.0](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases/tag/v1.2.0).** Un bundle DSH maintenu par la communauté propose six composants activables indépendamment. L'identité publique du paquet reste `@abinadwan/dsh-plugins-suite`.
+**[Versions publiées](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases)** Un bundle DSH maintenu par la communauté propose six composants activables indépendamment. L'identité publique du paquet reste `@abinadwan/dsh-plugins-suite`.
 
-> **Version des sources :** `1.2.0`. Consultez le [journal des modifications](../CHANGELOG.md) pour les changements par version.
+> **Version des sources :** `1.2.2`. Consultez le [journal des modifications](../CHANGELOG.md) pour les changements par version.
 >
 > **Périmètre de publication :** changer le numéro de version, fusionner une branche de développement ou réussir la CI ne publie pas de GitHub Release et ne valide pas tous les parcours de sécurité de Desktop. Consultez la [page des versions](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases) pour les artefacts effectivement publiés.
+
+**Langue de l’interface :** Les interfaces de la suite suivent la langue active de DSH dans neuf langues. Les détails Markdown natifs de DSH peuvent rester en LTR pour l’arabe. La langue de réponse du modèle et les langues du contenu de Studio restent indépendantes.
 
 ## Aperçu des composants
 
@@ -112,7 +114,7 @@ L'identité d'installation prise en charge est `@abinadwan/dsh-plugins-suite`. C
 github:abinadwan/DSH-ABINADWAN-Plugins-Suite#RELEASE_COMMIT_SHA
 ~~~
 
-Pour l'installation CLI, utilisez le parcours DSH correspondant `plugin --profile <name> add` dans l'environnement qui exécute ce profil. Sauvegardez My Profile et la configuration du profil avant tout remplacement ou migration. Installez la version publiée **v1.2.0** à l'aide du SHA complet de son commit de publication. Le programme de mise à jour détecte les changements via les versions publiées.
+Pour l'installation CLI, utilisez le parcours DSH correspondant `plugin --profile <name> add` dans l'environnement qui exécute ce profil. Sauvegardez My Profile et la configuration du profil avant tout remplacement ou migration. Installez une version stable publiée à l'aide du SHA complet de son commit de publication. Le programme de mise à jour détecte les changements via les versions publiées.
 
 **Mises à jour de la suite (GitHub Releases)** se trouve sur la page de détails du bundle dans Plugins. Il recherche une version GitHub publiée et non préliminaire au démarrage puis toutes les 24 heures tant que le bundle est chargé, avec **Vérifier à nouveau** manuellement. Si une version plus récente existe, **Mettre à jour maintenant** vérifie le tag, le SHA cible immuable et le manifeste distant ; il exige la confirmation de l'utilisateur et délègue à `pluginManager.updateBundle` de DSH. Aucune installation sans intervention. La mise à jour intégrée exige que l'installation Git actuelle soit épinglée à un SHA complet ; sinon, des consignes de migration manuelle sont fournies. Un redémarrage peut être nécessaire et une restauration Host est tentée, sans garantie de réussite dans tous les cas de panne.
 

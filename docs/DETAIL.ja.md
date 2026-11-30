@@ -1,10 +1,12 @@
 # ABINADWAN Plugins Suite — コンポーネントの詳細
 
-**リリースソース：[v1.2.0](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases/tag/v1.2.0)。** コミュニティが保守する単一の DSH バンドルで、個別に有効・無効を切り替えられる6つのコンポーネントを提供します。公開パッケージ識別子は引き続き `@abinadwan/dsh-plugins-suite` です。
+**[公開済みリリース](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases)** コミュニティが保守する単一の DSH バンドルで、個別に有効・無効を切り替えられる6つのコンポーネントを提供します。公開パッケージ識別子は引き続き `@abinadwan/dsh-plugins-suite` です。
 
-> **ソースバージョン：** `1.2.0`。各バージョンの変更は[変更履歴](../CHANGELOG.md)を参照してください。
+> **ソースバージョン：** `1.2.2`。各バージョンの変更は[変更履歴](../CHANGELOG.md)を参照してください。
 >
 > **リリースの境界：** バージョン更新、開発ブランチのマージ、CI の成功だけでは GitHub Release は公開されず、Desktop の全セキュリティ経路が検証されたことにもなりません。実際に公開された成果物は[リリースページ](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases)を参照してください。
+
+**UI 言語：** スイートの UI は DSH の現在の UI 言語に従い、9 言語に対応します。DSH 標準の Markdown 詳細はアラビア語でも LTR のままの場合があります。モデルの応答言語と Studio のコンテンツ言語は独立しています。
 
 ## コンポーネント一覧
 
@@ -112,7 +114,7 @@ Host サービスが利用可能な場合、同じコンポーネントがネイ
 github:abinadwan/DSH-ABINADWAN-Plugins-Suite#RELEASE_COMMIT_SHA
 ~~~
 
-CLI では、対象 Profile を実行する環境で対応する DSH の `plugin --profile <name> add` 手順を使用します。置換や移行の前に My Profile と Profile 構成をバックアップしてください。公開済みの **v1.2.0** は完全なリリース commit SHA でインストールします。アップデーターは公開リリースを通じて変更を検出します。
+CLI では、対象 Profile を実行する環境で対応する DSH の `plugin --profile <name> add` 手順を使用します。置換や移行の前に My Profile と Profile 構成をバックアップしてください。公開済みの安定版は完全なリリース commit SHA でインストールします。アップデーターは公開リリースを通じて変更を検出します。
 
 **スイートの更新（GitHub Releases）** はプラグインのスイート詳細ページにあります。起動時と読み込み中の24時間ごとに公開済みの非プレリリース版 GitHub Release を確認し、手動で**再確認**もできます。新しいリリースが存在する場合、**今すぐ更新**はタグ、不変の対象 SHA、リモートパッケージマニフェストを検証し、ユーザーの確認を求めて DSH の `pluginManager.updateBundle` に処理を委ねます。無人インストールはありません。アプリ内更新には現在の Git インストールが完全な commit SHA に固定されている必要があります。固定されていない Git インストールには手動移行の案内を表示します。更新には再起動が必要な場合があります。Host のロールバックを試みますが、すべての障害での成功は保証できません。
 
