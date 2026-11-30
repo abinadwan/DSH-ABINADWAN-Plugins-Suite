@@ -292,7 +292,7 @@
           'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100,
           style: { background: 'rgba(127,127,127,.25)', borderRadius: 8,
             height: 6, overflow: 'hidden', margin: '7px 0' } },
-          h('div', { style: { width: pct + '%', height: '100%', background: '#378fdb' } })))
+          h('div', { style: { width: pct + '%', height: '100%', background: 'var(--dsw-alias-button-info-fill, Highlight)' } })))
         context.push(line(t('Messages (estimated)'), formatCompact(environmentTokens(breakdown?.messageTokens))))
         context.push(line(t('Tool schemas (estimated)'), formatCompact(environmentTokens(breakdown?.toolsTokens))))
         context.push(line(t('System prompt (estimated)'), formatCompact(environmentTokens(breakdown?.systemTokens))))

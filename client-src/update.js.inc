@@ -1015,7 +1015,7 @@
         h('p',{style:{...muted,marginTop:12}},
           t('schedule')),
         h('a',{href:PROJECT_URL+'/releases',target:'_blank',rel:'noopener noreferrer',
-          style:{display:'inline-block',fontSize:12,marginTop:8,color:'#69a9fc',
+          style:{display:'inline-block',fontSize:12,marginTop:8,color:'var(--dsw-alias-link, LinkText)',
             textDecoration:'underline'}},t('releases')))
     }
 

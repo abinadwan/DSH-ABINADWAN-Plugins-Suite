@@ -1093,7 +1093,7 @@ window.__ModuleLoader__.load({
         h('p',{style:{...muted,marginTop:12}},
           t('schedule')),
         h('a',{href:PROJECT_URL+'/releases',target:'_blank',rel:'noopener noreferrer',
-          style:{display:'inline-block',fontSize:12,marginTop:8,color:'#69a9fc',
+          style:{display:'inline-block',fontSize:12,marginTop:8,color:'var(--dsw-alias-link, LinkText)',
             textDecoration:'underline'}},t('releases')))
     }
 
@@ -1391,7 +1391,7 @@ window.__ModuleLoader__.load({
           'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100,
           style: { background: 'rgba(127,127,127,.25)', borderRadius: 8,
             height: 6, overflow: 'hidden', margin: '7px 0' } },
-          h('div', { style: { width: pct + '%', height: '100%', background: '#378fdb' } })))
+          h('div', { style: { width: pct + '%', height: '100%', background: 'var(--dsw-alias-button-info-fill, Highlight)' } })))
         context.push(line(t('Messages (estimated)'), formatCompact(environmentTokens(breakdown?.messageTokens))))
         context.push(line(t('Tool schemas (estimated)'), formatCompact(environmentTokens(breakdown?.toolsTokens))))
         context.push(line(t('System prompt (estimated)'), formatCompact(environmentTokens(breakdown?.systemTokens))))
@@ -6736,7 +6736,7 @@ window.__ModuleLoader__.load({
     const studioCopy = (key, language) => studioTranslations[language]?.[key] ?? key
     const studioUiLanguage = snapshot => suiteNativeUiLanguage(snapshot, ['ru', 'pt'])
     const studioEmpty = Object.freeze([])
-    const studioTextStyle = { font:'inherit', color:'inherit', background:'transparent', border:'1px solid var(--dsw-alias-border, #8886)', borderRadius:8, padding:9, minWidth:0 }
+    const studioTextStyle = { font:'inherit', color:'inherit', background:'transparent', border:'1px solid var(--dsw-alias-border-l3, CanvasText)', borderRadius:8, padding:9, minWidth:0 }
     const studioSelectStyle = { ...studioTextStyle, colorScheme:'inherit', backgroundColor:'var(--dsw-alias-bg-layer-2, Canvas)', color:'var(--dsw-alias-label-primary, CanvasText)' }
     const studioOptionStyle = { backgroundColor:studioSelectStyle.backgroundColor, color:studioSelectStyle.color, colorScheme:'inherit' }
     function studioClock(){return performance.now()}
@@ -6987,7 +6987,7 @@ window.__ModuleLoader__.load({
             choice(tr("Output language"),to,setTo,[h('option',{style:studioOptionStyle,key:'preserve',value:'preserve'},tr("Preserve source")),...locales.map(item=>h('option',{style:studioOptionStyle,key:item.id,value:item.id},item.label))],{'data-studio-output-language':''})),
           h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,260px),1fr))',gap:12}},
             h('nav',{'aria-label':tr("Editing services"),style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(112px,1fr))',gap:6,alignContent:'start'}},
-              studioTools.map(([id,en,ar])=>h('button',{key:id,type:'button',disabled:busy||storageBusy,'aria-pressed':service===id,'data-studio-service':id,style:{...studioButton,background:service===id?'#8060c526':'transparent'},onClick:()=>setService(id)},tr(en)))),
+              studioTools.map(([id,en,ar])=>h('button',{key:id,type:'button',disabled:busy||storageBusy,'aria-pressed':service===id,'data-studio-service':id,style:{...studioButton,background:service===id?'var(--dsw-alias-appearance-selected-fill, Canvas)':'transparent',borderColor:service===id?'var(--dsw-alias-appearance-selected-border, CanvasText)':undefined,fontWeight:service===id?600:400},onClick:()=>setService(id)},tr(en)))),
             h('div',{style:{display:'grid',gap:8}},
               service==='custom'?h('label',{style:studioLabel},tr("Editing brief"),h('textarea',{style:studioTextStyle,value:brief,maxLength:2000,disabled:busy||storageBusy,dir:'auto','data-studio-brief':'',onChange:event=>setBrief(event.target.value)})):null,
               editor(tr("Source text"),source,setSource,12000,studioDirection(from),'source')),

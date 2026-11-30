@@ -23,3 +23,7 @@ All six components use the same 24 × 24 glyph grid and native `currentColor`. T
 ## Phase 05 — interface standard
 
 Preserve existing component badges and native currentColor glyphs. Prefer DSH theme aliases and controls, logical spacing, consistent label/action hierarchy, visible focus and accessible names. Keep stable element keys independent of translated text. Use the active native interface locale for suite-owned text and formatting; do not translate user content, opaque IDs or model names. Verify light/dark and RTL/LTR in affected views only.
+
+### Phase 05 — native control color alignment
+
+The existing mascot, six badges, colors and monochrome glyph geometry are retained. Control colors are not component artwork: use the pinned DSH native theme aliases for Environment context occupancy (button-info-fill), Humanizer Studio field borders (border-l3), selected service fill/border (appearance-selected-fill and appearance-selected-border), and suite release links (link). Studio selection also uses font weight in addition to color, and retains aria-pressed. These aliases are present for both light and dark in upstream DSH commit 841f76d3, packages/client/ui-theme/src/styles/design-platform.css. The shipped carrier and source fragments are checked by the focused branding regression. Actual Desktop contrast, rendering and interaction acceptance remain separate.
