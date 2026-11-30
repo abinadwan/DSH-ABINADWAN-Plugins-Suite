@@ -48,6 +48,8 @@ Phase 05 prior code candidate bf200cf4ced1d88103d8802c2a0ef4fada64b34e passed [C
 - [CI configuration](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/develop/.github/workflows/test.yml) and [CI results](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/actions/workflows/test.yml): verify the relevant commit; distinguish offline fixtures from Desktop tests.
 - [Historical evidence](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/bf200cf4ced1d88103d8802c2a0ef4fada64b34e/docs/IMPROVEMENTS.md) and [Studio acceptance](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/bf200cf4ced1d88103d8802c2a0ef4fada64b34e/docs/plugins/humanizer-studio-acceptance-report.md): immutable snapshots, not current instructions.
 
+Version/documentation CI 46489081633 failed on the legacy Phase 08 release badge assertion, not the package version or generated carrier. The regression is aligned to the separate source badge and dynamic published-release badge, preserving lockfile checks. Exact-head CI pending.
+
 ## Maintenance
 
 Review this file whenever behavior, documentation, versioning or security boundaries change. Preserve native service contracts, targeted regression evidence and package inventory. Keep personal information and credentials out of reports. Main/develop remain PR-protected; version tags are protected against update/deletion. On eventual separately authorized develop-to-main promotion, remove the unsuccessful Google verification HTML and README meta tag, preserving unrelated content. Do not propagate the experiment to develop. See the architecture guide for release governance.
