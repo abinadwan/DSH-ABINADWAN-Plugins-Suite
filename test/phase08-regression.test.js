@@ -30,10 +30,12 @@ test('phase 08: all six independent components remain exported and ship their ic
   assert.ok(pkg.dsh.bundle.patch)
 })
 
-test('phase 08: stable release badge and source package version remain consistent', () => {
+test('phase 08: source version stays aligned and published release badge stays independent', () => {
   assert.match(pkg.version, /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/)
-  assert.ok(read('README.md').includes('release-v' + pkg.version + '-'), 'release badge version mismatch')
-  assert.doesNotMatch(read('README.md'), /release-v1\.0\.1/)
+  const readme = read('README.md')
+  assert.ok(readme.includes('shields.io/badge/source-v' + pkg.version + '-'), 'source badge version mismatch')
+  assert.match(readme, /<a href="https:\/\/github\.com\/abinadwan\/DSH-ABINADWAN-Plugins-Suite\/releases"><img alt="Latest published release" src="https:\/\/img\.shields\.io\/github\/v\/release\/abinadwan\/DSH-ABINADWAN-Plugins-Suite\?label=published%20release"\s*\/>/, 'published badge must link to actual releases')
+  assert.doesNotMatch(readme, /shields\.io\/badge\/release-v\d/, 'published release badge must not be hard-coded')
   if (sourceCheckout) {
     const lock = JSON.parse(read('package-lock.json'))
     assert.equal(lock.version, pkg.version)

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Entorno y contexto",
+    "description": "Inspector de sesión de solo lectura para el contexto del espacio de trabajo, la ocupación del contexto y los tokens de salida."
+  }
+}

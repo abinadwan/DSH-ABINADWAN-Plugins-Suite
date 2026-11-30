@@ -92,10 +92,10 @@ test('P8 Replace All needs its own confirmation; the default merge keeps the cur
   await view.click('restore-apply'); await view.click('save')
   assert.equal(transport.record.preferences.custom, 'Synthetic current paragraph\n\nSynthetic standing instruction')
   // Replace All: the apply button stays disabled until its confirmation is ticked.
-  // The restored backup switched the interface to English.
+  // The restored backup preserves its legacy locale without switching the DSH interface.
   await view.click('tab-backup')
   await view.type('restore-json', JSON.stringify(legacyAllowBackup()))
-  await view.button('Review backup')
+  await view.button(REVIEW)
   await view.click('strategy-replace')
   await view.click('restore-confirm')
   assert.equal(view.byId('restore-apply').disabled, true)
@@ -126,7 +126,7 @@ test('P8 backup import: malformed, unsupported or forged records are rejected wi
 
 test('v5 JSON backup includes the complete draft without legacy consent switches',async t=>{
   const backup=legacyAllowBackup({sendCustom:true}),record={...emptyRecord(),...nonSensitive(backup),information:backup.information}
-  const view=await mountProfile(t,{transport:mockSettings(record)})
+  const view=await mountProfile(t,{transport:mockSettings(record),hostLocale:'en'})
   await view.click('tab-backup');await view.click('export-view');assert.match(view.d.body.textContent,/unencrypted/)
   assert.equal(view.d.querySelector('input[type="password"]'),null)
   assert.deepEqual(JSON.parse(view.byId('export-json').value),record);assert.deepEqual(view.transport.record,record)
@@ -151,7 +151,7 @@ test('P8 integration: the default merge keeps omitted settings and applies expli
   current.preferences.style = 'friendly'
   current.preferences.custom = 'Existing instruction'
   const transport = mockSettings(current)
-  const view = await mountProfile(t, { transport })
+  const view = await mountProfile(t, { transport, hostLocale:'en' })
   const backup = {
     version: 2, information: { preferredName: '' },
     preferences: { traits: { detail: 1 }, presets: [], sendCustom: true },

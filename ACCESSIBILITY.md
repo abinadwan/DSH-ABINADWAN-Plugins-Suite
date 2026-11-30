@@ -1,6 +1,6 @@
 # Accessibility statement
 
-Last reviewed: 2026-11-23
+Last reviewed: 2026-11-30
 
 ## Our commitment
 
@@ -15,10 +15,12 @@ We aim to improve keyboard access, readable labels and feedback, focus behavior,
 - **End users:** the suite runs inside the DSH Desktop application. Its interface uses DSH's native UI extension points and services. Actual accessibility therefore depends on the installed DSH version, its host application, operating system, themes, and any assistive technology.
 - **Observed Desktop use:** some functionality has been exercised on Windows Desktop, but the consolidated suite has not undergone a complete hands-on accessibility audit there. We do not claim full compatibility with NVDA, JAWS, Narrator, VoiceOver, or other screen readers.
 - **Automated development testing:** the repository runs JavaScript and React/DOM checks, including accessibility-oriented checks in its test setup, on **Windows and Ubuntu with Node.js 22 and 24**. These are **developer CI environments**, not a certification that the Desktop UI works with assistive technology on those platforms.
-- **Languages and direction:** English is used across the repository. The bundle includes an Arabic DSH interface locale; some component interfaces provide Arabic and RTL support, while others still use English or fall back to English. Locale availability does not establish full RTL or screen-reader support.
+- **Languages and direction:** English is the primary repository language. Suite-owned UI follows DSH across nine supported suite locales (en, ar, zh, es, fr, de, ja, ru, pt), with English fallback where applicable. The bundle supplies Arabic DSH dictionaries and RTL-aware suite controls. Native DSH Markdown detail rendering can remain LTR in Arabic (A11Y-001, owner-accepted Host limitation). Locale coverage does not establish full RTL or screen-reader support.
 - **Other operating systems:** accessibility on macOS and other DSH Desktop environments has not been independently verified by this project. Consult the host application's own support information.
 
 The [rc.5 Windows Desktop acceptance report](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/98c27e87e216f11000ab92adcb79d51388031a28/docs/DSH_DESKTOP_PROVIDER_ACCESSIBILITY_FINAL_ACCEPTANCE_V1.0.2_RC5.md) records the scoped installed keyboard, Arabic, theme and Chromium accessibility results.
+
+Phase 05 scoped review on DSH Desktop 0.2.2-rc.5 observed Light/Dark across eight surfaces, sampled Studio Tab/focus/Enter and narrow layout, and confirmed native Arabic detail LTR in both themes. The owner accepted the limited scope and waived the remaining checks for Phase 05; this is not full accessibility or WCAG conformance. See [acceptance record](docs/architecture/development.md#phase-05--scoped-acceptance-and-owner-disposition-2026-11-30).
 
 ## Known limitations and unfinished verification
 
@@ -28,7 +30,7 @@ The following areas require additional review or real Desktop testing:
 - Screen-reader names, roles, announcements, live status messages, and reading order across the suite and DSH-hosted surfaces.
 - Color contrast and distinguishable focus indicators under light, dark, high-contrast, and custom DSH themes.
 - Text zoom, reflow, small-window layouts, and system scaling.
-- Complete Arabic translation, bidirectional text, and RTL navigation in **Direct Chat**, **Chat Control**, and **Adaptive Reasoning**.
+- Full linguistic, bidirectional text and RTL navigation verification across all nine locales, including **Direct Chat**, **Archive Manager**, and **Adaptive Reasoning**.
 - Accessible error, loading, confirmation, and empty-state messages, especially when a Host operation fails or the connection changes.
 
 The DSH host controls parts of navigation, modal behavior, rendering, and OS integration that this plugin cannot independently guarantee. Automated tests do not replace assistive-technology checks on a real Desktop build.
@@ -56,6 +58,6 @@ Accessibility fixes, reproducible tests, translations, and documentation improve
 
 ## ملخص بالعربية
 
-نهدف إلى جعل إضافات **ABINADWAN Plugins Suite** أسهل استخدامًا بلوحة المفاتيح، وقارئات الشاشة، واللغتين العربية والإنجليزية. لا ندّعي حاليًا اجتياز معيار WCAG أو اكتمال اختبار الوصول على تطبيق DSH Desktop. بعض الواجهات لا تزال بالإنجليزية، واختبارات RTL وقارئات الشاشة تحتاج إلى استكمال.
+نهدف إلى جعل إضافات **ABINADWAN Plugins Suite** أسهل استخدامًا بلوحة المفاتيح وقارئات الشاشة. تتبع واجهات الحزمة لغة DSH عبر تسع لغات، وتشمل الحزمة دعم العربية وعناصر تحكم تراعي اتجاه RTL. قد تبقى تفاصيل Markdown الأصلية في DSH باتجاه LTR عند اختيار العربية، وهو قيد في المضيف قبله المالك. لا ندّعي اجتياز معيار WCAG أو اكتمال اختبار الوصول أو التدقيق اللغوي؛ اعتمد المالك نطاق الاختبارات المنفذة في المرحلة الخامسة دون تحويل الحالات غير المنفذة إلى نجاح.
 
 للإبلاغ عن مشكلة، افتح [بلاغًا في GitHub](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/issues/new?template=bug_report.yml) واكتب **`[Accessibility]`** في بداية العنوان، مع خطوات إعادة المشكلة وإصدار التطبيق إن أمكن. لا تنشر بياناتك الشخصية أو مفاتيح API أو محتوى المحادثات. للملاحظات الأمنية الحساسة راجع [سياسة الأمان](SECURITY.md).

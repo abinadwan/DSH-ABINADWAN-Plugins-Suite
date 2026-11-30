@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "自适应推理",
+    "description": "在输入区域选择当前会话的推理级别并管理已保存的模型偏好。属于 ABINADWAN Plugins Suite。"
+  }
+}

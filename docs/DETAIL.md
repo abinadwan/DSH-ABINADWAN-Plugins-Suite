@@ -1,10 +1,12 @@
 # ABINADWAN Plugins Suite — component details
 
-**Release source [v1.2.0](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases/tag/v1.2.0).** One community-maintained DSH bundle exposes six independently switchable components. The package's public identity remains `@abinadwan/dsh-plugins-suite`.
+**[Published releases](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases)** One community-maintained DSH bundle exposes six independently switchable components. The package's public identity remains `@abinadwan/dsh-plugins-suite`.
 
-> **Source version:** `1.2.0`. See the [changelog](../CHANGELOG.md) for versioned changes.
+> **Source version:** `1.2.2`. See the [changelog](../CHANGELOG.md) for versioned changes.
 >
 > **Release boundary:** A version bump, development branch merge, or successful CI run does not publish a GitHub Release or validate every Desktop security path. See [the releases page](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/releases) for actually published artifacts.
+
+**Interface language:** Suite-owned interfaces follow the active DSH UI language across nine supported suite locales. Native DSH Markdown detail rendering can remain LTR for Arabic. Model response and Studio content languages are independent.
 
 ## Components at a glance
 
@@ -57,7 +59,7 @@ The same component also exposes an independent editing workspace below Automatio
 
 **Information and instructions:** version 5 uses one native settings record with populated preferred name, nationality, gender, response style, language, traits, presets and custom instructions. Save makes these values available to supported local and cloud models. Empty fields and unspecified gender are omitted. DSH dynamic runtime context supplies personal details and a turn-renewed reminder of active saved response preferences; a native system section supplies the complete response instructions. Older registries use a combined system section. The plugin does not add a model call or block continuation.
 
-**Interface language:** Follow DSH is the default; Arabic, English, Spanish, French, German, Chinese and Japanese can be selected independently of model response language.
+**Interface language:** My Profile follows the active DSH UI language. Existing backup locale values are preserved for compatibility, but do not control the interface. The model response-language preference remains independent.
 
 **Backup and restore:** unencrypted v5 JSON exports contain the draft; v1–v5 imports remain readable. Review & Merge preserves omitted settings; Replace All requires confirmation. Earlier record migration requires a reviewed Save and offers an original-record export.
 
@@ -114,7 +116,7 @@ The supported installation identity is `@abinadwan/dsh-plugins-suite`. Select th
 github:abinadwan/DSH-ABINADWAN-Plugins-Suite#RELEASE_COMMIT_SHA
 ~~~
 
-For CLI installations, use the matching DSH `plugin --profile <name> add` workflow in the environment that runs that Profile. Back up My Profile and the Profile configuration before any replacement or migration. Install the published **v1.2.0** using its full release commit SHA. The updater discovers changes through published releases.
+For CLI installations, use the matching DSH `plugin --profile <name> add` workflow in the environment that runs that Profile. Back up My Profile and the Profile configuration before any replacement or migration. Install a published stable release using its full release commit SHA. The updater discovers changes through published releases.
 
 **Suite updates (GitHub Releases)** lives on the suite's Plugins detail page. It checks for a published, non-prerelease GitHub Release on startup and every 24 hours while loaded, with manual **Check again**. If a newer release exists, **Update now** verifies the tag, immutable target SHA and remote package manifest; it requires user confirmation and delegates to DSH's `pluginManager.updateBundle`. There is no unattended install. In-app update requires the existing Git installation to be pinned to a complete commit SHA; unpinned Git installations receive manual migration guidance. Updates may require a restart, and Host rollback is attempted but cannot be guaranteed to succeed in every failure mode.
 

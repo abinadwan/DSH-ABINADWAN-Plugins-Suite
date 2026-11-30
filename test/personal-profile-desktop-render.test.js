@@ -33,7 +33,7 @@ async function mountInHostSlot(t, { transport = mockSettings(), access = () => t
   const entry = app.slots.records.get(panelId)
   assert.ok(entry, 'Settings section entry registered')
   assert.equal(entry.options.name,'settings.section')
-  assert.equal(entry.options.label,'My Profile')
+  assert.equal(entry.options.label(),'الملف الشخصي')
   const dom = new JSDOM('<!doctype html><html><body><main id="root"></main></body></html>', { url: 'http://localhost/' })
   const previous = { document: globalThis.document, window: globalThis.window, act: globalThis.IS_REACT_ACT_ENVIRONMENT }
   globalThis.document = dom.window.document; globalThis.window = dom.window; globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -109,14 +109,18 @@ test('a broken Workspace store cannot affect the page (no Workspace dependency)'
 })
 
 test('a render failure inside the page shows a visible error instead of a blank page', async t => {
-  const { d, crashes } = await mountInHostSlot(t, { access: () => { throw new Error('access hook failed') } })
+  const { app, d, crashes } = await mountInHostSlot(t, { access: () => { throw new Error('access hook failed') } })
   assert.equal(crashes.length, 0, 'the page contains its own failure')
   assert.equal(d.querySelector('[data-slot-error]'), null)
   const alert = d.querySelector('[data-personal-profile-error]')
   assert.ok(alert, 'visible error panel')
   assert.equal(alert.getAttribute('role'), 'alert')
-  assert.match(alert.textContent, /My Profile/)
-  assert.match(alert.textContent, /No settings were saved or changed/)
+  assert.equal(alert.lang,'ar')
+  assert.match(alert.textContent,/لم يتم حفظ أو تغيير أي إعداد/)
+  await act(async()=>app.hostLocale.set({active:'en',revision:1}))
+  assert.equal(d.querySelector('[data-personal-profile-error]'),alert)
+  assert.equal(alert.lang,'en')
+  assert.match(alert.textContent,/No settings were saved or changed/)
 })
 
 test('My Profile tabs support RTL arrow navigation and one tab stop', async t => {

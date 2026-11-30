@@ -96,7 +96,7 @@ test('P3: toggling My Profile adds and removes its Settings entry, icon, and dra
     assert.equal(app.entries('settings.section.icon').filter(x => x.options.id === profilePanel).length, 1)
     assert.equal(app.entries('sidebar.panellist').filter(x => x.options.id === profilePanel).length, 0)
     assert.equal(app.entries('main').filter(x => x.options.key === profilePanel).length, 0)
-    assert.equal(app.slots.records.get(profilePanel).options.label, 'My Profile')
+    assert.equal(app.slots.records.get(profilePanel).options.label(), 'الملف الشخصي')
     assert.ok(app.slots.records.has('abinadwan-profile-draft'))
     assert.equal(app.tabs.records.size, 1, 'Environment unaffected')
     app.setRows(withProfile(app.rows(), false))

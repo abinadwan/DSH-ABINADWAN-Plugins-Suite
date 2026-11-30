@@ -261,8 +261,8 @@
         finally{if(id===request.current)inFlight.current=false}
       }
       const hostSnapshot=React.useSyncExternalStore(localeSource.subscribe,localeSource.getSnapshot,localeSource.getSnapshot)
-      const hostLanguage=['en','ar','zh','es','fr','de','ja'].includes(hostSnapshot?.active)?hostSnapshot.active:'en'
-      const language=record.locale==='auto'?hostLanguage:record.locale
+      const hostLanguage=suiteNativeUiLanguage(hostSnapshot, ['ru', 'pt'])
+      const language=hostLanguage
       const values=record.information,preferences=record.preferences
       const busy=status==='loading'||status==='saving'
       const visibleProfile=canRead&&loadedGeneration===generation&&generation===connectionSource.getSnapshot()
@@ -271,7 +271,6 @@
       dirtyRef.current=dirty
       const unsavedWork=dirty||status==='failed'||status==='conflict'||status==='reconnected'
       const requestReload=()=>{if(unsavedWork)setConfirmReload(true);else void load()}
-      const setLanguage=v=>setRecord(old=>({...old,locale:v}))
       const setPreferences=updater=>setRecord(old=>({...old,preferences:updater(old.preferences)}))
       const setField=(id,value)=>setRecord(old=>({...old,information:{...old.information,[id]:value}}))
       const ar = {
@@ -1074,8 +1073,284 @@
         "discardCancel": "編集を続ける",
         "followDsh": "DSH の言語に合わせる"
       }
-      const uiDictionaries={ar,en,es,fr,de,zh,ja}
-      const sharingCopy = {"ar":{"warning":"تُحفظ البيانات محليًا دون تشفير خاص بالإضافة. بعد الحفظ تُتاح جميع المعلومات المعبأة والتفضيلات والتعليمات للنماذج المحلية والسحابية. لا تدخل أسرارًا أو معلومات حساسة.","accessHint":"جميع الحقول غير الفارغة متاحة للنموذج بعد الحفظ.","retention":"قد تبقى البيانات السابقة في سجل المحادثة والملخصات وسجلات Harness وأنظمة المزود. تعديلها أو حذفها لا يمحو النسخ السابقة.","customConsentHint":"تُطبق التعليمات المحفوظة على النماذج المحلية والسحابية. لا تدخل معلومات حساسة.","exportHint":"نسخة JSON غير مشفرة وتشمل المسودة الحالية. احفظها بأمان.","replaceAllHint":"تحل الإعدادات المستوردة محل المسودة الحالية.","sharingUpgrade":"راجع البيانات القديمة. بعد حفظ الإصدار الجديد تصبح جميع الحقول المعبأة والتعليمات متاحة للنماذج.","upgradeTitle":"تحديث إعدادات الملف الشخصي","upgradeRollback":"يحفظ الإصدار 5 بعد المراجعة. احتفظ بنسخة أصلية قبل الترقية.","migrationAck":"راجعت البيانات وأوافق على سياسة الإتاحة الجديدة بعد الحفظ وإزالة إعدادات مساحات العمل القديمة.","migrationMasters":"لن تنتقل خيارات المشاركة القديمة."},"en":{"warning":"Stored locally without plugin-level encryption. Saving makes all populated information, preferences and custom instructions available to local and cloud models. Do not enter secrets or sensitive information.","accessHint":"All nonempty fields are available to the model after Save.","retention":"Earlier data may remain in conversation history, summaries, Harness logs and provider systems. Editing or deleting data does not erase earlier copies.","customConsentHint":"Saved instructions apply to local and cloud models. Do not enter sensitive information.","exportHint":"JSON backups are unencrypted and include the current draft. Store securely.","replaceAllHint":"Imported settings replace the current draft.","sharingUpgrade":"Review existing data. Saving the new version makes all populated information and custom instructions available to all models.","upgradeTitle":"Update profile settings","upgradeRollback":"Save upgrades settings to version 5. Keep an original copy before upgrading.","migrationAck":"I reviewed the data and agree to the new sharing behavior after Save and removal of old Workspace-specific settings.","migrationMasters":"Old sharing choices do not carry over."}}
+      const ru = {
+        "information": "Мои данные",
+        "instructions": "Инструкции агента",
+        "access": "Управление доступом",
+        "backup": "Резервное копирование и восстановление",
+        "privacy": "Конфиденциальность и безопасность",
+        "title": "Мой профиль",
+        "subtitle": "Единый профиль в активном профиле Harness",
+        "warning": "Данные хранятся локально без шифрования на уровне плагина. Не вводите пароли, ключи или конфиденциальные сведения.",
+        "language": "Язык интерфейса",
+        "preferredName": "Предпочитаемое имя",
+        "nationality": "Гражданство",
+        "gender": "Пол",
+        "male": "Мужской",
+        "female": "Женский",
+        "unspecified": "Предпочитаю не указывать",
+        "unified": "Единые настройки",
+        "unifiedHint": "Сохранённые настройки применяются на следующем поддерживаемом стандартном шаге независимо от рабочей области. Некоторые предустановки агента могут их переопределить.",
+        "personality": "Стиль общения",
+        "styleTone": "Стиль и тон",
+        "responseLanguage": "Язык ответа",
+        "characteristics": "Характеристики ответа",
+        "presets": "Предустановки поведения",
+        "customInstructions": "Пользовательские инструкции",
+        "sendCustom": "Разрешить отправку пользовательского текста выбранным моделям (включая облачные)",
+        "customConsentHint": "Текст может остаться в истории и использоваться повторно. Не вводите конфиденциальные данные.",
+        "less": "Меньше",
+        "neutral": "Сбалансировано",
+        "more": "Больше",
+        "characters": "символов",
+        "preferenceHint": "Необязательные настройки применяются после сохранения.",
+        "languageHint": "Язык ответа не зависит от языка интерфейса. Укажите предпочтения диалекта в пользовательских инструкциях.",
+        "previewHint": "Предпросмотр черновика данных, добавляемых после сохранения в поддерживаемых беседах. Предыдущие инструкции не удаляются из истории.",
+        "presetHint": "По умолчанию ничего не выбрано.",
+        "resetPreferences": "Сбросить настройки",
+        "effective": "Предпросмотр действующих инструкций",
+        "optIn": "Разрешить передачу личных данных модели",
+        "fieldPolicies": "Правила для полей",
+        "policiesHint": "Одно правило для каждого поля всего профиля.",
+        "private": "Личное",
+        "ask": "Сначала спросить",
+        "allow": "Разрешить",
+        "on": "Вкл.",
+        "off": "Выкл.",
+        "cloud": "Разрешить передачу личных данных облачным поставщикам",
+        "accessHint": "Выберите данные, которые хотите предоставить агенту, затем сохраните.",
+        "available": "Доступно агенту",
+        "sharedTitle": "Данные, доступные после сохранения",
+        "sharedNone": "Нет передаваемых данных.",
+        "retention": "Предыдущие раскрытые данные могут сохраняться в истории, журналах и системах поставщиков.",
+        "exportTitle": "Экспорт резервной копии",
+        "exportHint": "Резервная копия JSON не зашифрована и включает текущий черновик. Храните её безопасно.",
+        "download": "Скачать JSON",
+        "copy": "Копировать JSON",
+        "view": "Показать JSON",
+        "hideView": "Скрыть JSON",
+        "exportJson": "Резервная копия JSON",
+        "importTitle": "Импорт и восстановление",
+        "importHint": "Выберите файл JSON или вставьте JSON и проверьте. Ничего не сохраняется до нажатия «Сохранить изменения».",
+        "importFile": "Импортировать файл JSON",
+        "pasteJson": "Вставить JSON вручную",
+        "import": "Проверить резервную копию",
+        "cancelRestore": "Отменить восстановление",
+        "strategy": "Способ восстановления",
+        "replaceAll": "Заменить всё",
+        "replaceAllHint": "Импортированные настройки заменят текущий черновик.",
+        "reviewMerge": "Проверить и объединить",
+        "reviewMergeHint": "Сохраняет настройки, отсутствующие в копии. Проверьте объединённые инструкции и при необходимости отредактируйте. Пустое значение инструкции очищает текст.",
+        "previewTitle": "Предпросмотр восстановления",
+        "setting": "Настройка",
+        "current": "Текущий черновик",
+        "proposed": "После восстановления",
+        "interfaceLanguage": "Язык интерфейса",
+        "mergedLabel": "Объединённые инструкции (редактируемые)",
+        "importedInstructions": "Импортированные инструкции",
+        "none": "Нет",
+        "empty": "—",
+        "permissionsTitle": "Разрешения в резервной копии",
+        "restorePermissions": "Восстановить разрешения из копии",
+        "permissionsDefault": "При объединении сохраняются правила неизменённых полей. Изменённые поля становятся личными. При замене все поля становятся личными.",
+        "permissionsAck": "Применить эти правила ко всем моделям после сохранения.",
+        "permissionsLegacy": "В копии нет правил доступа для восстановления.",
+        "switchesOff": "Выключено после восстановления",
+        "replaceConfirm": "Я хочу заменить текущий черновик и сбросить отсутствующие в копии настройки до значений по умолчанию.",
+        "legacyEntries": "Настройки рабочих областей в копии, которые не будут восстановлены:",
+        "confirm": "Я проверил копию и хочу применить её к черновику.",
+        "applyRestore": "Применить восстановление к черновику",
+        "reviewReady": "Копия действительна. Проверьте предпросмотр и примените.",
+        "restoreApplied": "Восстановление применено только к черновику. Ничего не сохранено: нажмите «Сохранить изменения».",
+        "invalidJson": "Текст не является допустимым JSON.",
+        "unsupportedVersion": "Неподдерживаемая версия копии.",
+        "invalidPolicy": "Копия содержит недопустимое или неподдерживаемое правило.",
+        "instructionsTooLong": "Пользовательские инструкции в копии превышают 8192 символа. Ничего не обрезано и копия не применена.",
+        "invalidContent": "Содержимое копии недопустимо или содержит неизвестные поля.",
+        "mergeTooLong": "Объединённые инструкции превышают 8192 символа. Сократите их перед применением; автоматически ничего не обрезается.",
+        "fileTooLarge": "Файл превышает допустимый размер (3 000 000 байт).",
+        "fileReadFailed": "Не удалось прочитать файл.",
+        "copied": "JSON скопирован в буфер обмена.",
+        "copyFailed": "Не удалось скопировать. Покажите JSON и скопируйте вручную.",
+        "downloaded": "Загрузка началась. Убедитесь, что файл сохранён.",
+        "downloadFailed": "Загрузка недоступна. Используйте копирование или просмотр JSON.",
+        "migrationTitle": "Перенос настроек из 0.7.1",
+        "migrationHint": "Обнаружены настройки старого формата рабочих областей. Перенос сохраняет личные данные, язык интерфейса, общие настройки и инструкции. Сохранённые настройки не изменятся до нажатия кнопки сохранения.",
+        "migrationKept": "Настроек рабочих областей нет; ничего не удаляется.",
+        "migrationDiscard": "Следующие настройки не переносятся в единый профиль и удаляются при сохранении. Экспортируйте их заранее при необходимости:",
+        "migrationMasters": "Старые разрешения не переносятся.",
+        "workspaceId": "Идентификатор рабочей области",
+        "overrideCol": "Переопределение",
+        "policiesCol": "Правила",
+        "yes": "Да",
+        "no": "Нет",
+        "legacyJson": "Полные настройки 0.7.1 (JSON)",
+        "migrationAck": "Я проверил данные и согласен на переход после сохранения.",
+        "migration": "Настройки старой версии ожидают переноса. Проверьте и сохраните.",
+        "sharingUpgrade": "Проверьте старые данные перед переходом.",
+        "upgradeTitle": "Обновление настроек профиля",
+        "upgradeRollback": "Сохранение обновляет настройки до новой версии. Сохраните исходную копию.",
+        "reset": "Сбросить черновик",
+        "missing": "Не задано",
+        "noInstruction": "Нет инструкций.",
+        "save": "Сохранить изменения",
+        "reload": "Перезагрузить (отбросить черновик)",
+        "loading": "Чтение настроек…",
+        "unavailable": "Локальные настройки недоступны или недоступны для записи. Ничего не сохранено.",
+        "ready": "Настройки загружены.",
+        "saving": "Сохранение…",
+        "saved": "Сохранение подтверждено Harness.",
+        "failed": "Сохранение не подтверждено. Перезагрузите настройки перед повтором.",
+        "conflict": "Настройки изменены в другом окне. Перезагрузите и внесите изменения повторно.",
+        "invalid": "Недопустимые настройки или копия.",
+        "dirty": "Несохранённые изменения.",
+        "tooLarge": "Настройки слишком велики. Ничего не сохранено; изменения остаются в черновике.",
+        "reconnected": "Соединение сброшено. Черновик сохранён на странице: можно сохранить (Harness проверит ревизию) или перезагрузить.",
+        "discardWarning": "Перезагрузка отбросит несохранённые изменения. Чтобы сохранить их, сначала экспортируйте JSON в разделе резервного копирования.",
+        "discardConfirm": "Отбросить изменения и перезагрузить",
+        "discardCancel": "Продолжить редактирование",
+        "followDsh": "Следовать языку DSH"
+      }
+      const pt = {
+        "information": "Meus dados",
+        "instructions": "Instruções do agente",
+        "access": "Controle de acesso",
+        "backup": "Backup e restauração",
+        "privacy": "Privacidade e segurança",
+        "title": "Meu perfil",
+        "subtitle": "Perfil unificado no perfil ativo do Harness",
+        "warning": "Os dados são armazenados localmente sem criptografia própria do plugin. Não insira senhas, chaves ou informações sensíveis.",
+        "language": "Idioma da interface",
+        "preferredName": "Nome preferido",
+        "nationality": "Nacionalidade",
+        "gender": "Gênero",
+        "male": "Masculino",
+        "female": "Feminino",
+        "unspecified": "Prefiro não informar",
+        "unified": "Preferências unificadas",
+        "unifiedHint": "As preferências salvas se aplicam à próxima etapa nativa compatível, independentemente do espaço de trabalho. Algumas predefinições do agente podem substituí-las.",
+        "personality": "Personalidade",
+        "styleTone": "Estilo e tom",
+        "responseLanguage": "Idioma da resposta",
+        "characteristics": "Características da resposta",
+        "presets": "Predefinições de comportamento",
+        "customInstructions": "Instruções personalizadas",
+        "sendCustom": "Permitir envio de texto personalizado aos modelos selecionados (incluindo nuvem)",
+        "customConsentHint": "O texto pode permanecer no histórico e ser reutilizado. Não inclua dados sensíveis.",
+        "less": "Menos",
+        "neutral": "Equilibrado",
+        "more": "Mais",
+        "characters": "caracteres",
+        "preferenceHint": "As opções são facultativas e se aplicam após salvar.",
+        "languageHint": "O idioma da resposta é independente do idioma da interface. Especifique preferências de dialeto nas instruções personalizadas.",
+        "previewHint": "Prévia do rascunho do conteúdo enviado após salvar em conversas compatíveis. Instruções anteriores não são apagadas do histórico.",
+        "presetHint": "Nenhuma selecionada por padrão.",
+        "resetPreferences": "Redefinir preferências",
+        "effective": "Prévia das instruções efetivas",
+        "optIn": "Permitir compartilhar dados pessoais com o modelo",
+        "fieldPolicies": "Políticas por campo",
+        "policiesHint": "Uma política por campo para todo o perfil.",
+        "private": "Privado",
+        "ask": "Perguntar primeiro",
+        "allow": "Permitir",
+        "on": "Ativado",
+        "off": "Desativado",
+        "cloud": "Permitir compartilhamento de dados pessoais com provedores em nuvem",
+        "accessHint": "Marque as informações que deseja disponibilizar ao agente e salve.",
+        "available": "Disponível ao agente",
+        "sharedTitle": "Informações disponíveis após salvar",
+        "sharedNone": "Nada é compartilhado.",
+        "retention": "Divulgações anteriores podem permanecer no histórico, nos registros e nos sistemas de provedores.",
+        "exportTitle": "Exportar backup",
+        "exportHint": "O backup JSON não é criptografado e inclui o rascunho atual. Guarde-o com segurança.",
+        "download": "Baixar arquivo JSON",
+        "copy": "Copiar JSON",
+        "view": "Ver JSON",
+        "hideView": "Ocultar JSON",
+        "exportJson": "Backup JSON",
+        "importTitle": "Importar e restaurar",
+        "importHint": "Escolha um arquivo JSON ou cole o conteúdo e revise. Nada é salvo até clicar em Salvar alterações.",
+        "importFile": "Importar arquivo JSON",
+        "pasteJson": "Colar JSON manualmente",
+        "import": "Revisar backup",
+        "cancelRestore": "Cancelar restauração",
+        "strategy": "Estratégia de restauração",
+        "replaceAll": "Substituir tudo",
+        "replaceAllHint": "As configurações importadas substituem o rascunho atual.",
+        "reviewMerge": "Revisar e mesclar",
+        "reviewMergeHint": "Mantém as configurações omitidas pelo backup. Revise e edite as instruções mescladas se necessário. Um valor vazio limpa as instruções.",
+        "previewTitle": "Prévia da restauração",
+        "setting": "Configuração",
+        "current": "Rascunho atual",
+        "proposed": "Após restaurar",
+        "interfaceLanguage": "Idioma da interface",
+        "mergedLabel": "Instruções mescladas (editáveis)",
+        "importedInstructions": "Instruções importadas",
+        "none": "Nenhum",
+        "empty": "—",
+        "permissionsTitle": "Permissões salvas no backup",
+        "restorePermissions": "Restaurar permissões do backup",
+        "permissionsDefault": "A mesclagem mantém as escolhas de campos inalterados. Campos alterados começam privados. A substituição deixa todos privados.",
+        "permissionsAck": "Quero aplicar essas escolhas a todos os modelos após salvar.",
+        "permissionsLegacy": "Este backup não tem escolhas de compartilhamento para restaurar.",
+        "switchesOff": "Desativado após restaurar",
+        "replaceConfirm": "Quero substituir meu rascunho atual e redefinir ao padrão as configurações omitidas no backup.",
+        "legacyEntries": "Configurações de espaços de trabalho no backup que não serão restauradas:",
+        "confirm": "Revisei o backup e quero aplicá-lo ao rascunho.",
+        "applyRestore": "Aplicar restauração ao rascunho",
+        "reviewReady": "Backup válido. Revise a prévia e aplique.",
+        "restoreApplied": "Restauração aplicada apenas ao rascunho. Nada foi salvo: clique em Salvar alterações.",
+        "invalidJson": "O texto não é um JSON válido.",
+        "unsupportedVersion": "Versão do backup não compatível.",
+        "invalidPolicy": "O backup contém uma política inválida ou não compatível.",
+        "instructionsTooLong": "As instruções no backup excedem 8192 caracteres. Nada foi truncado e o backup não foi aplicado.",
+        "invalidContent": "O conteúdo do backup é inválido ou contém campos desconhecidos.",
+        "mergeTooLong": "As instruções mescladas excedem 8192 caracteres. Reduza antes de aplicar; nada é truncado automaticamente.",
+        "fileTooLarge": "O arquivo excede o limite permitido (3.000.000 bytes).",
+        "fileReadFailed": "Não foi possível ler o arquivo.",
+        "copied": "JSON copiado para a área de transferência.",
+        "copyFailed": "Não foi possível copiar. Use Ver JSON e copie manualmente.",
+        "downloaded": "Download iniciado. Verifique se o arquivo foi salvo.",
+        "downloadFailed": "Download indisponível. Use Copiar JSON ou Ver JSON.",
+        "migrationTitle": "Migrar configurações da versão 0.7.1",
+        "migrationHint": "Foram encontradas configurações do formato anterior por espaço de trabalho. A migração mantém os dados pessoais, o idioma da interface, as preferências globais e as instruções. As configurações salvas não mudam até clicar em Salvar alterações.",
+        "migrationKept": "Não há configurações específicas de espaços de trabalho; nada será removido.",
+        "migrationDiscard": "As seguintes configurações não migram para o perfil unificado e serão removidas ao salvar. Exporte-as antes se quiser mantê-las:",
+        "migrationMasters": "As escolhas antigas de compartilhamento não serão migradas.",
+        "workspaceId": "ID do espaço de trabalho",
+        "overrideCol": "Substituição",
+        "policiesCol": "Políticas",
+        "yes": "Sim",
+        "no": "Não",
+        "legacyJson": "Configurações completas 0.7.1 (JSON)",
+        "migrationAck": "Revisei os dados e concordo com a migração após salvar.",
+        "migration": "Configurações de uma versão anterior aguardam migração. Revise e salve.",
+        "sharingUpgrade": "Revise os dados antigos antes da atualização.",
+        "upgradeTitle": "Atualizar configurações do perfil",
+        "upgradeRollback": "Salvar atualiza as configurações para a nova versão. Guarde uma cópia original.",
+        "reset": "Redefinir rascunho",
+        "missing": "Não definido",
+        "noInstruction": "Sem instruções.",
+        "save": "Salvar alterações",
+        "reload": "Recarregar (descartar rascunho)",
+        "loading": "Lendo configurações…",
+        "unavailable": "Configurações locais indisponíveis ou sem permissão de gravação. Nada foi salvo.",
+        "ready": "Configurações carregadas.",
+        "saving": "Salvando…",
+        "saved": "Salvamento confirmado pelo Harness.",
+        "failed": "Salvamento não confirmado. Recarregue para verificar antes de tentar novamente.",
+        "conflict": "As configurações mudaram em outra janela. Recarregue e reaplique as alterações.",
+        "invalid": "Configurações ou backup inválidos.",
+        "dirty": "Alterações não salvas.",
+        "tooLarge": "Configurações grandes demais para salvar. Nada foi salvo; as alterações permanecem no rascunho.",
+        "reconnected": "A conexão foi reiniciada. O rascunho permanece nesta página: salve (o Harness verifica a revisão) ou recarregue.",
+        "discardWarning": "Recarregar descartará alterações não salvas. Para mantê-las, exporte antes um backup JSON em Backup e restauração.",
+        "discardConfirm": "Descartar alterações e recarregar",
+        "discardCancel": "Continuar editando",
+        "followDsh": "Seguir o idioma do DSH"
+      }
+      const uiDictionaries={ar,en,es,fr,de,zh,ja,ru,pt}
+      const sharingCopy = {"ar":{"warning":"تُحفظ البيانات محليًا دون تشفير خاص بالإضافة. بعد الحفظ تُتاح جميع المعلومات المعبأة والتفضيلات والتعليمات للنماذج المحلية والسحابية. لا تدخل أسرارًا أو معلومات حساسة.","accessHint":"جميع الحقول غير الفارغة متاحة للنموذج بعد الحفظ.","retention":"قد تبقى البيانات السابقة في سجل المحادثة والملخصات وسجلات Harness وأنظمة المزود. تعديلها أو حذفها لا يمحو النسخ السابقة.","customConsentHint":"تُطبق التعليمات المحفوظة على النماذج المحلية والسحابية. لا تدخل معلومات حساسة.","exportHint":"نسخة JSON غير مشفرة وتشمل المسودة الحالية. احفظها بأمان.","replaceAllHint":"تحل الإعدادات المستوردة محل المسودة الحالية.","sharingUpgrade":"راجع البيانات القديمة. بعد حفظ الإصدار الجديد تصبح جميع الحقول المعبأة والتعليمات متاحة للنماذج.","upgradeTitle":"تحديث إعدادات الملف الشخصي","upgradeRollback":"يحفظ الإصدار 5 بعد المراجعة. احتفظ بنسخة أصلية قبل الترقية.","migrationAck":"راجعت البيانات وأوافق على سياسة الإتاحة الجديدة بعد الحفظ وإزالة إعدادات مساحات العمل القديمة.","migrationMasters":"لن تنتقل خيارات المشاركة القديمة."},"en":{"warning":"Stored locally without plugin-level encryption. Saving makes all populated information, preferences and custom instructions available to local and cloud models. Do not enter secrets or sensitive information.","accessHint":"All nonempty fields are available to the model after Save.","retention":"Earlier data may remain in conversation history, summaries, Harness logs and provider systems. Editing or deleting data does not erase earlier copies.","customConsentHint":"Saved instructions apply to local and cloud models. Do not enter sensitive information.","exportHint":"JSON backups are unencrypted and include the current draft. Store securely.","replaceAllHint":"Imported settings replace the current draft.","sharingUpgrade":"Review existing data. Saving the new version makes all populated information and custom instructions available to all models.","upgradeTitle":"Update profile settings","upgradeRollback":"Save upgrades settings to version 5. Keep an original copy before upgrading.","migrationAck":"I reviewed the data and agree to the new sharing behavior after Save and removal of old Workspace-specific settings.","migrationMasters":"Old sharing choices do not carry over."},"zh":{"warning":"数据在本地保存，插件不提供加密。保存后，所有已填写的信息、偏好和自定义指令均可供本地和云端模型使用。请勿输入秘密或敏感信息。","accessHint":"保存后，所有非空字段均可供模型使用。","retention":"较早的数据可能保留在会话历史、摘要、Harness 日志及提供商系统中。编辑或删除数据不会清除已有副本。","customConsentHint":"已保存的指令适用于本地和云端模型。请勿输入敏感信息。","exportHint":"JSON 备份未加密，包含当前草稿。请妥善保存。","replaceAllHint":"导入的设置将替换当前草稿。","sharingUpgrade":"请检查已有数据。保存新版本后，所有已填写的信息和自定义指令均可供所有模型使用。","upgradeTitle":"更新资料设置","upgradeRollback":"保存会将设置升级到版本 5。升级前保留原始副本。","migrationAck":"我已检查数据，同意保存后的新共享方式及移除旧工作区专属设置。","migrationMasters":"旧共享选项不会保留。"},"es":{"warning":"Los datos se guardan localmente sin cifrado propio del complemento. Al guardar, todos los datos completados, preferencias e instrucciones personalizadas estarán disponibles para modelos locales y en la nube. No introduzcas secretos ni información sensible.","accessHint":"Todos los campos no vacíos estarán disponibles para el modelo después de guardar.","retention":"Los datos anteriores pueden permanecer en el historial, resúmenes, registros de Harness y sistemas de proveedores. Editar o eliminar no borra las copias anteriores.","customConsentHint":"Las instrucciones guardadas se aplican a modelos locales y en la nube. No introduzcas información sensible.","exportHint":"Las copias JSON no están cifradas e incluyen el borrador actual. Guárdalas de forma segura.","replaceAllHint":"Los ajustes importados sustituyen el borrador actual.","sharingUpgrade":"Revisa los datos existentes. Al guardar la nueva versión, todos los datos completados y las instrucciones personalizadas estarán disponibles para todos los modelos.","upgradeTitle":"Actualizar ajustes del perfil","upgradeRollback":"Guardar actualiza los ajustes a la versión 5. Conserva una copia original antes de actualizar.","migrationAck":"He revisado los datos y acepto el nuevo comportamiento de uso compartido tras guardar y la eliminación de los ajustes específicos de espacios de trabajo anteriores.","migrationMasters":"Las opciones de uso compartido antiguas no se conservan."},"fr":{"warning":"Les données sont stockées localement sans chiffrement propre au module. L’enregistrement rend toutes les informations renseignées, préférences et instructions personnalisées accessibles aux modèles locaux et cloud. Ne saisissez ni secrets ni informations sensibles.","accessHint":"Tous les champs non vides sont accessibles au modèle après enregistrement.","retention":"Les données antérieures peuvent subsister dans l’historique, les résumés, les journaux Harness et les systèmes des fournisseurs. Les modifier ou les supprimer n’efface pas les copies antérieures.","customConsentHint":"Les instructions enregistrées s’appliquent aux modèles locaux et cloud. Ne saisissez pas d’informations sensibles.","exportHint":"Les sauvegardes JSON ne sont pas chiffrées et incluent le brouillon actuel. Conservez-les en lieu sûr.","replaceAllHint":"Les paramètres importés remplacent le brouillon actuel.","sharingUpgrade":"Vérifiez les données existantes. L’enregistrement de la nouvelle version rend toutes les informations renseignées et instructions personnalisées accessibles à tous les modèles.","upgradeTitle":"Mettre à jour les paramètres du profil","upgradeRollback":"L’enregistrement met les paramètres à niveau vers la version 5. Gardez une copie originale avant la mise à niveau.","migrationAck":"J’ai vérifié les données et j’accepte le nouveau partage après enregistrement ainsi que la suppression des anciens paramètres propres aux espaces de travail.","migrationMasters":"Les anciens choix de partage ne sont pas conservés."},"de":{"warning":"Lokal ohne Verschlüsselung auf Plug-in-Ebene gespeichert. Beim Speichern werden alle ausgefüllten Informationen, Einstellungen und eigenen Anweisungen für lokale und Cloud-Modelle verfügbar. Geben Sie keine Geheimnisse oder sensiblen Daten ein.","accessHint":"Alle nicht leeren Felder stehen dem Modell nach dem Speichern zur Verfügung.","retention":"Frühere Daten können in Gesprächsverlauf, Zusammenfassungen, Harness-Protokollen und Anbietersystemen verbleiben. Bearbeiten oder Löschen entfernt keine früheren Kopien.","customConsentHint":"Gespeicherte Anweisungen gelten für lokale und Cloud-Modelle. Geben Sie keine sensiblen Informationen ein.","exportHint":"JSON-Sicherungen sind unverschlüsselt und enthalten den aktuellen Entwurf. Sicher aufbewahren.","replaceAllHint":"Importierte Einstellungen ersetzen den aktuellen Entwurf.","sharingUpgrade":"Prüfen Sie vorhandene Daten. Beim Speichern der neuen Version werden alle ausgefüllten Informationen und eigenen Anweisungen für alle Modelle verfügbar.","upgradeTitle":"Profileinstellungen aktualisieren","upgradeRollback":"Speichern aktualisiert die Einstellungen auf Version 5. Bewahren Sie vor dem Upgrade eine Originalkopie auf.","migrationAck":"Ich habe die Daten geprüft und stimme dem neuen Freigabeverhalten nach dem Speichern und dem Entfernen alter arbeitsbereichsspezifischer Einstellungen zu.","migrationMasters":"Alte Freigabeeinstellungen werden nicht übernommen."},"ja":{"warning":"データはプラグイン独自の暗号化なしでローカルに保存されます。保存すると入力済みのすべての情報、設定、カスタム指示がローカルおよびクラウドモデルで利用可能になります。秘密や機密情報を入力しないでください。","accessHint":"保存後は空でないすべての項目をモデルが利用できます。","retention":"以前のデータは会話履歴、要約、Harness のログ、プロバイダーのシステムに残る場合があります。編集や削除で以前のコピーは消去されません。","customConsentHint":"保存した指示はローカルとクラウドのモデルに適用されます。機密情報は入力しないでください。","exportHint":"JSON バックアップは暗号化されず、現在の下書きを含みます。安全に保管してください。","replaceAllHint":"インポートした設定は現在の下書きを置き換えます。","sharingUpgrade":"既存のデータを確認してください。新バージョンを保存すると入力済みの情報とカスタム指示がすべてのモデルで利用可能になります。","upgradeTitle":"プロフィール設定を更新","upgradeRollback":"保存すると設定がバージョン5になります。更新前に元のコピーを保管してください。","migrationAck":"データを確認し、保存後の新しい共有方式と旧ワークスペース固有設定の削除に同意します。","migrationMasters":"以前の共有設定は引き継がれません。"},"ru":{"warning":"Данные хранятся локально без шифрования на уровне плагина. После сохранения все заполненные сведения, настройки и пользовательские инструкции доступны локальным и облачным моделям. Не вводите секреты или конфиденциальные данные.","accessHint":"После сохранения все непустые поля доступны модели.","retention":"Предыдущие данные могут остаться в истории бесед, сводках, журналах Harness и системах поставщиков. Изменение или удаление не стирает предыдущие копии.","customConsentHint":"Сохранённые инструкции применяются к локальным и облачным моделям. Не вводите конфиденциальные сведения.","exportHint":"Копии JSON не зашифрованы и содержат текущий черновик. Храните безопасно.","replaceAllHint":"Импортированные настройки заменят текущий черновик.","sharingUpgrade":"Проверьте имеющиеся данные. После сохранения новой версии все заполненные сведения и пользовательские инструкции доступны всем моделям.","upgradeTitle":"Обновить настройки профиля","upgradeRollback":"Сохранение обновляет настройки до версии 5. Сохраните исходную копию перед обновлением.","migrationAck":"Я проверил данные и согласен с новым режимом передачи после сохранения и удалением старых настроек рабочих областей.","migrationMasters":"Старые настройки передачи данных не переносятся."},"pt":{"warning":"Armazenado localmente sem criptografia própria do plugin. Salvar disponibiliza todas as informações preenchidas, preferências e instruções personalizadas para modelos locais e na nuvem. Não insira segredos nem informações sensíveis.","accessHint":"Todos os campos não vazios ficam disponíveis ao modelo após salvar.","retention":"Dados anteriores podem permanecer no histórico de conversas, resumos, registros do Harness e sistemas de provedores. Editar ou excluir não apaga cópias anteriores.","customConsentHint":"As instruções salvas se aplicam a modelos locais e na nuvem. Não insira informações sensíveis.","exportHint":"Backups JSON não são criptografados e incluem o rascunho atual. Guarde-os com segurança.","replaceAllHint":"As configurações importadas substituem o rascunho atual.","sharingUpgrade":"Revise os dados existentes. Salvar a nova versão disponibiliza todas as informações preenchidas e instruções personalizadas a todos os modelos.","upgradeTitle":"Atualizar configurações do perfil","upgradeRollback":"Salvar atualiza as configurações para a versão 5. Guarde uma cópia original antes da atualização.","migrationAck":"Revisei os dados e concordo com o novo comportamento de compartilhamento após salvar e com a remoção das configurações antigas específicas de espaços de trabalho.","migrationMasters":"As escolhas antigas de compartilhamento não são mantidas."}}
       const t = key => (sharingCopy[language]||sharingCopy.en)[key] || (uiDictionaries[language]||en)[key] || en[key] || key
       const rtl = language === 'ar'
       const surface = { border:'1px solid rgba(128,128,128,.3)', borderRadius:13,
@@ -1291,6 +1566,86 @@
             "action": "実用的な解決策と次の行動を優先します。",
             "code": "コードの品質、安全性、性能、テスト範囲を確認します。",
             "humanizer": "文章の編集では事実、引用、不確実性を維持し自然な表現にします。"
+          }
+        },
+        "ru": {
+          "styles": {
+            "default": "По умолчанию",
+            "professional": "Профессиональный",
+            "friendly": "Дружелюбный",
+            "candid": "Прямой",
+            "creative": "Творческий",
+            "efficient": "Эффективный",
+            "critical": "Критический",
+            "technical": "Технический"
+          },
+          "traits": {
+            "warmth": "Доброжелательность",
+            "enthusiasm": "Энтузиазм",
+            "structure": "Заголовки и списки",
+            "emoji": "Эмодзи",
+            "detail": "Подробность",
+            "critical": "Критическое мышление"
+          },
+          "presets": {
+            "critical": "Критическое мышление",
+            "no-fluff": "Без лишних слов",
+            "grill-me": "Уточняющие вопросы",
+            "evidence": "Сначала доказательства",
+            "steps": "По шагам",
+            "action": "Ориентация на действия",
+            "code": "Проверка кода",
+            "humanizer": "Естественный текст"
+          },
+          "presetDescriptions": {
+            "critical": "Проверять слабые предположения вместо безусловного согласия.",
+            "no-fluff": "Избегать лишних слов и ненужной похвалы.",
+            "grill-me": "Уточнять требования и важные риски перед сложными решениями.",
+            "evidence": "Различать доказательства, предположения и неопределённость; при необходимости ссылаться на надёжные источники.",
+            "steps": "Разбивать сложные задачи на практические шаги.",
+            "action": "Предлагать практические решения и конкретные следующие действия.",
+            "code": "Проверять качество, безопасность, производительность и тестирование кода.",
+            "humanizer": "При редактировании сохранять факты, цитаты и неопределённость, улучшая естественность текста."
+          }
+        },
+        "pt": {
+          "styles": {
+            "default": "Padrão",
+            "professional": "Profissional",
+            "friendly": "Amigável",
+            "candid": "Direto",
+            "creative": "Criativo",
+            "efficient": "Eficiente",
+            "critical": "Crítico",
+            "technical": "Técnico"
+          },
+          "traits": {
+            "warmth": "Cordialidade",
+            "enthusiasm": "Entusiasmo",
+            "structure": "Títulos e listas",
+            "emoji": "Emojis",
+            "detail": "Detalhamento",
+            "critical": "Pensamento crítico"
+          },
+          "presets": {
+            "critical": "Pensamento crítico",
+            "no-fluff": "Sem enrolação",
+            "grill-me": "Perguntas essenciais",
+            "evidence": "Evidências primeiro",
+            "steps": "Passo a passo",
+            "action": "Orientado à ação",
+            "code": "Revisão de código",
+            "humanizer": "Texto natural"
+          },
+          "presetDescriptions": {
+            "critical": "Questione pressupostos frágeis em vez de concordar automaticamente.",
+            "no-fluff": "Evite excesso de palavras e elogios desnecessários.",
+            "grill-me": "Esclareça requisitos e riscos importantes antes de decisões complexas.",
+            "evidence": "Diferencie evidências, hipóteses e incertezas; cite fontes confiáveis quando adequado.",
+            "steps": "Divida tarefas complexas em etapas práticas.",
+            "action": "Priorize soluções práticas e próximos passos concretos.",
+            "code": "Avalie qualidade, segurança, desempenho e cobertura de testes do código.",
+            "humanizer": "Ao editar, preserve fatos, citações e incertezas e torne o texto natural."
           }
         }
       }
@@ -1589,8 +1944,7 @@
             alignItems:'center',justifyContent:'space-between'}},
             h('div',null,h('h1',{style:{margin:'0 0 4px',fontSize:'clamp(22px,3vw,32px)'}},t('title')),
               h('p',{style:{margin:'0 0 12px',opacity:.7}},t('subtitle'))),
-            h('fieldset',{disabled:!editable,style:{width:145,border:0,padding:0,margin:0}},dropdown('language',t('language'),record.locale,
-              [['auto',t('followDsh')],['en','English'],['ar','العربية'],['zh','中文'],['es','Español'],['fr','Français'],['de','Deutsch'],['ja','日本語']],setLanguage))),
+            h('p',{id:'pp-language',style:{...muted,margin:0}},t('language')+': '+t('followDsh'))),
           notice,
           upgradeCard,
           h('div',{style:{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',marginBottom:12}},
@@ -1634,26 +1988,117 @@
 
     // Contains a Personal Profile render failure inside the page. Without it the
     // Host Slot boundary retires the `main` entry and the content area is blank.
+    const profileSurfaceCopy = {
+      "en": [
+        "My Profile",
+        "My Profile could not be displayed. No settings were saved or changed.",
+        "Retry",
+        "My Profile — local settings",
+        "One unified profile: Preferred name, Nationality, Gender, response preferences and optional Custom Instructions.",
+        "Saved in the active Harness Profile without plugin-level encryption. Open My Profile to edit. Saved response preferences apply to supported native agent steps.",
+        "Saved nonempty details and instructions are available to local and cloud models. Earlier copies can remain in history."
+      ],
+      "ar": [
+        "الملف الشخصي",
+        "تعذر عرض صفحة الملف الشخصي. لم يتم حفظ أو تغيير أي إعداد.",
+        "إعادة المحاولة",
+        "الملف الشخصي — إعدادات محلية",
+        "ملف شخصي موحّد: الاسم المفضل والجنسية والجنس وتفضيلات الرد والتعليمات المخصصة الاختيارية.",
+        "يُحفظ في ملف Harness النشط دون تشفير خاص بالإضافة. افتح الملف الشخصي للتعديل. تطبق تفضيلات الرد المحفوظة في خطوات الوكيل الأصلية المدعومة.",
+        "تتاح البيانات غير الفارغة والتعليمات المحفوظة للموديلات المحلية والسحابية. قد تبقى النسخ السابقة في السجل."
+      ],
+      "zh": [
+        "我的资料",
+        "无法显示个人资料。未保存或更改任何设置。",
+        "重试",
+        "我的资料 — 本地设置",
+        "统一资料：首选姓名、国籍、性别、回复偏好及可选自定义指令。",
+        "保存在当前 Harness 配置文件中，插件不提供加密。打开我的资料进行编辑。保存的回复偏好适用于受支持的原生代理步骤。",
+        "保存的非空资料和指令可供本地及云端模型使用。较早的副本可能保留在历史记录中。"
+      ],
+      "es": [
+        "Mi perfil",
+        "No se pudo mostrar el perfil. No se guardó ni cambió ningún ajuste.",
+        "Reintentar",
+        "Mi perfil — ajustes locales",
+        "Perfil unificado: nombre preferido, nacionalidad, género, preferencias de respuesta e instrucciones personalizadas opcionales.",
+        "Se guarda en el perfil activo de Harness sin cifrado propio del complemento. Abre Mi perfil para editar. Las preferencias guardadas se aplican a los pasos nativos del agente compatibles.",
+        "Los datos no vacíos y las instrucciones guardadas están disponibles para modelos locales y en la nube. Las copias anteriores pueden permanecer en el historial."
+      ],
+      "fr": [
+        "Mon profil",
+        "Impossible d’afficher le profil. Aucun paramètre n’a été enregistré ni modifié.",
+        "Réessayer",
+        "Mon profil — paramètres locaux",
+        "Profil unifié : nom préféré, nationalité, genre, préférences de réponse et instructions personnalisées facultatives.",
+        "Enregistré dans le profil Harness actif sans chiffrement propre au module. Ouvrez Mon profil pour modifier. Les préférences enregistrées s’appliquent aux étapes natives de l’agent prises en charge.",
+        "Les informations non vides et instructions enregistrées sont accessibles aux modèles locaux et cloud. Les copies antérieures peuvent subsister dans l’historique."
+      ],
+      "de": [
+        "Mein Profil",
+        "Das Profil konnte nicht angezeigt werden. Es wurden keine Einstellungen gespeichert oder geändert.",
+        "Erneut versuchen",
+        "Mein Profil — lokale Einstellungen",
+        "Einheitliches Profil: bevorzugter Name, Nationalität, Geschlecht, Antwortpräferenzen und optionale eigene Anweisungen.",
+        "Im aktiven Harness-Profil ohne Plug-in-Verschlüsselung gespeichert. Öffnen Sie Mein Profil zur Bearbeitung. Gespeicherte Antwortpräferenzen gelten für unterstützte native Agentenschritte.",
+        "Gespeicherte nicht leere Angaben und Anweisungen stehen lokalen und Cloud-Modellen zur Verfügung. Frühere Kopien können im Verlauf verbleiben."
+      ],
+      "ja": [
+        "マイプロフィール",
+        "プロフィールを表示できませんでした。設定の保存や変更は行われていません。",
+        "再試行",
+        "マイプロフィール — ローカル設定",
+        "統一プロフィール：希望する名前、国籍、性別、回答設定、任意のカスタム指示。",
+        "現在の Harness プロファイルにプラグイン独自の暗号化なしで保存されます。編集するにはマイプロフィールを開いてください。保存した回答設定は対応する標準エージェント処理に適用されます。",
+        "保存された空でない情報と指示はローカルおよびクラウドモデルで利用可能です。以前のコピーは履歴に残る場合があります。"
+      ],
+      "ru": [
+        "Мой профиль",
+        "Не удалось отобразить профиль. Настройки не были сохранены или изменены.",
+        "Повторить",
+        "Мой профиль — локальные настройки",
+        "Единый профиль: предпочитаемое имя, гражданство, пол, настройки ответов и необязательные пользовательские инструкции.",
+        "Сохраняется в активном профиле Harness без шифрования на уровне плагина. Откройте профиль для редактирования. Сохранённые настройки ответов применяются на поддерживаемых стандартных шагах агента.",
+        "Сохранённые непустые сведения и инструкции доступны локальным и облачным моделям. Предыдущие копии могут остаться в истории."
+      ],
+      "pt": [
+        "Meu perfil",
+        "Não foi possível exibir o perfil. Nenhuma configuração foi salva ou alterada.",
+        "Tentar novamente",
+        "Meu perfil — configurações locais",
+        "Perfil unificado: nome preferido, nacionalidade, gênero, preferências de resposta e instruções personalizadas opcionais.",
+        "Salvo no perfil ativo do Harness sem criptografia própria do plugin. Abra Meu perfil para editar. As preferências salvas se aplicam às etapas nativas do agente compatíveis.",
+        "Dados não vazios e instruções salvas ficam disponíveis para modelos locais e na nuvem. Cópias anteriores podem permanecer no histórico."
+      ]
+    }
+    const profileSurfaceLanguage = snapshot => suiteNativeUiLanguage(snapshot, ['ru', 'pt'])
+    function ProfileSurfaceError({localeSource,retry}) {
+      const language=useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
+      const [title,message,action]=profileSurfaceCopy[language]
+      return h('div',{'data-personal-profile-error':'',role:'alert',lang:language,dir:language==='ar'?'rtl':'ltr',
+        style:{padding:'max(var(--dsh-frame-top-clearance, 0px), 28px) clamp(18px,4vw,56px)',lineHeight:1.6}},
+        h('h1',{style:{fontSize:22,margin:'0 0 8px'}},title),
+        h('p',null,message),
+        h('button',{type:'button',onClick:retry,style:{border:'1px solid rgba(128,128,128,.35)',borderRadius:8,padding:'9px 13px',font:'inherit',background:'rgba(128,128,128,.08)',color:'inherit',cursor:'pointer'}},action))
+    }
     const ProfileErrorBoundary=typeof React.Component==='function'?class extends React.Component{
       constructor(props){super(props);this.state={failed:false}}
       // No logging: profile code never writes to the console (privacy policy).
       static getDerivedStateFromError(){return {failed:true}}
       render(){
         if(!this.state.failed)return this.props.children
-        return h('div',{'data-personal-profile-error':'',role:'alert',style:{padding:'max(var(--dsh-frame-top-clearance, 0px), 28px) clamp(18px,4vw,56px)',lineHeight:1.6}},
-          h('h1',{style:{fontSize:22,margin:'0 0 8px'}},'My Profile — الملف الشخصي'),
-          h('p',{dir:'rtl',lang:'ar'},'تعذر عرض صفحة الملف الشخصي. لم يتم حفظ أو تغيير أي إعداد.'),
-          h('p',{lang:'en'},'My Profile could not be displayed. No settings were saved or changed.'),
-          h('button',{type:'button',onClick:()=>this.setState({failed:false}),style:{border:'1px solid rgba(128,128,128,.35)',borderRadius:8,padding:'9px 13px',font:'inherit',background:'rgba(128,128,128,.08)',color:'inherit',cursor:'pointer'}},'Retry — إعادة المحاولة'))
+        return h(ProfileSurfaceError,{localeSource:this.props.localeSource,retry:()=>this.setState({failed:false})})
       }
     }:null
 
-    function ProfileDraft() {
-      return h('section',{'data-personal-profile-draft':'',style:{borderTop:border,padding:'20px 0'}},
-        h('h3',null,'My Profile — local settings'),
-        h('p',null,'One unified profile: Preferred name, Nationality, Gender, response preferences and optional Custom Instructions.'),
-        h('p',null,'Saved in the active Harness Profile without plugin-level encryption. Open My Profile to edit. Saved response preferences apply to supported native agent steps.'),
-        h('p',null,'Saved nonempty details and instructions are available to local and cloud models. Earlier copies can remain in history.'))
+    function ProfileDraft({localeSource}) {
+      const language=useSuiteNativeUiLanguage(localeSource, ['ru', 'pt'])
+      const copy=profileSurfaceCopy[language]
+      return h('section',{'data-personal-profile-draft':'',lang:language,dir:language==='ar'?'rtl':'ltr',style:{borderTop:border,padding:'20px 0'}},
+        h('h3',null,copy[3]),
+        h('p',null,copy[4]),
+        h('p',null,copy[5]),
+        h('p',null,copy[6]))
     }
     const PROFILE_MODULE = TYPE + '/personal-profile'
     /** The Host's own enablement of the Profile row on the subject page; false when it says Off. */
@@ -1677,8 +2122,8 @@
         const connectionSource={getSnapshot:()=>generation,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn)}}
         ctx.on('connection/reset',()=>{generation++;for(const fn of [...listeners])fn()})
         const settings=ctx.remote.settings
-        // The optional public DSH Locale service drives the UI only while the
-        // profile preference is 'auto'. Never write to DSH's locale preference.
+        // The public DSH Locale service owns display language. Preserve legacy
+        // record.locale for backup compatibility; never write to DSH locale here.
         const hostLocale = typeof ctx.get === 'function' ? ctx.get('locale') : undefined
         const fallbackLocale = Object.freeze({active:'en',revision:0})
         const localeSource = hostLocale && typeof hostLocale.getSnapshot==='function' &&
@@ -1687,12 +2132,12 @@
           : {getSnapshot:()=>fallbackLocale,subscribe:()=>()=>{}}
         function ProfileSlot(props) {
           const page=h(PersonalProfilePage,{settings,connectionSource,localeSource,useRemoteAccess:props?.useRemoteAccess})
-          return ProfileErrorBoundary?h(ProfileErrorBoundary,null,page):page
+          return ProfileErrorBoundary?h(ProfileErrorBoundary,{localeSource},page):page
         }
         // Native Settings navigation replaces the global sidebar entry. Keep
         // the stable panel id and Host namespace for existing saved profiles.
         ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section', id: PROFILE_PANEL_ID, label: 'My Profile', order: 40,
+          name: 'settings.section', id: PROFILE_PANEL_ID, label: () => profileSurfaceCopy[profileSurfaceLanguage(localeSource.getSnapshot())][0], order: 40,
         }, ProfileSlot))
         ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
           name: 'settings.section.icon', id: PROFILE_PANEL_ID,
@@ -1701,6 +2146,6 @@
           name: 'plugins.detail.section', id: 'abinadwan-profile-draft', order: 40,
         }, ({ subject }) => ((subject?.kind === 'bundle' && subject.pkg?.name === TYPE) ||
           (subject?.kind === 'row' && subject.row?.moduleName === PROFILE_MODULE)) && profileRowEnabled(subject)
-          ? h(ProfileDraft) : null))
+          ? h(ProfileDraft,{localeSource}) : null))
       },
     }
