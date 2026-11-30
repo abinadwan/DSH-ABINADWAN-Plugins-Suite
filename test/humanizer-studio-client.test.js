@@ -60,6 +60,7 @@ test('Studio uses live native catalog, sends only explicit text, supports RTL an
   await act(async()=>root.render(React.createElement(panel.component)))
   for(let i=0;i<4;i++)await act(async()=>{await tick()})
   assert.equal(q('[data-humanizer-studio]').dir,'rtl')
+  assert.ok(q('[data-humanizer-studio]').textContent.includes('تحرير نصوص مستقل. تعتمد النتائج على النموذج المختار. راجع الحقائق والاستشهادات.'))
   assert.equal(q('[data-studio-model]').options.length,3)
   assert.ok(effortReads > 0, 'native capability catalog was normalized')
   const initialEffortReads=effortReads

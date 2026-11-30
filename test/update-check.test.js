@@ -171,6 +171,11 @@ test('unpinned Git install (the real Windows case) shows an actionable migration
   assert.ok(view.q('[data-update-migration]'))
   assert.match(view.text(), /Nothing was changed/)
   assert.match(view.text(), /Uninstall this bundle from this page, then use Add plugin/)
+  await act(async () => view.app.hostLocale.set({ active: 'ar', revision: 1 }))
+  const migration = view.q('[data-update-migration]').textContent
+  assert.ok(migration.includes('إعدادات الملف الشخصي (My Profile)'))
+  assert.ok(migration.includes('قد تؤدي الإزالة إلى حذفها'))
+  assert.ok(migration.includes('تشمل المسودة الحالية وغير مشفرة'))
   assert.equal(view.q('[data-pinned-spec]').textContent, 'github:abinadwan/DSH-ABINADWAN-Plugins-Suite#' + SHA)
   assert.equal(view.q('[data-confirm-update]'), null)
   assert.deepEqual(updates, [])
@@ -420,7 +425,7 @@ test('Host outcome localizes known state and step tokens at render time without 
     ],
     "ar": [
       "فشل",
-      "أُلغي",
+      "إلغاء العملية",
       "التحقق",
       "الإزالة",
       "التثبيت",
@@ -435,16 +440,16 @@ test('Host outcome localizes known state and step tokens at render time without 
       "更新"
     ],
     "es": [
-      "fallido",
-      "cancelado",
+      "un fallo",
+      "una cancelación",
       "comprobación",
       "eliminación",
       "instalación",
       "actualización"
     ],
     "fr": [
-      "échec",
-      "annulation",
+      "un échec",
+      "une annulation",
       "vérification",
       "suppression",
       "installation",
@@ -467,12 +472,12 @@ test('Host outcome localizes known state and step tokens at render time without 
       "更新"
     ],
     "ru": [
-      "сбой",
-      "отмена",
-      "проверка",
-      "удаление",
-      "установка",
-      "обновление"
+      "сбое",
+      "отмене операции",
+      "проверки",
+      "удаления",
+      "установки",
+      "обновления"
     ],
     "pt": [
       "falha",
@@ -485,9 +490,13 @@ test('Host outcome localizes known state and step tokens at render time without 
   }
   const scenarios = [
     ['failed', undefined, 0, 5],
+    ['cancelled', undefined, 1, 5],
+    ['failed', 'remove', 0, 3],
     ['cancelled', 'remove', 1, 3],
     ['failed', 'check', 0, 2],
+    ['cancelled', 'check', 1, 2],
     ['failed', 'install', 0, 4],
+    ['cancelled', 'install', 1, 4],
     ['failed', 'future-host-step', 0, null],
   ]
   for (const [state, step, stateIndex, stepIndex] of scenarios) {
@@ -511,6 +520,14 @@ test('Host outcome localizes known state and step tokens at render time without 
         assert.ok(alert.textContent.includes(terms[stateIndex]), language + ' state: ' + alert.textContent)
         assert.ok(alert.textContent.includes(stepIndex === null ? step : terms[stepIndex]), language + ' step: ' + alert.textContent)
         assert.ok(alert.textContent.includes('E_NATIVE_42'), 'native error code is preserved')
+        const status = terms[stateIndex], stage = stepIndex === null ? step : terms[stepIndex]
+        const expectedCopy = {
+          ar: `أبلغ المضيف عن ${status} (E_NATIVE_42) في خطوة ${stage}`,
+          es: `El host informó de ${status} (E_NATIVE_42) en la etapa de ${stage}.`,
+          fr: `L’hôte a signalé ${status} (E_NATIVE_42) à l’étape de ${stage}.`,
+          ru: `Хост сообщил о ${status} (E_NATIVE_42) на этапе ${stage}.`,
+        }
+        if (Object.hasOwn(expectedCopy, language)) assert.equal(alert.textContent, expectedCopy[language], language)
         if (language !== 'en') {
           assert.doesNotMatch(alert.textContent, /\b(?:failed|cancelled)\b/)
           if (stepIndex !== null) assert.doesNotMatch(alert.textContent, /\b(?:check|remove|install|update)\b/i)

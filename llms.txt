@@ -63,6 +63,8 @@ Phase 05 update confirmation navigation (P5-UI-12A): focus moves to Cancel, expl
 
 Phase 05 dynamic update outcome localization (P5-UI-15A): known Host failure/cancellation and check/remove/install/update step labels follow all nine known UI languages at render time; opaque native error codes and unknown steps retained. Focused regression and CI pending. Native acceptance blocked by mismatched installed candidate identity; use an isolated exact-candidate Desktop profile.
 
+Phase 05 editorial follow-up (P5-UI-15B): corrected four localized Host outcome sentence constructions and Arabic Studio/My Profile wording; preserve technical error codes and backup/privacy semantics. Codex reports test setup activation issue resolved, 142 partial/2 failed/18 blocked native cases on `6002c64`. Arabic static detail direction is a native DSH rendering issue pending Host fix or owner disposition; no DOM/CSS override. Focused CI and remaining Desktop/editorial acceptance pending.
+
 ## Optional
 
 - [Changelog](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/main/CHANGELOG.md): Change history.

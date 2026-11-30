@@ -20,7 +20,7 @@
         "Copy result": "نسخ النتيجة",
         "Copy source": "نسخ النص الأصلي",
         "Humanizer Studio": "استوديو Humanizer",
-        "Independent text editing. Results depend on the selected model. Review facts and citations.": "تحرير نصوص مستقل. تعتمد جودة النتائج على الموديل المختار؛ راجع الحقائق والمصادر.",
+        "Independent text editing. Results depend on the selected model. Review facts and citations.": "تحرير نصوص مستقل. تعتمد النتائج على النموذج المختار. راجع الحقائق والاستشهادات.",
         "Text is not saved automatically. Processing sends it through the selected provider and Host middleware, which may retain it. Avoid sensitive text.": "لا تُحفظ النصوص تلقائيًا. تُرسل المعالجة عبر المزوّد المختار ووسائط Host التي قد تحتفظ بها. تجنب النصوص الحساسة.",
         "Checking Studio availability…": "جارٍ التحقق من توفر الاستوديو…",
         "Processing unavailable or access denied. Saved items can be managed separately.": "المعالجة غير متاحة أو الوصول مرفوض. يمكن إدارة المحفوظات بشكل مستقل.",
