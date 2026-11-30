@@ -80,6 +80,19 @@ Studio uses the native DSH model catalog for configured local and cloud provider
 
 ## Technologies and architecture
 
+```mermaid
+flowchart TD
+  DSH["DeepSeek Harness"] --> SUITE["ABINADWAN Plugins Suite"]
+  SUITE --> ENV["Environment & Context"]
+  SUITE --> HUM["Humanizer"]
+  SUITE --> PROF["My Profile"]
+  SUITE --> CHAT["Direct Chat"]
+  SUITE --> ARCH["Archive Manager"]
+  SUITE --> REASON["Adaptive Reasoning"]
+```
+
+[Full system architecture](docs/architecture/development.md#system-architecture) · [Individual component diagrams](docs/architecture/development.md#component-architecture-diagrams) · [Shared update flow](docs/architecture/development.md#shared-suite-updates)
+
 | Layer | Technology / integration |
 | --- | --- |
 | Plugin runtime | **JavaScript ES modules (ESM)**, **Cordis** plugin loading, DSH's native package bundle and `cordis.patch.yml` |

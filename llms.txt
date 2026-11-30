@@ -41,14 +41,14 @@ Phase 04 reused Archive inventory, memoized Studio catalog capability normalizat
 
 Phase 05 prior code candidate bf200cf4ced1d88103d8802c2a0ef4fada64b34e passed [CI 46485636906](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/actions/runs/46485636906) 5/5. Desktop candidate 6002c64 was verified and sampled across eight surfaces and both themes (142 PARTIAL, 2 FAIL, 18 BLOCKED; no comprehensive PASS). The owner accepted the limited theme/accessibility/Direct Chat/Adaptive Reasoning/Updates/linguistic scope and excluded Host-owned Arabic detail direction on 2026-11-30. Unexecuted checks are not PASS; no WCAG or full editorial certification. Version-alignment/documentation follow-up requires exact-head CI. Merge and publication remain separately authorized.
 
-- [Current architecture and verification](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/develop/docs/architecture/development.md): component boundaries, development checks, evidence and owner dispositions.
+- [Current architecture and verification](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/develop/docs/architecture/development.md): system and component architecture diagrams, component boundaries, development checks, evidence and owner dispositions.
 - [Documentation index](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/develop/docs/README.md): current user and developer references.
 - [Package manifest](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/develop/package.json): source version, exports, pinned dependencies and scripts.
 - [Cordis bundle configuration](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/develop/cordis.patch.yml): component registration and defaults.
 - [CI configuration](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/develop/.github/workflows/test.yml) and [CI results](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/actions/workflows/test.yml): verify the relevant commit; distinguish offline fixtures from Desktop tests.
 - [Historical evidence](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/bf200cf4ced1d88103d8802c2a0ef4fada64b34e/docs/IMPROVEMENTS.md) and [Studio acceptance](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/bf200cf4ced1d88103d8802c2a0ef4fada64b34e/docs/plugins/humanizer-studio-acceptance-report.md): immutable snapshots, not current instructions.
 
-Version/documentation CI 46489081633 failed on the legacy Phase 08 release badge assertion, not the package version or generated carrier. The regression is aligned to the separate source badge and dynamic published-release badge, preserving lockfile checks. Exact-head CI pending.
+Version/documentation CI 46489081633 failed on the legacy Phase 08 release badge assertion, not the package version or generated carrier. The regression is aligned to the separate source badge and dynamic published-release badge, preserving lockfile checks. Exact-head CI 46489713612 passed 5/5 on 5e9ed5309f62437ab1a2a2f52be7fb1fd27e7b7f.
 
 ## Maintenance
 

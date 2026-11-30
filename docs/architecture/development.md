@@ -10,14 +10,27 @@ The suite is a JavaScript ESM package with a generated lazy-CJS browser carrier.
 
 ```mermaid
 flowchart TD
-  DSH["DSH Desktop / Host"] --> GROUP["Package root Group + cordis.patch.yml"]
-  GROUP --> HOST["Six Cordis component entries"]
-  GROUP --> CLIENT["Generated browser carrier: client.js"]
-  HOST --> NATIVE["Native Profile, Settings, Session, Workspace, Connection, Skills, LLM"]
-  CLIENT --> SLOTS["Native React slots + locale + theme"]
-  CLIENT --> NATIVE
-  NATIVE --> PROVIDER["Configured model/provider (when requested)"]
-  HOST --> STORE["Profile-local settings / explicit storage"]
+  DSH["DSH Desktop / Cordis Host"] --> BUNDLE["Suite bundle: index.js + cordis.patch.yml"]
+  BUNDLE --> CARRIER["Shared browser carrier: client.js"]
+  BUNDLE --> HOST["Six independent Host entries"]
+  subgraph COMPONENTS["Suite components"]
+    ENV["Environment & Context"]
+    HUM["Humanizer"]
+    PROF["My Profile"]
+    DIRECT["Direct Chat"]
+    ARCH["Archive Manager"]
+    REASON["Adaptive Reasoning"]
+  end
+  CARRIER --> ENV & HUM & PROF & DIRECT & ARCH & REASON
+  HOST -.-> ENV & HUM & PROF & DIRECT & ARCH & REASON
+  CARRIER --> UI["Native React slots / locale / theme"]
+  CARRIER --> API["Native DSH services / Connection"]
+  HOST --> API
+  API --> STORE["Profile-local settings / storage"]
+  API --> MODELS["Configured models / providers"]
+  CARRIER --> UPDATE["Shared Suite Updates UI"]
+  UPDATE --> GH["Public GitHub Releases"]
+  UPDATE --> PM["Native Plugin Manager"]
 ```
 
 | Layer | Canonical source | Responsibility |
@@ -43,6 +56,158 @@ The Cordis patch enables Environment & Context and Humanizer by default; My Prof
 | Suite Updates (shared UI) | GitHub Releases check and native Plugin Manager update delegation, not a seventh component. | Full-SHA-pinned eligible installs, explicit confirmation and revalidation; no unattended update, no guaranteed rollback or atomic Host compare-and-swap. |
 
 See [component details](../DETAIL.md) for user-facing behavior, [My Profile contract](../plugins/my-profile.md) for data handling, and [Humanizer](../../plugins/humanizer/README.md) and [Direct Chat](../../plugins/direct-chat/README.md) for component-specific limits.
+
+## Component architecture diagrams
+
+Each diagram describes the current implementation boundary, not an independent process or service deployment. Arrows represent principal dependencies or action/data flow; conditional paths retain the authorization and lifecycle checks described in the component contracts.
+
+### Environment & Context
+
+Canonical implementation: `client-src/environment.js.inc`, `plugins/environment-context/index.js`.
+
+```mermaid
+flowchart TD
+  UI["Session header / right sidebar"] --> BODY["Inspector Body"]
+  SESS["Native Session snapshots"] --> CHECK["Authorized membership and connection checks"]
+  WORK["Native Workspace snapshots"] --> CHECK
+  CHECK --> BODY
+  PROJ["Session-scoped projections"] --> LIVE["Context pressure / breakdown / token usage"]
+  LIVE --> BODY
+  LOCALE["Active DSH locale"] --> BODY
+  BODY --> VIEW["Read-only Details"]
+  HOST["Environment Host entry"] -.-> NOOP["No-op apply"]
+```
+
+Read-only projections and estimates; no model request or storage mutation is introduced by this inspector.
+
+### Humanizer
+
+Canonical implementation: `plugins/humanizer/index.js`, `studio-http.js`, `studio-engine.js`, `studio-storage-http.js`, `studio-storage.js`, `client-src/studio.js.inc`.
+
+```mermaid
+flowchart TD
+  ENABLE["Humanizer component enabled"] --> SKILL["Register native writing Skill"]
+  ENABLE --> STUDIO["Studio sidebar and main view"]
+  SKILL --> AGENT["Existing agent conversation"]
+  STUDIO --> EDIT["Source / service / language / native model selection"]
+  EDIT --> ROUTE["Owner-only Studio Connection route"]
+  ROUTE --> ENGINE["Bounded tool-free editing engine"]
+  ENGINE --> LLM["Native DSH LLM service"]
+  LLM --> PROVIDER["Selected local or cloud provider"]
+  PROVIDER --> ENGINE
+  ENGINE --> RESULT["Terminal read-only result"]
+  STUDIO --> EXPLICIT["Explicit draft / history actions"]
+  EXPLICIT --> STORAGE["Owner-only storage routes"]
+  STORAGE --> LOCAL["Profile-local bounded storage"]
+```
+
+Skill requests remain part of existing conversations; Studio is an independent editing path. Provider and trusted Host middleware handling remain external. No default draft/history persistence.
+
+### My Profile
+
+Canonical implementation: `plugins/personal-profile/index.js`, `preferences.js`, `client-src/profile.js.inc`.
+
+```mermaid
+flowchart TD
+  LOCALE["Active DSH UI locale"] --> SETTINGS["My Profile settings view"]
+  SETTINGS --> DRAFT["Editable draft and field policies"]
+  DRAFT --> SAVE["Explicit Save"]
+  SAVE --> RECORD["Native Profile settings record v5"]
+  SETTINGS --> BACKUP["Explicit JSON backup / restore"]
+  BACKUP --> DRAFT
+  RECORD --> CONTEXT["Disclosure eligibility and turn-time preferences"]
+  CONTEXT --> SECTION["Native systemPrompt section"]
+  CONTEXT --> DYNAMIC["Native dynamic personal context"]
+  CONTEXT --> REMINDER["Turn-renewed response reminder"]
+  SECTION --> MODEL["Eligible native model request"]
+  DYNAMIC --> MODEL
+  REMINDER --> MODEL
+```
+
+UI language and model response language are independent. Field policies and turn-time eligibility control disclosure; backups are not encrypted by the suite.
+
+### Direct Chat
+
+Canonical implementation: `plugins/direct-chat/index.js`, `catalog.js`, `identity-cache.js`, `workspace-path.js`, `client-src/direct-chat.js.inc`.
+
+```mermaid
+flowchart TD
+  UI["Direct Chat action"] --> PREPARE["Native Connection prepare route"]
+  PREPARE --> PATH["Profile-local Workspace path checks"]
+  PATH --> WORK["Persistent Direct Chat Workspace"]
+  WORK --> SESSION["Separate native chat Sessions"]
+  UI --> HISTORY["Direct Chat history"]
+  HISTORY --> CATALOG["Authorized catalog / fresh membership"]
+  CATALOG --> SESSION
+  SESSION --> IDENTITY["Workspace membership / verified identity fallback"]
+  IDENTITY --> GUARDS["Tool pre-execute and dispatch guards"]
+  GUARDS --> DENY["Deny restricted tool execution"]
+```
+
+Native Session access remains authoritative. Tool denial is scoped policy, not a process or filesystem sandbox.
+
+### Archive Manager
+
+Canonical implementation: `plugins/conversation-lifecycle/index.js`, `client-src/archive.js.inc`, `catalog.js.inc`, `registrations.js.inc`.
+
+```mermaid
+flowchart TD
+  UI["Archive Manager panel"] --> ACCESS["Native access and current connection"]
+  ACCESS --> CATALOG["Authorized Session / Workspace inventory"]
+  POLICY["Native protection settings"] --> INVENTORY["Memoized archive and protection view"]
+  CATALOG --> INVENTORY
+  INVENTORY --> LIST["Search / filter / archive rows"]
+  LIST --> PROTECT["Explicit protection changes"]
+  PROTECT --> POLICY
+  LIST --> CONFIRM["Restore confirmation"]
+  CONFIRM --> FRESH["Fresh admission / membership / protection checks"]
+  FRESH --> UNARCHIVE["Native Workspace unarchiveSession"]
+  UNARCHIVE --> CATALOG
+```
+
+No automatic deletion or global access-control guarantee. Native unarchive and action-time checks remain required.
+
+### Adaptive Reasoning
+
+Canonical implementation: `plugins/adaptive-reasoning/index.js`, `classify.js`, `http.js`, `stats.js`, `storage.js`, `client-src/reasoning.js.inc`.
+
+```mermaid
+flowchart TD
+  MODEL["Native selected model and capabilities"] --> COMPOSER["Reasoning composer controls"]
+  SETTINGS["Component mode / native settings"] --> COMPOSER
+  COMPOSER --> MANUAL["Explicit supported effort selection"]
+  COMPOSER --> OPTIN["Opt-in recommendation request"]
+  OPTIN --> ROUTE["Connection recommend route"]
+  ROUTE --> CLASSIFY["Local sample classifier"]
+  CLASSIFY --> RECOMMEND["Capability-aware recommendation"]
+  RECOMMEND --> MANUAL
+  MANUAL --> EFFORT["Validated native effort change route"]
+  EFFORT --> CONFIG["Native model call configuration"]
+  EFFORT --> STATS["Profile-local aggregate counters"]
+  STATS --> VIEW["Statistics view"]
+```
+
+Recommendations do not automatically apply effort. Native capability and selection freshness checks gate changes.
+
+### Shared Suite Updates
+
+Canonical implementation: `client-src/update.js.inc`, `entry.js.inc`.
+
+```mermaid
+flowchart TD
+  UI["Suite detail update controls"] --> RELEASE["Read-only stable release check"]
+  RELEASE --> GITHUB["Public GitHub Releases API"]
+  GITHUB --> OFFER["Newer eligible release"]
+  OFFER --> PREPARE["Resolve tag commit and manifest"]
+  PREPARE --> ELIGIBLE["Validate package identity / full-SHA install"]
+  ELIGIBLE --> CONFIRM["Explicit confirmation; Cancel focused"]
+  CONFIRM --> REVALIDATE["Recheck release / installation / permission / connection"]
+  REVALIDATE --> HOST["Native Plugin Manager updateBundle"]
+  HOST --> RESULT["Localized outcome / restart guidance"]
+  CONFIRM --> CANCEL["Cancel / Escape; return focus"]
+```
+
+Shared UI, not a seventh component. No unattended update, Host atomicity or guaranteed rollback.
 
 ## Browser source and distribution
 
@@ -89,7 +254,7 @@ Owner accepted Phase 04 integration (target v1.2.1) via [PR #92](https://github.
 
 DESKTOP-001 resolved by exact candidate identity; DESKTOP-002 corrected because owner deliberately signed in; DESKTOP-003 was a duplicate staging manifest affecting test module resolution, resolved without a suite source change. These are not outstanding product defects. Owner waived unexecuted coverage within Phase 05 scope; historical results are not upgraded to PASS. Code changes and decisions are recorded in the [PR](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/pull/93) and [previous development record](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/blob/bf200cf4ced1d88103d8802c2a0ef4fada64b34e/docs/architecture/development.md). Source version alignment and documentation cleanup require new exact-head CI; the earlier Desktop observations must not be attributed to a different build.
 
-Version/documentation candidate `40b76e4` passed dependency installation/audit and deterministic carrier checks, but [CI 46489081633](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/actions/runs/46489081633) failed at `npm test` in all four matrix jobs on the legacy Phase 08 assertion equating the published badge with the source version. Update only that regression to enforce a matching source badge, dynamic published-release badge/link and absence of hard-coded published-version badges; retain lockfile checks and unrelated safety tests. Static assertion predicates and negative controls verified; exact-head executable CI pending. Subsequent package/native steps were skipped in the failed run.
+Version/documentation candidate `40b76e4` passed dependency installation/audit and deterministic carrier checks, but [CI 46489081633](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/actions/runs/46489081633) failed at `npm test` in all four matrix jobs on the legacy Phase 08 assertion equating the published badge with the source version. Update only that regression to enforce a matching source badge, dynamic published-release badge/link and absence of hard-coded published-version badges; retain lockfile checks and unrelated safety tests. Static assertion predicates and negative controls verified; [CI 46489713612](https://github.com/abinadwan/DSH-ABINADWAN-Plugins-Suite/actions/runs/46489713612) passed all five jobs at `5e9ed5309f62437ab1a2a2f52be7fb1fd27e7b7f`. Subsequent package/native steps were skipped in the failed run.
 
 ## Verification boundaries and release governance
 

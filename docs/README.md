@@ -14,6 +14,7 @@ Current source package: **1.2.2**; six independently switchable components. [Git
 ## Maintain and verify
 
 - [Architecture, workflow, acceptance and known limits](architecture/development.md)
+- [System architecture diagram](architecture/development.md#system-architecture) and [all component architecture diagrams](architecture/development.md#component-architecture-diagrams)
 - [Artwork and interface standard](design/BRANDING.md)
 - [Release history](../CHANGELOG.md) · [Security](../SECURITY.md) · [Accessibility](../ACCESSIBILITY.md)
 - [Contributing](../CONTRIBUTING.md) · [Code of conduct](../CODE_OF_CONDUCT.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md) · [License](../LICENSE)
